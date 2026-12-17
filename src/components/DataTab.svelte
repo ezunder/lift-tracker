@@ -1,0 +1,295 @@
+<script lang="ts">
+  import { ask } from '../lib/dialog.svelte.ts';
+  import { onMount } from 'svelte';
+  import {
+    autoBackup,
+    countBackup,
+    hasPictures,
+    lastSavedCopy,
+    listAutoBackups,
+    parseBackup,
+    readAutoBackup,
+    restoreBackup,
+    saveBackupCopy,
+    type AutoBackup,
+    type BackupFile,
+  } from '../lib/backup.ts';
+  import { fileStamp } from '../lib/backup.ts';
+  import { pickFile, saveFile } from '../lib/files.ts';
+  import { fmtDate, fmtDateTime } from '../lib/format.ts';
+  import { applyMerge, planMerge, type MergePlan } from '../lib/importMerge.ts';
+  import { loadPrefs } from '../lib/prefs.svelte.ts';
+  import ScreenHeader from './ScreenHeader.svelte';
+
+  let { onChanged }: { onChanged: () => Promise<void> } = $props();
+
+  let busy = $state(false);
+  let message = $state('');
+  let error = $state('');
+  let lastSaved = $state<number | undefined>();
+  let autos = $state<AutoBackup[]>([]);
+  let plan = $state<MergePlan | null>(null);
+  let storage = $state<{ used: number; persisted: boolean } | null>(null);
+
+  async function refresh() {
+    lastSaved = await lastSavedCopy();
+    autos = await listAutoBackups();
+    const est = await navigator.storage?.estimate?.();
+    const persisted = (await navigator.storage?.persisted?.()) ?? false;
+    if (est?.usage != null) storage = { used: est.usage, persisted };
+  }
+
+  onMount(refresh);
+
+  /** Runs an action with a busy state and a message or error at the end. */
+  async function run(action: () => Promise<string | void>) {
+    if (busy) return;
+    busy = true;
+    message = '';
+    error = '';
+    try {
+      const m = await action();
+      if (m) message = m;
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+      await refresh();
+    }
+  }
+
+  const counts = (b: BackupFile) => {
+    const c = countBackup(b);
+    const data = `${c.exercises} exercises, ${c.routines} routines and ${c.workouts} workouts`;
+    return hasPictures(b) ? `${data}, plus ${c.photos} exercise photos and ${c.victory} victory pictures` : `${data}, without pictures`;
+  };
+
+  async function confirmAndRestore(b: BackupFile) {
+    if (!(await ask({ title: 'Restore this backup?', message: `Everything in the app is replaced with the backup from ${fmtDateTime(b.createdAt)}.\n\nIt has ${counts(b)}. ${hasPictures(b) ? "The phone's pictures are replaced with the backup's." : 'Pictures already on this phone are kept.'} The app's current data is saved as an automatic backup first.`, ok: 'Restore', danger: true }))) return;
+    await autoBackup('Before restoring a backup');
+    await restoreBackup(b);
+    await loadPrefs();
+    await onChanged();
+    return `Restored the backup from ${fmtDateTime(b.createdAt)}.`;
+  }
+
+  const saveCopy = () => run(async () => ((await saveBackupCopy()) ? 'Backup file saved.' : undefined));
+  const saveFull = () => run(async () => ((await saveBackupCopy(undefined, { pictures: true })) ? 'Full backup saved, with pictures.' : undefined));
+
+  const restoreFromFile = () =>
+    run(async () => {
+      const file = await pickFile('application/json,.json');
+      if (!file) return;
+      return confirmAndRestore(parseBackup(await file.text()));
+    });
+
+  const exportExcel = () =>
+    run(async () => {
+      const { exportWorkbook } = await import('../lib/exportSheet.ts');
+      const result = await saveFile(await exportWorkbook(), `lift-tracker-${fileStamp(Date.now())}.xlsx`);
+      return result === 'cancelled' ? undefined : 'Spreadsheet saved. Pictures aren\'t included; save a picture pack for those.';
+    });
+
+  const importExcel = () =>
+    run(async () => {
+      const file = await pickFile('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (!file) return;
+      const { parseWorkbook } = await import('../lib/importSheet.ts');
+      plan = await planMerge(parseWorkbook(await file.arrayBuffer()));
+    });
+
+  const applyImport = () =>
+    run(async () => {
+      if (!plan) return;
+      await autoBackup('Before importing a spreadsheet');
+      const r = await applyMerge($state.snapshot(plan) as MergePlan);
+      plan = null;
+      await onChanged();
+      const parts = [
+        r.exercisesAdded && plural(r.exercisesAdded, 'new exercise'),
+        r.exercisesUpdated && plural(r.exercisesUpdated, 'updated exercise'),
+        r.routinesAdded && plural(r.routinesAdded, 'new routine'),
+        r.routinesUpdated && plural(r.routinesUpdated, 'updated routine'),
+        r.sets && `${plural(r.sets, 'set')} in ${plural(r.workouts, 'workout')}`,
+      ].filter(Boolean);
+      return `Imported ${parts.join(', ')}.`;
+    });
+
+  const restoreAuto = (a: AutoBackup) => run(async () => confirmAndRestore(await readAutoBackup(a)));
+  const saveAuto = (a: AutoBackup) => run(async () => ((await saveBackupCopy(await readAutoBackup(a))) ? 'Backup file saved.' : undefined));
+
+  const nothingToImport = $derived(
+    plan != null &&
+      plan.exercises.add.length + plan.exercises.update.length + plan.routines.add.length + plan.routines.update.length + plan.logs.add.length === 0,
+  );
+
+  function names(list: { name: string }[]): string {
+    const shown = list.slice(0, 6).map((x) => x.name).join(', ');
+    return list.length > 6 ? `${shown} and ${list.length - 6} more` : shown;
+  }
+
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const mb = (bytes: number) => (bytes / 1_048_576).toFixed(1);
+</script>
+
+<div class="screen with-tabs">
+  <ScreenHeader title="DATA" />
+
+  {#if message}<p class="message" role="status">{message}</p>{/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+
+  {#if plan}
+    <section class="settings-card preview">
+      <h2>Import preview</h2>
+      {#if nothingToImport}
+        <p>Everything in this file is already in the app.</p>
+      {:else}
+        <ul>
+          <li>
+            <b>Exercises:</b>
+            {plan.exercises.add.length} new, {plan.exercises.update.length} updated, {plan.exercises.unchanged} unchanged
+            {#if plan.exercises.add.length}<div class="names">New: {names(plan.exercises.add)}</div>{/if}
+            {#if plan.exercises.update.length}<div class="names">Updated: {names(plan.exercises.update)}</div>{/if}
+          </li>
+          <li>
+            <b>Routines:</b>
+            {plan.routines.add.length} new, {plan.routines.update.length} updated, {plan.routines.unchanged} unchanged
+            {#if plan.routines.add.length}<div class="names">New: {names(plan.routines.add)}</div>{/if}
+            {#if plan.routines.update.length}<div class="names">Updated: {names(plan.routines.update)}</div>{/if}
+          </li>
+          <li>
+            <b>History:</b>
+            {plan.logs.addSets} new sets{#if plan.logs.duplicates}; {plan.logs.duplicates} entries already in the app will be skipped{/if}
+          </li>
+        </ul>
+        <p class="hint">Updated exercises and routines take their details from the file. A backup is made automatically first.</p>
+      {/if}
+      {#if plan.parsed.warnings.length}
+        <h3>Worth checking</h3>
+        <ul class="warnings">
+          {#each plan.parsed.warnings as w, i (i)}<li>{w}</li>{/each}
+        </ul>
+      {/if}
+      <div class="actions">
+        <button class="btn" onclick={() => (plan = null)}>Cancel</button>
+        {#if !nothingToImport}<button class="btn btn-primary" onclick={applyImport} disabled={busy}>Import</button>{/if}
+      </div>
+    </section>
+  {/if}
+
+  <section class="settings-card">
+    <h2>Backup file</h2>
+    <p class="muted">Your exercises, routines, workouts and settings in one small file, without pictures. Save it to Files, iCloud or Google Drive in case something happens to this phone.</p>
+    <button class="btn btn-primary btn-wide" onclick={saveCopy} disabled={busy}>Save backup file</button>
+    <p class="hint">{lastSaved ? `Last saved ${fmtDate(lastSaved, true)}.` : 'No backup file saved yet.'}</p>
+    <button class="btn btn-wide" onclick={saveFull} disabled={busy}>Full backup (with pictures)</button>
+    <p class="hint">Also includes exercise photos and victory pictures, so it's much larger. Handy before moving to a new phone. Pictures are otherwise kept in picture packs (Settings › Appearance).</p>
+    <button class="btn btn-wide restore" onclick={restoreFromFile} disabled={busy}>Restore from backup file</button>
+    <p class="hint">Restoring a backup without pictures keeps the pictures already on this phone.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Spreadsheet (Excel)</h2>
+    <p class="muted">Exercises, routines and history, in the same layout as your Google Sheet. Open it in Google Sheets to view or edit.</p>
+    <div class="row">
+      <button class="btn" onclick={exportExcel} disabled={busy}>Export</button>
+      <button class="btn" onclick={importExcel} disabled={busy}>Import</button>
+    </div>
+    <p class="hint">Importing adds new exercises, routines and history, and updates ones with the same name. History already in the app is skipped.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Automatic backups</h2>
+    <p class="muted">Made after each workout and before imports or restores, without pictures. The last 10 are kept on this phone.</p>
+    {#each autos as a (a.id)}
+      <div class="auto">
+        <div class="auto-info">
+          <div>{fmtDateTime(a.createdAt)}</div>
+          <div class="hint">{a.reason} · {a.counts.workouts} workouts, {a.counts.sets} sets</div>
+        </div>
+        <button class="btn small" onclick={() => saveAuto(a)} disabled={busy}>Save</button>
+        <button class="btn small" onclick={() => restoreAuto(a)} disabled={busy}>Restore</button>
+      </div>
+    {:else}
+      <p class="hint">None yet. The first is made after your next workout.</p>
+    {/each}
+  </section>
+
+  {#if storage}
+    <p class="hint center">
+      Using {mb(storage.used)} MB on this device.
+      {storage.persisted ? 'Protected from automatic clearing.' : 'The browser may clear this data if storage runs low, so keep backup files.'}
+    </p>
+  {/if}
+</div>
+
+<style>
+  .restore {
+    margin-top: 14px;
+  }
+  h3 {
+    font-size: 0.95rem;
+    color: var(--gold);
+    margin: 12px 0 4px;
+  }
+  .settings-card > .btn + .hint {
+    margin: 6px 0 12px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  .row .btn {
+    flex: 1;
+  }
+  .message {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-line);
+    color: var(--ok-text);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .error {
+    background: var(--err-bg);
+    border: 1px solid var(--err-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .preview {
+    border-color: var(--info-line);
+  }
+  .preview ul {
+    padding-left: 18px;
+    margin: 6px 0;
+    line-height: 1.5;
+  }
+  .names {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .warnings {
+    font-size: 0.85rem;
+  }
+  .auto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .auto-info {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9rem;
+  }
+  .auto .hint {
+    margin: 0;
+  }
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .center {
+    text-align: center;
+  }
+</style>

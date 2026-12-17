@@ -1,0 +1,81 @@
+import { getKV, setKV } from './db.ts';
+import { DEFAULT_SET_COLORS, DEFAULT_WEIGHT_STEP } from './settings.ts';
+import type { ExerciseSort } from './organize.ts';
+
+export type Theme = 'dark' | 'light' | 'system';
+export const THEMES: { id: Theme; label: string }[] = [
+  { id: 'dark', label: 'Dark' },
+  { id: 'light', label: 'Light' },
+  { id: 'system', label: 'Match phone' },
+];
+/** Also kept in localStorage so index.html can apply it before the app loads, with no flash. */
+export const THEME_STORAGE_KEY = 'lift-tracker-theme';
+
+/** Settings the whole app reads. Stored on the phone and included in backups. */
+export const prefs = $state({
+  setColors: [...DEFAULT_SET_COLORS],
+  weightStep: DEFAULT_WEIGHT_STEP,
+  theme: 'dark' as Theme,
+  /** Keep the screen from turning off while a workout is open. */
+  keepScreenOn: true,
+  /** Remembered order of the History list, the Single exercise picker and Settings > Exercises. */
+  historySort: 'group' as ExerciseSort,
+  singleSort: 'group' as ExerciseSort,
+  exercisesSort: 'group' as ExerciseSort,
+  /** The theme actually showing: "system" resolved to dark or light. */
+  shown: 'dark' as 'dark' | 'light',
+});
+
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+systemDark.addEventListener('change', applyTheme);
+
+function applyTheme() {
+  prefs.shown = prefs.theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : prefs.theme;
+  document.documentElement.dataset.theme = prefs.shown;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#000');
+}
+
+export async function loadPrefs(): Promise<void> {
+  const colors = await getKV<string[]>('setColors');
+  const step = await getKV<number>('weightStep');
+  const theme = await getKV<Theme>('theme');
+  prefs.keepScreenOn = (await getKV<boolean>('keepScreenOn')) !== false;
+  prefs.historySort = asSort(await getKV('historySort'));
+  prefs.singleSort = asSort(await getKV('singleSort'));
+  prefs.exercisesSort = asSort(await getKV('exercisesSort'));
+  prefs.setColors = Array.isArray(colors) && colors.length > 0 ? colors : [...DEFAULT_SET_COLORS];
+  prefs.weightStep = typeof step === 'number' && step > 0 ? step : DEFAULT_WEIGHT_STEP;
+  prefs.theme = theme && THEMES.some((t) => t.id === theme) ? theme : 'dark';
+  localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
+  applyTheme();
+}
+
+export async function saveSetColors(colors: string[]): Promise<void> {
+  prefs.setColors = [...colors];
+  await setKV('setColors', [...colors]);
+}
+
+export async function saveWeightStep(step: number): Promise<void> {
+  prefs.weightStep = step;
+  await setKV('weightStep', step);
+}
+
+export async function saveTheme(theme: Theme): Promise<void> {
+  prefs.theme = theme;
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  applyTheme();
+  await setKV('theme', theme);
+}
+
+const asSort = (v: unknown): ExerciseSort => (v === 'name' || v === 'recent' ? v : 'group');
+
+export async function saveSort(which: 'historySort' | 'singleSort' | 'exercisesSort', sort: ExerciseSort): Promise<void> {
+  prefs[which] = sort;
+  await setKV(which, sort);
+}
+
+export async function saveKeepScreenOn(on: boolean): Promise<void> {
+  prefs.keepScreenOn = on;
+  await setKV('keepScreenOn', on);
+}

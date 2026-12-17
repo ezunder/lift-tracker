@@ -1,0 +1,75 @@
+export type Measure = 'reps' | 'seconds';
+
+export interface Exercise {
+  id?: number;
+  name: string;
+  muscleGroup: string;
+  measure: Measure;
+  defaultReps: number[];
+  instructions: string;
+  tips: string;
+  url: string;
+  youtubeUrl: string;
+  notes: string;
+  hidden: boolean;
+  /**
+   * Whether sets record a weight. Off for exercises like planks or push-ups. Missing means not
+   * decided yet: the app sets it from the exercise's history when it opens (see fillUsesWeight).
+   */
+  usesWeight?: boolean;
+}
+
+export interface Routine {
+  id?: number;
+  name: string;
+  position: number;
+  /** Exercise IDs in the order they're done. */
+  exerciseIds: number[];
+  /** "Last Completed" date carried over from the old spreadsheet. */
+  importedLastDone: number | null;
+  /** Shown on the start screen. Missing means yes, so older data shows every routine. */
+  onHome?: boolean;
+}
+
+export interface Workout {
+  id?: number;
+  /** null for single-exercise workouts and for history imported from the old spreadsheet. */
+  routineId: number | null;
+  startedAt: number;
+  endedAt: number | null;
+  finished: boolean;
+}
+
+export interface SetRow {
+  id?: number;
+  workoutId: number;
+  exerciseId: number;
+  setNumber: number;
+  weight: number;
+  reps: number;
+  at: number;
+}
+
+export interface Photo {
+  id?: number;
+  exerciseId: number;
+  position: number;
+  blob: Blob;
+}
+
+/** Shown at random on the "Workout complete" screen. */
+export interface VictoryPicture {
+  id?: number;
+  addedAt: number;
+  blob: Blob;
+}
+
+export interface KV {
+  key: string;
+  value: unknown;
+}
+
+export interface SetValues {
+  weight: number;
+  reps: number;
+}

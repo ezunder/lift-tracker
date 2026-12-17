@@ -1,0 +1,50 @@
+<script lang="ts">
+  import { prefs, saveKeepScreenOn, saveTheme, saveWeightStep, THEMES } from '../lib/prefs.svelte.ts';
+  import { WEIGHT_STEPS } from '../lib/settings.ts';
+  import ScreenHeader from './ScreenHeader.svelte';
+  import SetColorsEditor from './SetColorsEditor.svelte';
+  import VictoryPictures from './VictoryPictures.svelte';
+
+  let { onChanged }: { onChanged: () => Promise<void> } = $props();
+</script>
+
+<div class="screen with-tabs">
+  <ScreenHeader title="APPEARANCE" />
+
+  <section class="settings-card">
+    <h2>Theme</h2>
+    <div class="seg" role="group" aria-label="Theme">
+      {#each THEMES as t (t.id)}
+        <button class:on={prefs.theme === t.id} aria-pressed={prefs.theme === t.id} onclick={() => saveTheme(t.id)}>{t.label}</button>
+      {/each}
+    </div>
+    {#if prefs.theme === 'system'}<p class="hint">Follows the phone's dark or light setting; showing {prefs.shown} now.</p>{/if}
+  </section>
+
+  <SetColorsEditor />
+
+  <section class="settings-card">
+    <h2>Weight step</h2>
+    <p class="muted">How much the − and + buttons change the weight.</p>
+    <div class="seg" role="group" aria-label="Weight step">
+      {#each WEIGHT_STEPS as s (s)}
+        <button class:on={prefs.weightStep === s} aria-pressed={prefs.weightStep === s} onclick={() => saveWeightStep(s)}>{s} lb</button>
+      {/each}
+    </div>
+  </section>
+
+  <section class="settings-card">
+    <h2>Screen during workouts</h2>
+    <div class="seg" role="group" aria-label="Screen during workouts">
+      <button class:on={prefs.keepScreenOn} aria-pressed={prefs.keepScreenOn} onclick={() => saveKeepScreenOn(true)}>Keep on</button>
+      <button class:on={!prefs.keepScreenOn} aria-pressed={!prefs.keepScreenOn} onclick={() => saveKeepScreenOn(false)}>Turn off as usual</button>
+    </div>
+    <p class="hint">
+      {prefs.keepScreenOn
+        ? "The screen stays on while a workout is open, so you don't have to unlock the phone between sets."
+        : 'The screen turns off after the time set on your phone, even during a workout.'}
+    </p>
+  </section>
+
+  <VictoryPictures onChanged={() => onChanged()} />
+</div>

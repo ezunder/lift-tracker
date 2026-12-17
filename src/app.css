@@ -1,0 +1,371 @@
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000;
+  --panel: #111;
+  --panel-2: #1c1c1c;
+  --panel-3: #262626;
+  --line: #222;
+  --line-2: #333;
+  --line-soft: #1a1a1a;
+  --text: #f2f2f2;
+  --text-2: #d4d4d4;
+  --muted: #9a9a9a;
+  --dim: #6e6e6e;
+  --tabbar-bg: #0a0a0a;
+  --overlay: rgba(0, 0, 0, 0.97);
+  --blue: #0d6efd;
+  --blue-pressed: #0b5ed7;
+  --cyan: #0dcaf0;
+  --green: #198754;
+  --green-text: #3fbf5f;
+  --number: #03dac6;
+  --red: #ff6b6b;
+  --gold: #e0b93a;
+  --info-bg: #0d1f33;
+  --info-line: #1d4f8a;
+  --ok-bg: #0f2a1a;
+  --ok-line: #1f5a35;
+  --ok-text: #b9f0cb;
+  --warn-bg: #2a2208;
+  --warn-line: #5a4a12;
+  --warn-text: #f3dc8a;
+  --err-bg: #2a0f0f;
+  --err-line: #5a1f1f;
+  /* Charts */
+  --chart-bg: #0b0b0b;
+  --chart-frame: #1f1f1f;
+  --chart-avg: #d9d9d9;
+  --chart-ring: #0b0b0b;
+  --chart-grid: #262626;
+  --chart-axis: #474747;
+  --chart-tick: #9c9c9c;
+  --chart-title: #777;
+  --tooltip-bg: #1f1f1f;
+  --tooltip-line: #444;
+  --tooltip-title: #fff;
+  --tooltip-text: #ddd;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --panel: #fff;
+  --panel-2: #ececf1;
+  --panel-3: #dedee5;
+  --line: #dcdce3;
+  --line-2: #c5c5ce;
+  --line-soft: #ececf1;
+  --text: #111;
+  --text-2: #33333a;
+  --muted: #5e5e66;
+  --dim: #6c6c74;
+  --tabbar-bg: #fbfbfd;
+  --overlay: rgba(242, 242, 247, 0.98);
+  --blue: #0d6efd;
+  --blue-pressed: #0b5ed7;
+  --cyan: #0a6aa1;
+  --green: #198754;
+  --green-text: #1a7f37;
+  --number: #00796b;
+  --red: #c62828;
+  --gold: #8a6500;
+  --info-bg: #e7f0fc;
+  --info-line: #9fc2ee;
+  --ok-bg: #e6f5ea;
+  --ok-line: #a3d7b2;
+  --ok-text: #17602f;
+  --warn-bg: #fff5d6;
+  --warn-line: #e3c76b;
+  --warn-text: #5e4700;
+  --err-bg: #fdecec;
+  --err-line: #efb3b3;
+  --chart-bg: #fff;
+  --chart-frame: #e2e2e8;
+  --chart-avg: #4a4a52;
+  --chart-ring: #3a3a3a;
+  --chart-grid: #ececf1;
+  --chart-axis: #c2c2ca;
+  --chart-tick: #66666e;
+  --chart-title: #85858d;
+  --tooltip-bg: #fff;
+  --tooltip-line: #c5c5ce;
+  --tooltip-title: #111;
+  --tooltip-text: #33333a;
+}
+
+:root {
+  --tabbar-h: 60px;
+  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  overscroll-behavior-y: none;
+}
+
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.screen {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px 24px;
+}
+
+.screen.with-tabs {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px);
+}
+
+.title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 12px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.btn {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 600;
+}
+
+.btn:active {
+  background: var(--panel-3);
+}
+
+.btn-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.btn-primary:active {
+  background: var(--blue-pressed);
+}
+
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Shared form and list styles ---------- */
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.field > span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.input {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+textarea.input {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.error {
+  color: var(--red);
+  font-size: 0.9rem;
+}
+
+.seg {
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg button {
+  flex: 1;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.seg button.on {
+  background: var(--blue);
+  color: #fff;
+}
+
+.group-title {
+  color: var(--cyan);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 18px 0 6px;
+  padding-left: 8px;
+  border-left: 3px solid var(--cyan);
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.list-row:active {
+  background: var(--panel-2);
+}
+
+.list-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: var(--panel-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.toolbar .input {
+  flex: 1;
+}
+
+.back {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.actions .btn {
+  flex: 1;
+  padding: 13px;
+}
+
+.btn-danger {
+  color: var(--red);
+  border-color: var(--err-line);
+}
+
+.danger-zone {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* Settings sections */
+.settings-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px 16px;
+  margin-bottom: 14px;
+}
+.settings-card h2 {
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+}
+.settings-card > p.muted {
+  font-size: 0.88rem;
+  margin: 0 0 12px;
+}

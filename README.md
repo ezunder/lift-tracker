@@ -1,0 +1,29 @@
+# Lift Tracker
+
+An offline workout tracker that runs on the phone as a home-screen web app. All data stays on the device; spreadsheets are used only for import, export and backups.
+
+## Features
+
+- Start a routine or a single exercise from the start screen, log weight and reps (or seconds) set by set, and see the previous session and new personal records as you go.
+- History for each exercise with a chart, sortable by muscle group, name or most recent, with search.
+- Edit exercises (with photos), routines and which routines appear on the start screen.
+- Light and dark themes, and optional victory pictures shown after a finished routine.
+- Import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, and picture packs.
+- Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
+
+Nothing is sent to a server; each phone keeps its own data in the browser's storage (IndexedDB).
+
+## Development
+
+```
+npm install
+npm run dev
+```
+
+## Publishing
+
+Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`), at `https://<user>.github.io/lift-tracker/`. In the repository's Settings › Pages, the source must be "GitHub Actions".
+
+To try the built app locally, including offline: `npm run build`, then `npm run preview` and open `http://localhost:4173/lift-tracker/`.
+
+App icons are made from `scripts/icon.svg` with `node scripts/make-icons.mjs`.
