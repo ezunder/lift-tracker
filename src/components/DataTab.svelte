@@ -83,6 +83,13 @@
       return confirmAndRestore(parseBackup(await file.text()));
     });
 
+  const exportCsv = () =>
+    run(async () => {
+      const { exportLogCsv } = await import('../lib/exportCsv.ts');
+      const result = await saveFile(await exportLogCsv(), `lift-tracker-log-${fileStamp(Date.now())}.csv`);
+      return result === 'cancelled' ? undefined : 'Workout log saved.';
+    });
+
   const exportExcel = () =>
     run(async () => {
       const { exportWorkbook } = await import('../lib/exportSheet.ts');
@@ -189,8 +196,12 @@
   </section>
 
   <section class="settings-card">
-    <h2>Spreadsheet (Excel)</h2>
-    <p class="muted">Exercises, routines and history, in the same layout as your Google Sheet. Open it in Google Sheets to view or edit.</p>
+    <h2>Spreadsheets</h2>
+    <p class="muted">Your workout log as a CSV file: one row per set, with the date, routine, exercise, muscle group, weight and reps. Open it in Google Sheets or any other tool for charts.</p>
+    <button class="btn btn-wide" onclick={exportCsv} disabled={busy}>Export workout log (CSV)</button>
+
+    <h3>Excel spreadsheet</h3>
+    <p class="muted">Exercises, routines and history, in the same layout as your Google Sheet. It can be imported back after editing. On a phone it goes to Downloads.</p>
     <div class="row">
       <button class="btn" onclick={exportExcel} disabled={busy}>Export</button>
       <button class="btn" onclick={importExcel} disabled={busy}>Import</button>

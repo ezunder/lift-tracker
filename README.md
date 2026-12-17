@@ -8,7 +8,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - History for each exercise with a chart, sortable by muscle group, name or most recent, with search.
 - Edit exercises (with photos), routines and which routines appear on the start screen.
 - Light and dark themes, and optional victory pictures shown after a finished routine.
-- Import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, and picture packs.
+- Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, and picture packs.
 - Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
 
 Nothing is sent to a server; each phone keeps its own data in the browser's storage (IndexedDB).
