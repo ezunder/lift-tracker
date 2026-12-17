@@ -37,7 +37,7 @@
       </div>
     {/each}
   </div>
-  <button class="btn btn-primary btn-wide back" onclick={onDone}>Back to start</button>
+  <button class="btn btn-primary btn-wide finish" onclick={onDone}>Back to start</button>
 </div>
 
 <style>
@@ -67,7 +67,7 @@
     margin: 20px 0;
     line-height: 1.7;
   }
-  .back {
+  .finish {
     padding: 14px;
     font-size: 1.1rem;
     margin-top: 4px;

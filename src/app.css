@@ -326,11 +326,6 @@ textarea.input {
   flex: 1;
 }
 
-.back {
-  margin-bottom: 12px;
-  color: var(--muted);
-}
-
 .actions {
   display: flex;
   gap: 8px;
