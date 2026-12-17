@@ -1,7 +1,7 @@
 <script lang="ts">
   import { applyMerge, planMerge, type ImportResult } from '../lib/importMerge.ts';
   import { parseBackup, restoreBackup } from '../lib/backup.ts';
-  import { pickFile } from '../lib/files.ts';
+  import { DATA_FILE_ACCEPT, pickFile } from '../lib/files.ts';
 
   let { onImported }: { onImported: () => void } = $props();
 
@@ -11,7 +11,7 @@
   let warnings = $state<string[]>([]);
 
   async function restore() {
-    const file = await pickFile('application/json,.json');
+    const file = await pickFile(DATA_FILE_ACCEPT);
     if (!file) return;
     busy = true;
     error = '';

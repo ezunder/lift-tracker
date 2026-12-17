@@ -15,7 +15,7 @@
     type BackupFile,
   } from '../lib/backup.ts';
   import { fileStamp } from '../lib/backup.ts';
-  import { pickFile, saveFile } from '../lib/files.ts';
+  import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
   import { fmtDate, fmtDateTime } from '../lib/format.ts';
   import { applyMerge, planMerge, type MergePlan } from '../lib/importMerge.ts';
   import { loadPrefs } from '../lib/prefs.svelte.ts';
@@ -78,7 +78,7 @@
 
   const restoreFromFile = () =>
     run(async () => {
-      const file = await pickFile('application/json,.json');
+      const file = await pickFile(DATA_FILE_ACCEPT);
       if (!file) return;
       return confirmAndRestore(parseBackup(await file.text()));
     });

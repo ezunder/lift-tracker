@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { db, getKV, setKV } from './db.ts';
-import { saveFile } from './files.ts';
+import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
 import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout } from './types.ts';
 
 /** 2 added victory pictures. 3 made pictures optional (withPictures). */
@@ -23,7 +23,7 @@ export interface BackupPhoto {
 }
 
 /**
- * A copy of the app's data, saved as one .json file. Ordinary backups leave out exercise photos and
+ * A copy of the app's data, saved as one file of JSON (named .txt; see files.ts). Ordinary backups leave out exercise photos and
  * victory pictures to stay small; a full backup includes them. Pictures are also kept in picture packs.
  */
 export interface BackupFile {
@@ -170,10 +170,10 @@ export async function restoreBackup(b: BackupFile): Promise<void> {
 }
 
 export function backupBlob(b: BackupFile): Blob {
-  return new Blob([JSON.stringify(b)], { type: 'application/json' });
+  return new Blob([JSON.stringify(b)], { type: DATA_FILE_TYPE });
 }
 
-/** "lift-tracker-backup-2026-12-15-2130.json" */
+/** The date part of "lift-tracker-backup-2026-12-15-2130.txt" */
 export function fileStamp(ts: number): string {
   const d = new Date(ts);
   const p = (n: number) => String(n).padStart(2, '0');
@@ -188,7 +188,7 @@ export function fileStamp(ts: number): string {
 export async function saveBackupCopy(b?: BackupFile, { pictures = false } = {}): Promise<boolean> {
   const backup = b ?? (await createBackup({ pictures }));
   const kind = hasPictures(backup) ? 'full-backup' : 'backup';
-  const result = await saveFile(backupBlob(backup), `lift-tracker-${kind}-${fileStamp(backup.createdAt)}.json`);
+  const result = await saveFile(backupBlob(backup), `lift-tracker-${kind}-${fileStamp(backup.createdAt)}${DATA_FILE_EXT}`);
   if (result === 'cancelled') return false;
   if (!b) {
     await setKV('lastSavedCopy', Date.now());

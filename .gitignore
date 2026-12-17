@@ -34,7 +34,10 @@ devdata/
 
 # Backup files and picture packs hold personal data and pictures
 lift-tracker-backup-*.json
+lift-tracker-backup-*.txt
+lift-tracker-full-backup-*
 lift-tracker-pictures-*.json
+lift-tracker-pictures-*.txt
 *pictures*.json
 
 # Private design notes, kept on this PC only

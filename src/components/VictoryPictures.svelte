@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ask } from '../lib/dialog.svelte.ts';
   import { onMount } from 'svelte';
-  import { pickFile } from '../lib/files.ts';
+  import { DATA_FILE_ACCEPT, pickFile } from '../lib/files.ts';
   import { addPicturePack, addVictory, getVictory, parsePicturePack, removeVictory, savePicturePack } from '../lib/pictures.ts';
 
   let { onChanged }: { onChanged: () => void } = $props();
@@ -52,7 +52,7 @@
 
   const openPack = () =>
     run(async () => {
-      const file = await pickFile('application/json,.json');
+      const file = await pickFile(DATA_FILE_ACCEPT);
       if (!file) return;
       const r = await addPicturePack(parsePicturePack(await file.text()));
       onChanged();

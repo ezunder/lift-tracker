@@ -1,6 +1,17 @@
+import { tell } from './dialog.svelte.ts';
+
+/**
+ * Backup files and picture packs hold JSON but are saved as .txt, because Chrome's share sheet
+ * only accepts a short list of file types (pictures, media, PDF and plain text), not .json.
+ */
+export const DATA_FILE_TYPE = 'text/plain';
+export const DATA_FILE_EXT = '.txt';
+/** For the file picker: new .txt files and older .json ones. */
+export const DATA_FILE_ACCEPT = '.txt,text/plain,.json,application/json';
+
 /**
  * Saves a file. On phones this opens the share sheet (Files, iCloud, Google Drive, email…);
- * elsewhere, or where sharing isn't available, the browser downloads it.
+ * elsewhere, or where sharing isn't available for this kind of file, the browser downloads it.
  */
 export async function saveFile(blob: Blob, filename: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const file = new File([blob], filename, { type: blob.type });
@@ -13,6 +24,10 @@ export async function saveFile(blob: Blob, filename: string): Promise<'shared' |
       if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
       // Otherwise fall through to a download.
     }
+  }
+  if (touch) {
+    // On a phone a download lands quietly in Downloads, so say where it went.
+    void tell('Saved to Downloads', `This kind of file can't go to the share sheet, so "${filename}" was saved in your Downloads folder.\n\nTo put it in Google Drive, open the Files app, long-press the file, then tap Share and choose Drive.`);
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

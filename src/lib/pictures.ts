@@ -2,7 +2,7 @@
 // already in the app, unlike a backup, which replaces everything.
 import { base64ToBlob, blobToBase64, fileStamp, picturesChanged, picturesSaved } from './backup.ts';
 import { db } from './db.ts';
-import { saveFile } from './files.ts';
+import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
 import { shrinkImage } from './images.ts';
 import type { VictoryPicture } from './types.ts';
 
@@ -71,8 +71,8 @@ export async function savePicturePack(): Promise<boolean> {
       [...photos].sort((a, b) => a.exerciseId - b.exerciseId || a.position - b.position).map(async (p) => ({ exercise: nameById.get(p.exerciseId) ?? '', ...(await pic(p.blob)) })),
     ),
   };
-  const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' });
-  if ((await saveFile(blob, `lift-tracker-pictures-${fileStamp(Date.now())}.json`)) === 'cancelled') return false;
+  const blob = new Blob([JSON.stringify(pack)], { type: DATA_FILE_TYPE });
+  if ((await saveFile(blob, `lift-tracker-pictures-${fileStamp(Date.now())}${DATA_FILE_EXT}`)) === 'cancelled') return false;
   await picturesSaved();
   return true;
 }
