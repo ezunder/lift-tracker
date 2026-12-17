@@ -1,7 +1,5 @@
 <script lang="ts">
-  import { tell } from '../lib/dialog.svelte.ts';
   import { onMount } from 'svelte';
-  import { saveBackupCopy } from '../lib/backup.ts';
   import { randomVictory } from '../lib/pictures.ts';
   import { describeSets } from '../lib/format.ts';
   import type { LogEntry } from '../lib/workout.ts';
@@ -10,8 +8,6 @@
 
   const records = $derived(log.filter((e) => e.record).length);
 
-  let saving = $state(false);
-  let saved = $state(false);
   let victoryUrl = $state<string | null>(null);
 
   onMount(() => {
@@ -24,16 +20,6 @@
     };
   });
 
-  async function save() {
-    saving = true;
-    try {
-      saved = await saveBackupCopy();
-    } catch (err) {
-      tell("Couldn't save the backup", String(err instanceof Error ? err.message : err));
-    } finally {
-      saving = false;
-    }
-  }
 </script>
 
 <div class="screen">
@@ -51,10 +37,6 @@
       </div>
     {/each}
   </div>
-  <button class="btn btn-wide save" onclick={save} disabled={saving || saved}>
-    {saved ? 'Backup file saved ✓' : saving ? 'Saving…' : 'Save a backup file'}
-  </button>
-  <p class="hint">Keeps a copy outside the app, in Files, iCloud or Google Drive.</p>
   <button class="btn btn-primary btn-wide back" onclick={onDone}>Back to start</button>
 </div>
 
@@ -88,13 +70,7 @@
   .back {
     padding: 14px;
     font-size: 1.1rem;
-    margin-top: 14px;
-  }
-  .save {
-    padding: 12px;
-  }
-  .hint {
-    text-align: center;
+    margin-top: 4px;
   }
   .records {
     text-align: center;
