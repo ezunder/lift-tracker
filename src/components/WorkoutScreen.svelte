@@ -35,11 +35,11 @@
   let sessions = $state<Session[]>([]);
   let sessionsFor = $state<number | null>(null);
   let busy = $state(false);
-  let info = $state<'video' | 'instructions' | 'tips' | 'muscles' | null>(null);
+  let info = $state<'video' | 'instructions' | 'tips' | null>(null);
   let showQueue = $state(false);
 
   // Pop-ups are layers too, so the back gesture closes them rather than leaving the workout.
-  function openInfo(kind: 'video' | 'instructions' | 'tips' | 'muscles') {
+  function openInfo(kind: 'video' | 'instructions' | 'tips') {
     info = kind;
     openLayer(() => (info = null));
   }
@@ -352,28 +352,35 @@
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
 
-    <div class="info-row" class:with-body={showBody}>
-      {#if showBody}
-        <button class="body-btn" aria-label="Muscles worked" onclick={() => openInfo('muscles')}>
-          <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} />
-        </button>
-      {/if}
-      <div class="info-grid">
-      <button class="btn" onclick={() => openInfo('video')} disabled={!youtubeId(current.youtubeUrl)}>Video</button>
-      <button class="btn" onclick={() => openInfo('instructions')} disabled={!current.instructions && photoUrls.length === 0}>Instructions</button>
-      <button class="btn" onclick={() => openInfo('tips')} disabled={!current.tips}>Tips</button>
-      {#if current.url}
-        <a class="btn link" href={current.url} target="_blank" rel="noopener noreferrer">Link</a>
-      {:else}
-        <button class="btn" disabled>Link</button>
-      {/if}
-      </div>
-    </div>
-
     <div class="bottom">
       <button class="btn" onclick={openQueue}>Up next · edit</button>
       <button class="end" onclick={endWorkout}>End workout</button>
     </div>
+
+    <section class="howto" aria-labelledby="howto-title">
+      <h2 id="howto-title" class="howto-title">How to do it</h2>
+      {#if showBody}
+        <div class="body-big">
+          <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
+        </div>
+        {#if current.primaryMuscles?.length}
+          <p class="muscles"><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
+        {/if}
+        {#if current.secondaryMuscles?.length}
+          <p class="muscles"><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
+        {/if}
+      {/if}
+      <div class="info-grid">
+        <button class="btn" onclick={() => openInfo('video')} disabled={!youtubeId(current.youtubeUrl)}>Video</button>
+        <button class="btn" onclick={() => openInfo('instructions')} disabled={!current.instructions && photoUrls.length === 0}>Instructions</button>
+        <button class="btn" onclick={() => openInfo('tips')} disabled={!current.tips}>Tips</button>
+        {#if current.url}
+          <a class="btn link" href={current.url} target="_blank" rel="noopener noreferrer">Link</a>
+        {:else}
+          <button class="btn" disabled>Link</button>
+        {/if}
+      </div>
+    </section>
   {/if}
 </div>
 
@@ -393,17 +400,6 @@
       {:else}
         <p class="muted">Videos need an internet connection.</p>
       {/if}
-    {:else if info === 'muscles'}
-      <div class="body-big">
-        <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
-      </div>
-      {#if current.primaryMuscles?.length}
-        <p class="muscles"><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
-      {/if}
-      {#if current.secondaryMuscles?.length}
-        <p class="muscles"><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
-      {/if}
-      <p class="muted change-hint">Change these in Settings › Exercises.</p>
     {:else if info === 'tips'}
       <h3>Tips</h3>
       <div class="text">{current.tips}</div>
@@ -604,33 +600,27 @@
     font-weight: 900;
     border-radius: 14px;
   }
-  .info-row {
-    margin-top: 18px;
+  .howto {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-2);
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .howto-title {
+    font-size: 1.05rem;
+    margin: 0 0 6px;
+    color: var(--text-2);
   }
   .info-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
-  }
-  .info-row.with-body {
-    display: grid;
-    grid-template-columns: 128px minmax(0, 1fr);
-    gap: 10px;
-    align-items: stretch;
-  }
-  .with-body .info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .body-btn {
-    background: var(--panel);
-    border: 1px solid var(--line-2);
-    border-radius: 10px;
-    padding: 6px 4px;
-    height: 128px;
+    margin-top: 14px;
   }
   .body-big {
-    max-width: 380px;
-    margin: 8px auto 14px;
+    width: 100%;
+    max-width: 440px;
+    margin: 4px auto 10px;
   }
   .muscles {
     margin: 6px 0;
@@ -650,9 +640,6 @@
   .swatch.secondary {
     background: var(--muscle-secondary);
   }
-  .change-hint {
-    font-size: 0.85rem;
-  }
   .info-grid .btn {
     font-size: 0.82rem;
     padding: 9px 2px;
@@ -666,7 +653,6 @@
     justify-content: space-between;
     align-items: center;
     margin-top: 18px;
-    padding-bottom: env(safe-area-inset-bottom);
   }
   .end {
     background: none;
