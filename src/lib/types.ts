@@ -17,6 +17,12 @@ export interface Exercise {
    * decided yet: the app sets it from the exercise's history when it opens (see fillUsesWeight).
    */
   usesWeight?: boolean;
+  /**
+   * Muscles colored on the body diagram, as ids from muscles.ts. Missing means not set yet: the app
+   * fills them in when it opens (see fillMuscles).
+   */
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
 }
 
 export interface Routine {

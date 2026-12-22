@@ -3,6 +3,7 @@
 import { picturesChanged } from './backup.ts';
 import { db } from './db.ts';
 import type { Exercise, Photo, Routine, SetRow, SetValues, Workout } from './types.ts';
+import { suggestMuscles } from './muscles.ts';
 
 // ---------- Exercises and photos ----------
 
@@ -141,6 +142,18 @@ export async function saveEntry(workoutId: number, exerciseId: number, sets: Set
       await db.sets.bulkAdd(sets.map((s, i) => ({ workoutId, exerciseId, setNumber: i + 1, weight: s.weight, reps: s.reps, at })) as SetRow[]);
     } else if (inWorkout.length === old.length) {
       await db.workouts.delete(workoutId);
+    }
+  });
+}
+
+/** Gives exercises without muscles a starting set: known by name, else guessed from the muscle group. */
+export async function fillMuscles(): Promise<void> {
+  const unset = (await db.exercises.toArray()).filter((e) => e.primaryMuscles === undefined || e.secondaryMuscles === undefined);
+  if (unset.length === 0) return;
+  await db.transaction('rw', db.exercises, async () => {
+    for (const ex of unset) {
+      const s = suggestMuscles(ex.name, ex.muscleGroup);
+      await db.exercises.update(ex.id!, { primaryMuscles: ex.primaryMuscles ?? s.primaryMuscles, secondaryMuscles: ex.secondaryMuscles ?? s.secondaryMuscles });
     }
   });
 }

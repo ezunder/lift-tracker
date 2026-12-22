@@ -8,6 +8,8 @@
   import { parseReps } from '../lib/format.ts';
   import { shrinkImage } from '../lib/images.ts';
   import type { Exercise, Measure } from '../lib/types.ts';
+  import BodyDiagram from './BodyDiagram.svelte';
+  import { MUSCLES, suggestMuscles } from '../lib/muscles.ts';
 
   let {
     exercise,
@@ -29,6 +31,8 @@
       muscleGroup: e?.muscleGroup ?? '',
       measure: (e?.measure ?? 'reps') as Measure,
       usesWeight: e?.usesWeight ?? true,
+      primary: [...(e?.primaryMuscles ?? [])],
+      secondary: [...(e?.secondaryMuscles ?? [])],
       reps: (e?.defaultReps ?? [12, 12, 12]).join(', '),
       notes: e?.notes ?? '',
       instructions: e?.instructions ?? '',
@@ -83,6 +87,26 @@
     photosChanged = true;
   }
 
+  /** Tapping a muscle steps it through: not used, primary, secondary, not used. */
+  function cycleMuscle(id: string) {
+    if (f.primary.includes(id)) {
+      f.primary = f.primary.filter((m) => m !== id);
+      f.secondary = [...f.secondary, id];
+    } else if (f.secondary.includes(id)) {
+      f.secondary = f.secondary.filter((m) => m !== id);
+    } else {
+      f.primary = [...f.primary, id];
+    }
+  }
+  const muscleState = (id: string) => (f.primary.includes(id) ? 'primary' : f.secondary.includes(id) ? 'secondary' : '');
+  const suggestion = $derived(suggestMuscles(f.name, f.muscleGroup));
+  function useSuggestion() {
+    f.primary = [...suggestion.primaryMuscles];
+    f.secondary = [...suggestion.secondaryMuscles];
+  }
+  // Muscles in the app's order, so saving doesn't depend on the order they were tapped.
+  const ordered = (ids: string[]) => MUSCLES.map((m) => m.id as string).filter((m) => ids.includes(m));
+
   const withScheme = (u: string) => (u && !/^https?:\/\//i.test(u) ? `https://${u}` : u);
 
   async function save() {
@@ -100,6 +124,8 @@
         muscleGroup: f.muscleGroup.trim() || 'Other',
         measure: f.measure,
         usesWeight: f.usesWeight,
+        primaryMuscles: ordered(f.primary),
+        secondaryMuscles: ordered(f.secondary),
         defaultReps: reps,
         notes: f.notes.trim(),
         instructions: f.instructions.trim(),
@@ -156,6 +182,30 @@
       {#each groups as g (g)}<option value={g}></option>{/each}
     </datalist>
   </label>
+
+  <div class="field">
+    <span>Muscles worked</span>
+    <div class="muscle-pick">
+      <div class="pick-body">
+        <BodyDiagram primary={f.primary} secondary={f.secondary} labels onTap={cycleMuscle} />
+      </div>
+      <div class="legend">
+        <span><i class="swatch primary"></i>Primary</span>
+        <span><i class="swatch secondary"></i>Secondary</span>
+      </div>
+      <div class="chips">
+        {#each MUSCLES as m (m.id)}
+          <button class="chip {muscleState(m.id)}" onclick={() => cycleMuscle(m.id)}>
+            {m.label}{#if muscleState(m.id)}<span class="chip-tag">{muscleState(m.id) === 'primary' ? ' · 1st' : ' · 2nd'}</span>{/if}
+          </button>
+        {/each}
+      </div>
+      {#if f.primary.length + f.secondary.length === 0 && suggestion.primaryMuscles.length > 0}
+        <button class="btn btn-wide" onclick={useSuggestion}>Fill in from the muscle group</button>
+      {/if}
+    </div>
+    <div class="hint">Tap a muscle on the body or in the list: once for primary, twice for secondary, three times to clear.</div>
+  </div>
 
   <div class="field">
     <span>Count</span>
@@ -253,6 +303,69 @@
 </div>
 
 <style>
+  .muscle-pick {
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pick-body {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 8px 0 12px;
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+  .swatch.primary,
+  .chip.primary {
+    background: var(--muscle-primary);
+  }
+  .swatch.secondary,
+  .chip.secondary {
+    background: var(--muscle-secondary);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .chip {
+    border: 1px solid var(--line-2);
+    background: var(--panel-2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 0.85rem;
+  }
+  .chip.primary {
+    border-color: transparent;
+    color: #fff;
+  }
+  .chip.secondary {
+    border-color: transparent;
+    color: #111;
+  }
+  .chip-tag {
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+  .muscle-pick .btn-wide {
+    margin-top: 10px;
+  }
   .photos {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

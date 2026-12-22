@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { parseReps } from './format.ts';
 import type { Exercise, Measure, SetValues } from './types.ts';
+import { parseMuscles } from './muscles.ts';
 
 export interface ParsedRoutine {
   name: string;
@@ -88,9 +89,18 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     measure: col('measure'),
     hidden: col('hidden'),
     usesWeight: col('uses_weight'),
+    primary: col('primary_muscles'),
+    secondary: col('secondary_muscles'),
   };
   if (c.name < 0) throw new Error('The "Exercises" tab needs a "name" column.');
   const cell = (r: unknown[], i: number) => (i < 0 ? null : r[i]);
+  // A file without the muscle columns leaves muscles unset, so the app fills them in or keeps the phone's.
+  const muscles = (name: string, i: number, r: unknown[]): string[] | undefined => {
+    if (i < 0) return undefined;
+    const p = parseMuscles(str(cell(r, i)));
+    for (const w of p.unknown) warnings.push(`In "${name}", the muscle "${w}" isn't one the app knows, so it was left out.`);
+    return p.muscles;
+  };
 
   const exercises: Omit<Exercise, 'id'>[] = [];
   const seen = new Set<string>();
@@ -122,6 +132,8 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
       notes: str(cell(r, c.notes)),
       hidden: /^(yes|y|true|1|x)$/i.test(str(cell(r, c.hidden))),
       usesWeight: yesNo(str(cell(r, c.usesWeight))),
+      primaryMuscles: muscles(name, c.primary, r),
+      secondaryMuscles: muscles(name, c.secondary, r),
     });
   }
   const resolve = makeResolver(exercises.map((e) => e.name));

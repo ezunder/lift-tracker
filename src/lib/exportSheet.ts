@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { db } from './db.ts';
 import { routineStatuses } from './history.ts';
+import { musclesText } from './muscles.ts';
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -34,9 +35,9 @@ export async function exportWorkbook(): Promise<Blob> {
   const workoutById = new Map(workouts.map((w) => [w.id!, w]));
   const statuses = await routineStatuses(routines);
 
-  const exRows: unknown[][] = [['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'notes', 'hidden', 'uses_weight']];
+  const exRows: unknown[][] = [['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'notes', 'hidden', 'uses_weight', 'primary_muscles', 'secondary_muscles']];
   for (const e of [...exercises].sort((a, b) => a.muscleGroup.localeCompare(b.muscleGroup) || a.name.localeCompare(b.name))) {
-    exRows.push([e.name, e.muscleGroup, e.measure, e.defaultReps.join(', '), e.instructions, e.tips, e.url, e.youtubeUrl, e.notes, e.hidden ? 'yes' : '', e.usesWeight === false ? 'no' : 'yes']);
+    exRows.push([e.name, e.muscleGroup, e.measure, e.defaultReps.join(', '), e.instructions, e.tips, e.url, e.youtubeUrl, e.notes, e.hidden ? 'yes' : '', e.usesWeight === false ? 'no' : 'yes', musclesText(e.primaryMuscles), musclesText(e.secondaryMuscles)]);
   }
   const wsEx = XLSX.utils.aoa_to_sheet(exRows);
   wsEx['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 9 }, { wch: 14 }, { wch: 50 }, { wch: 40 }, { wch: 30 }, { wch: 30 }, { wch: 24 }, { wch: 7 }, { wch: 11 }];

@@ -26,7 +26,7 @@ const WORKOUT_GAP_MS = 2 * 60 * 60 * 1000;
 const lower = (s: string) => s.trim().toLowerCase();
 const logKey = (exercise: string, at: number) => `${lower(exercise)}|${Math.round(at / 1000)}`;
 
-const FIELDS = ['name', 'muscleGroup', 'measure', 'defaultReps', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'hidden', 'usesWeight'] as const;
+const FIELDS = ['name', 'muscleGroup', 'measure', 'defaultReps', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'hidden', 'usesWeight', 'primaryMuscles', 'secondaryMuscles'] as const;
 
 export async function planMerge(parsed: ParsedBook): Promise<MergePlan> {
   const [exercises, routines, sets] = await Promise.all([db.exercises.toArray(), db.routines.toArray(), db.sets.toArray()]);
@@ -46,7 +46,10 @@ export async function planMerge(parsed: ParsedBook): Promise<MergePlan> {
       plan.exercises.add.push(e);
       continue;
     }
-    const merged: Exercise = { ...e, id: cur.id, hidden: parsed.hasHiddenColumn ? e.hidden : cur.hidden, usesWeight: e.usesWeight ?? cur.usesWeight };
+    const merged: Exercise = { ...e, id: cur.id, hidden: parsed.hasHiddenColumn ? e.hidden : cur.hidden, usesWeight: e.usesWeight ?? cur.usesWeight,
+      primaryMuscles: e.primaryMuscles ?? cur.primaryMuscles,
+      secondaryMuscles: e.secondaryMuscles ?? cur.secondaryMuscles,
+    };
     const changed = FIELDS.some((f) => JSON.stringify(merged[f]) !== JSON.stringify(cur[f]));
     if (changed) plan.exercises.update.push(merged);
     else plan.exercises.unchanged++;

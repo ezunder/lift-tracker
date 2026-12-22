@@ -2,7 +2,7 @@
   import { ask, tell } from './lib/dialog.svelte.ts';
   import { onMount } from 'svelte';
   import { db } from './lib/db.ts';
-  import { fillUsesWeight } from './lib/edit.ts';
+  import { fillMuscles, fillUsesWeight } from './lib/edit.ts';
   import type { Exercise, Routine } from './lib/types.ts';
   import { clearDraft, closeWorkout, loadDraft, newDraft, saveDraft, type Draft, type LogEntry } from './lib/workout.ts';
   import { autoBackup } from './lib/backup.ts';
@@ -37,6 +37,7 @@
   async function load() {
     await loadPrefs();
     await fillUsesWeight();
+    await fillMuscles();
     exercises = await db.exercises.toArray();
     routines = await db.routines.orderBy('position').toArray();
     draft = (await loadDraft()) ?? null;
