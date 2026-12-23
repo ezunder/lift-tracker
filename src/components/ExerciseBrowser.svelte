@@ -1,6 +1,6 @@
 <script lang="ts">
   // Flip through the exercises and see the muscles each one works. Opened from the start screen to
-  // start one, and in Settings (with onEdit) to edit them.
+  // read about one or start it, and in Settings (with onEdit) to edit them.
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
@@ -9,7 +9,9 @@
   import { organize, SORTS, type ExerciseSort } from '../lib/organize.ts';
   import { prefs, saveSort } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
+  import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import BodyDiagram from './BodyDiagram.svelte';
+  import ExerciseGuide from './ExerciseGuide.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
 
   let {
@@ -94,6 +96,17 @@
     return [sort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
+  /** The exercise whose "How to do it" page is open, over the list. */
+  let reading = $state<Exercise | null>(null);
+  function read(ex: Exercise) {
+    reading = ex;
+    openLayer(() => (reading = null));
+  }
+  async function startRead(ex: Exercise) {
+    await goBack();
+    onStart?.(ex);
+  }
+
   // Arrows, swipes and taps on the list slide the old figure out and the new one in.
   /** 1: the next figure comes in from the right. -1: the previous one, from the left. 0: no slide. */
   let direction = 0;
@@ -154,6 +167,10 @@
       {#each ids as id (id)}<li>{muscleLabel(id).replace('& ', '&\u00a0')}</li>{/each}
     </ul>
   {/if}
+{/snippet}
+
+{#snippet startButton(start: () => void)}
+  <button class="btn btn-green" disabled={busy} onclick={start}>{busy ? 'Workout in progress' : 'Start this exercise'}</button>
 {/snippet}
 
 {#snippet newButton()}
@@ -247,13 +264,26 @@
 
     {#if onStart && current && !typing}
       <div class="start">
-        <button class="btn btn-green btn-wide" disabled={busy} onclick={() => onStart(current)}>
-          {busy ? 'Workout already in progress' : 'Start this exercise'}
-        </button>
+        <button class="btn" onclick={() => read(current)}>How to do it</button>
+        {@render startButton(() => onStart(current))}
       </div>
     {/if}
   {/if}
 </div>
+
+{#if reading}
+  {@const ex = reading}
+  <div class="reading" role="dialog" aria-modal="true" aria-label="How to do {ex.name}">
+    <div class="page">
+      <div class="screen">
+        <ScreenHeader title="HOW TO DO IT" backLabel="Back" />
+        <h2>{ex.name}</h2>
+        <ExerciseGuide exercise={ex} />
+      </div>
+    </div>
+    <div class="start">{@render startButton(() => startRead(ex))}</div>
+  </div>
+{/if}
 
 <style>
   /* Fills the phone's screen: the figure stays put and only the list scrolls. */
@@ -412,13 +442,47 @@
   }
   .start {
     flex: none;
+    display: flex;
+    gap: 8px;
     padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line-2);
   }
   .start .btn {
-    padding: 13px;
-    font-size: 1.1rem;
+    padding: 13px 12px;
+    font-size: 1.02rem;
     font-weight: 800;
+    white-space: nowrap;
+  }
+  .start .btn-green {
+    flex: 1;
+  }
+  .reading {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+  }
+  .page {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .reading h2 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    color: var(--green-text);
+  }
+  .reading .start {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding-inline: 14px;
   }
   .group-title:first-child {
     margin-top: 4px;

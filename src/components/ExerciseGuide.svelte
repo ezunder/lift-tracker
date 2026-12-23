@@ -7,11 +7,13 @@
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
   import type { Exercise } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
+  import LongText from './LongText.svelte';
 
   /** Show it inside {#key exercise.id}, so each exercise starts fresh. */
   let { exercise }: { exercise: Exercise } = $props();
 
   let photoUrls = $state<string[]>([]);
+  let loaded = $state(false);
   onMount(() => {
     let urls: string[] = [];
     let gone = false;
@@ -19,6 +21,7 @@
       if (gone) return;
       urls = list.map((p) => URL.createObjectURL(p.blob));
       photoUrls = urls;
+      loaded = true;
     });
     return () => {
       gone = true;
@@ -33,6 +36,9 @@
   let playing = $state(false);
   let offline = $state(false);
   const links = $derived(splitLinks(exercise.url));
+  const empty = $derived(
+    loaded && !hasMuscles(exercise) && !photoUrls.length && !exercise.youtubeUrl && !exercise.instructions && !exercise.tips && !links.length,
+  );
 
   /** For a size a video doesn't have, YouTube sends a gray picture 120 pixels wide. Try the next one. */
   function checkPreview(e: Event) {
@@ -108,14 +114,14 @@
 {#if exercise.instructions}
   <section>
     <h3>Instructions</h3>
-    <div class="text">{exercise.instructions}</div>
+    <LongText text={exercise.instructions} label="instructions" />
   </section>
 {/if}
 
 {#if exercise.tips}
   <section>
     <h3>Tips</h3>
-    <div class="text">{exercise.tips}</div>
+    <LongText text={exercise.tips} label="tips" />
   </section>
 {/if}
 
@@ -128,6 +134,10 @@
       </a>
     {/each}
   </section>
+{/if}
+
+{#if empty}
+  <p class="muted">Nothing here yet. Add muscles, photos, a video or instructions in Settings, under Exercises.</p>
 {/if}
 
 <style>
@@ -230,12 +240,6 @@
     color: var(--blue);
     display: inline-block;
     padding: 6px;
-  }
-  .text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.55;
-    color: var(--text-2);
   }
   .site {
     color: var(--text);

@@ -53,6 +53,21 @@
   /** A new personal best in the sets on screen, shown as they're adjusted. */
   const record = $derived(current && sessionsFor === current.id && d.sets ? newRecord(current, sessions, onScreen(d.sets)) : null);
 
+  // Once the sets are scrolled off the top, a button at the bottom goes back to them.
+  let setsEl = $state<HTMLElement>();
+  let doneEl = $state<HTMLElement>();
+  let pastSets = $state(false);
+  $effect(() => {
+    if (!doneEl) return;
+    const seen = new IntersectionObserver(([e]) => (pastSets = !e.isIntersecting && e.boundingClientRect.top < 0));
+    seen.observe(doneEl);
+    return () => seen.disconnect();
+  });
+  function backToSets() {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setsEl?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }
+
   $effect(() => (prefs.keepScreenOn ? keepScreenOn() : undefined));
 
   function persist() {
@@ -259,7 +274,7 @@
       <div class="chart-placeholder"></div>
     {/if}
 
-    <div class="sets-head" class:no-weight={!weighted}>
+    <div class="sets-head" class:no-weight={!weighted} bind:this={setsEl}>
       <span>Set</span>{#if weighted}<span>Weight (lb)</span>{/if}<span>{current.measure === 'seconds' ? 'Seconds' : 'Reps'}</span>
     </div>
     {#if d.sets}
@@ -314,7 +329,7 @@
       {#if weighted}<button class="btn" onclick={sameWeight}>Same weight</button>{/if}
     </div>
 
-    <button class="btn btn-green btn-wide done" onclick={done} disabled={busy || !d.sets}>
+    <button class="btn btn-green btn-wide done" bind:this={doneEl} onclick={done} disabled={busy || !d.sets}>
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
 
@@ -331,6 +346,10 @@
     </section>
   {/if}
 </div>
+
+{#if pastSets && current}
+  <button class="to-sets" onclick={backToSets}>↑ Back to sets</button>
+{/if}
 
 {#if showQueue}
   <div class="overlay" role="dialog" aria-modal="true" aria-label="Up next">
@@ -441,7 +460,23 @@
   .set-row.no-weight {
     grid-template-columns: 30px minmax(0, 1fr);
   }
+  .to-sets {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 40;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  }
   .sets-head {
+    scroll-margin-top: 14px;
     margin-top: 16px;
     font-size: 0.75rem;
     color: var(--dim);
@@ -521,7 +556,8 @@
     margin-top: 40px;
     padding-top: 18px;
     border-top: 1px solid var(--line-2);
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    /* Room for the Back to sets button under the last link. */
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
   .howto-title {
     font-size: 1.05rem;
