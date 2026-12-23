@@ -1,11 +1,11 @@
 Lift Tracker includes the following third-party material.
 
-Body diagram outlines (src/lib/bodyShapes.ts), adapted from react-body-highlighter
-https://github.com/GV79/react-body-highlighter
+Body figures (src/lib/bodyShapes.ts), adapted from react-native-body-highlighter
+https://github.com/HichamELBSI/react-native-body-highlighter
 
 MIT License
 
-Copyright (c) 2020 GV79
+Copyright (c) 2022 ELABBASSI Hicham
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

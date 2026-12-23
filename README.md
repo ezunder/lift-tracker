@@ -31,4 +31,4 @@ App icons are made from `scripts/icon.svg` with `node scripts/make-icons.mjs`.
 
 ## Credits
 
-The body diagram outlines are adapted from [react-body-highlighter](https://github.com/GV79/react-body-highlighter) (MIT License); see `public/THIRD-PARTY-NOTICES.txt`.
+The body figures are adapted from [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) (MIT License); see `public/THIRD-PARTY-NOTICES.txt`.

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FIGURES, type Figure } from '../lib/bodyShapes.ts';
+  import { FIGURES, type Figure, type PartId } from '../lib/bodyShapes.ts';
   import { muscleLabel } from '../lib/muscles.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
 
@@ -17,42 +17,42 @@
     onTap?: (id: string) => void;
   } = $props();
 
-  const level = (id: string | null) => (id && primary.includes(id) ? 'primary' : id && secondary.includes(id) ? 'secondary' : '');
-  const H = $derived(labels ? 252 : 238);
+  const isMuscle = (id: PartId) => id !== 'other' && id !== 'skin' && id !== 'hair';
+  const look = (id: PartId) => (id === 'skin' || id === 'hair' ? id : primary.includes(id) ? 'primary' : secondary.includes(id) ? 'secondary' : '');
+  const H = $derived(labels ? 2490 : 2360);
+  const figures = $derived(FIGURES[prefs.bodyType]);
 </script>
 
-{#snippet figure({ outline, fist, shapes }: Figure, dx: number, stretch: number)}
-  <g transform="translate({dx} 0) scale(1 {stretch})">
-    <path d={outline} class="skin" />
-    {#each fist as line (line)}
-      <path d={line} class="skin detail" />
-      <path d={line} class="skin detail" transform="translate(100 0) scale(-1 1)" />
-    {/each}
-    {#each shapes as [id, points], i (i)}
-      {#if onTap && id}
-        <polygon
-          {points}
-          class="m {level(id)} tap"
+{#snippet figure({ outline, parts }: Figure, dx: number)}
+  <g transform="translate({dx} 0)">
+    <path d={outline} class="outline" />
+    {#each parts as [id, ...paths] (id)}
+      {#if onTap && isMuscle(id)}
+        <g
+          class="part {look(id)} tap"
           role="button"
           tabindex="-1"
           aria-label={muscleLabel(id)}
           onclick={() => onTap(id)}
           onkeydown={(e) => e.key === 'Enter' && onTap(id)}
-        />
+        >
+          {#each paths as d (d)}<path {d} />{/each}
+        </g>
       {:else}
-        <polygon {points} class="m {level(id)}" />
+        <g class="part {look(id)}">
+          {#each paths as d (d)}<path {d} />{/each}
+        </g>
       {/if}
     {/each}
   </g>
 {/snippet}
 
-<svg class="body" viewBox="-11 -5 244 {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
-  <!-- The front shapes are a little shorter than the back ones, so they are stretched to match. -->
-  {@render figure(FIGURES[prefs.bodyType].front, 0, 1.085)}
-  {@render figure(FIGURES[prefs.bodyType].back, 122, 1)}
+<svg class="body" viewBox="-100 -20 2420 {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
+  {@render figure(figures.front, 0)}
+  {@render figure(figures.back, 1220)}
   {#if labels}
-    <text x="50" y={H - 9}>Front</text>
-    <text x="172" y={H - 9}>Back</text>
+    <text x="500" y={H - 50}>Front</text>
+    <text x="1720" y={H - 50}>Back</text>
   {/if}
 </svg>
 
@@ -62,26 +62,28 @@
     width: 100%;
     height: 100%;
   }
-  .skin {
+  .outline {
     fill: var(--body-skin);
     stroke: var(--body-outline);
-    stroke-width: 1.2;
+    stroke-width: 12;
     stroke-linejoin: round;
   }
-  .skin.detail {
-    stroke-width: 0.8;
-    stroke-linecap: round;
-  }
-  .m {
+  .part {
     fill: var(--body-fill);
     stroke: var(--body-line);
-    stroke-width: 0.5;
+    stroke-width: 5;
     stroke-linejoin: round;
   }
-  .m.primary {
+  .part.skin {
+    fill: var(--body-skin);
+  }
+  .part.hair {
+    fill: var(--body-line);
+  }
+  .part.primary {
     fill: var(--muscle-primary);
   }
-  .m.secondary {
+  .part.secondary {
     fill: var(--muscle-secondary);
   }
   .tap {
@@ -90,7 +92,7 @@
   }
   text {
     fill: var(--muted);
-    font-size: 11px;
+    font-size: 110px;
     text-anchor: middle;
   }
 </style>
