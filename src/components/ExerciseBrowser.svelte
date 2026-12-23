@@ -127,7 +127,7 @@
   {#if ids.length}
     <h3><span class="swatch {kind}"></span>{title}</h3>
     <ul>
-      {#each ids as id (id)}<li>{muscleLabel(id)}</li>{/each}
+      {#each ids as id (id)}<li>{muscleLabel(id).replace('& ', '&\u00a0')}</li>{/each}
     </ul>
   {/if}
 {/snippet}
@@ -256,13 +256,14 @@
   .body-row {
     flex: none;
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 4px;
+    grid-template-columns: 98px minmax(0, 1fr);
     margin: 6px -14px 10px 0;
   }
   .figure {
-    height: 32dvh;
+    /* As big as the width allows. The drawing has a blank edge, so it can start a little under the names. */
+    height: min(36dvh, (min(100vw, 560px) - 98px) * 1.029);
     min-height: 200px;
+    margin-left: -14px;
     display: grid;
     overflow: hidden;
     touch-action: pan-y;
@@ -278,8 +279,11 @@
     transition: none;
   }
   .muscles {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
     padding-top: 6px;
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     line-height: 1.3;
     color: var(--text-2);
   }
