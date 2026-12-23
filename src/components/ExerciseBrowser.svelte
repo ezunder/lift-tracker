@@ -111,7 +111,7 @@
     return { duration: duration(), easing: cubicOut, css: (t: number, u: number) => `transform: translateX(calc(${start * t}px + ${to * u}%))` };
   }
 
-  // A sideways swipe on the figure changes the exercise.
+  // A sideways swipe on the figure or the names changes the exercise.
   let from: { x: number; y: number } | null = null;
   /** Where the finger let go, so the old figure slides on from there. */
   let released = 0;
@@ -174,22 +174,22 @@
         <button class="btn arrow" aria-label="Next exercise" onclick={() => arrow(1)}>›</button>
       </div>
 
-      <div class="body-row">
-        <div class="muscles">
-          {#if hasMuscles(current)}
-            {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
-            {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
-          {:else}
-            <p class="muted">No muscles chosen yet. {onEdit ? 'Tap Edit to pick them.' : 'Pick them in Settings, under Exercises.'}</p>
-          {/if}
-        </div>
-        <div class="figure" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
-          {#key current}
-            <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
+      <div class="body-row" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
+        {#key current}
+          <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
+            <div class="muscles">
+              {#if hasMuscles(current)}
+                {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
+                {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
+              {:else}
+                <p class="muted">No muscles chosen yet. {onEdit ? 'Tap Edit to pick them.' : 'Pick them in Settings, under Exercises.'}</p>
+              {/if}
+            </div>
+            <div class="figure">
               <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
             </div>
-          {/key}
-        </div>
+          </div>
+        {/key}
       </div>
     {/if}
 
@@ -300,28 +300,28 @@
     font-size: 1.7rem;
     line-height: 1;
   }
-  /* Muscle names on the left, the figure on the right, out to the edge of the screen. */
+  /* Out to both edges of the screen, so what slides goes right off it. */
   .body-row {
     flex: none;
     display: grid;
+    margin: 6px -14px 10px;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  /* Muscle names on the left, the figure on the right. The old and new share one spot while they slide. */
+  .slide {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: grid;
     grid-template-columns: 98px minmax(0, 1fr);
-    margin: 6px -14px 10px 0;
+    padding-left: 14px;
+    transition: transform 0.2s ease-out;
   }
   .figure {
     /* As big as the width allows. The drawing has a blank edge, so it can start a little under the names. */
     height: min(36dvh, (min(100vw, 560px) - 98px) * 1.029);
     min-height: 200px;
     margin-left: -14px;
-    display: grid;
-    overflow: hidden;
-    touch-action: pan-y;
-  }
-  /* The old and new figures share one spot while they slide. */
-  .slide {
-    grid-area: 1 / 1;
-    min-width: 0;
-    min-height: 0;
-    transition: transform 0.2s ease-out;
   }
   .slide.dragging {
     transition: none;
@@ -329,7 +329,6 @@
   .muscles {
     position: relative;
     z-index: 1;
-    pointer-events: none;
     padding-top: 6px;
     font-size: 0.82rem;
     line-height: 1.3;
