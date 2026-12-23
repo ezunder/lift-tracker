@@ -9,6 +9,7 @@
   import { goBack, openLayer } from './lib/nav.svelte.ts';
   import { loadPrefs } from './lib/prefs.svelte.ts';
   import Dialog from './components/Dialog.svelte';
+  import ExerciseBrowser from './components/ExerciseBrowser.svelte';
   import Home from './components/Home.svelte';
   import OtherRoutines from './components/OtherRoutines.svelte';
   import SinglePicker from './components/SinglePicker.svelte';
@@ -22,7 +23,7 @@
    * one browser-history layer, so the back gesture returns to the start screen. Moving
    * between them (Other -> workout -> summary) reuses that layer.
    */
-  type View = 'home' | 'other' | 'single' | 'workout' | 'summary' | 'history' | 'settings';
+  type View = 'home' | 'other' | 'single' | 'browse' | 'workout' | 'summary' | 'history' | 'settings';
 
   let view = $state<View>('home');
   let settingsTab = $state<SettingsTab>('home');
@@ -111,6 +112,8 @@
   <Summary title={summary.title} log={summary.log} complete={summary.complete} onDone={goBack} />
 {:else if view === 'single'}
   <SinglePicker {exercises} onPick={startSingle} />
+{:else if view === 'browse'}
+  <ExerciseBrowser {exercises} />
 {:else if view === 'other'}
   <OtherRoutines {routines} onStart={startRoutine} />
 {:else if view === 'history'}
@@ -125,6 +128,7 @@
     onStartRoutine={startRoutine}
     onOther={() => show('other')}
     onSingle={() => show('single')}
+    onBrowse={() => show('browse')}
     onResume={() => show('workout')}
     onDiscard={discardDraft}
     onImported={load}

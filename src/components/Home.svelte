@@ -15,6 +15,7 @@
     onStartRoutine,
     onOther,
     onSingle,
+    onBrowse,
     onResume,
     onDiscard,
     onImported,
@@ -27,6 +28,7 @@
     onStartRoutine: (r: Routine) => void;
     onOther: () => void;
     onSingle: () => void;
+    onBrowse: () => void;
     onResume: () => void;
     onDiscard: () => void;
     onImported: () => void;
@@ -82,6 +84,9 @@
 
     <div class="other-row">
       <button class="btn btn-wide single" onclick={onSingle} disabled={!!draft}>📋 Single exercise</button>
+    </div>
+    <div class="other-row">
+      <button class="btn btn-wide single" onclick={onBrowse}>💪 Browse exercises</button>
     </div>
     {#if draft}
       <p class="muted small center">Finish or discard the workout in progress to start another.</p>
