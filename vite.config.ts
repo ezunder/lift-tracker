@@ -29,6 +29,18 @@ export default defineConfig(({ command, isPreview }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Video preview pictures are kept once seen, so they show offline too.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/i\.ytimg\.com\/vi\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'video-previews',
+              expiration: { maxEntries: 200, maxAgeSeconds: 180 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],

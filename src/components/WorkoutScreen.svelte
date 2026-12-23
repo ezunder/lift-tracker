@@ -1,10 +1,7 @@
 <script lang="ts">
-  import BodyDiagram from './BodyDiagram.svelte';
-  import { hasMuscles, musclesText } from '../lib/muscles.ts';
   import { ask, tell } from '../lib/dialog.svelte.ts';
   import { untrack } from 'svelte';
   import { closeOnEnter } from '../lib/dom.ts';
-  import { getPhotos } from '../lib/edit.ts';
   import { describeSets, fmtDate, fmtNum } from '../lib/format.ts';
   import { chartMetric, getSessions, newRecord, type Session } from '../lib/history.ts';
   import { keepScreenOn } from '../lib/wakeLock.ts';
@@ -13,6 +10,7 @@
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import { clearDraft, closeWorkout, logSets, prefill, saveDraft, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
+  import ExerciseGuide from './ExerciseGuide.svelte';
   import ExerciseSelect from './ExerciseSelect.svelte';
   import HistoryChart from './HistoryChart.svelte';
 
@@ -35,14 +33,9 @@
   let sessions = $state<Session[]>([]);
   let sessionsFor = $state<number | null>(null);
   let busy = $state(false);
-  let info = $state<'video' | 'instructions' | 'tips' | null>(null);
   let showQueue = $state(false);
 
-  // Pop-ups are layers too, so the back gesture closes them rather than leaving the workout.
-  function openInfo(kind: 'video' | 'instructions' | 'tips') {
-    info = kind;
-    openLayer(() => (info = null));
-  }
+  // The Up next pop-up is a layer too, so the back gesture closes it rather than leaving the workout.
   function openQueue() {
     showQueue = true;
     openLayer(() => (showQueue = false));
@@ -54,9 +47,7 @@
   const isLast = $derived(d.index === d.queue.length - 1);
   const repStep = $derived(current?.measure === 'seconds' ? 5 : 1);
   const weighted = $derived(current?.usesWeight !== false);
-  const showBody = $derived(!!current && hasMuscles(current));
   const metric = $derived(current ? chartMetric(current, sessions, d.sets ?? []) : 'reps');
-  let photoUrls = $state<string[]>([]);
   /** The sets as they will be saved: weight 0 for exercises that don't use weight. */
   const onScreen = (sets: { weight: number; reps: number }[]) => sets.map(({ weight, reps }) => ({ weight: weighted ? weight : 0, reps }));
   /** A new personal best in the sets on screen, shown as they're adjusted. */
@@ -78,24 +69,6 @@
         else persist();
       });
     }
-  });
-
-  // This exercise's photos, shown with its instructions.
-  $effect(() => {
-    const id = current?.id;
-    if (id == null) return;
-    let urls: string[] = [];
-    let cancelled = false;
-    getPhotos(id).then((list) => {
-      if (cancelled) return;
-      urls = list.map((p) => URL.createObjectURL(p.blob));
-      photoUrls = urls;
-    });
-    return () => {
-      cancelled = true;
-      urls.forEach((u) => URL.revokeObjectURL(u));
-      photoUrls = [];
-    };
   });
 
   // Load this exercise's history, and fill in the sets the first time it's shown.
@@ -249,13 +222,6 @@
       busy = false;
     }
   }
-
-  function youtubeId(url: string): string | null {
-    if (!url) return null;
-    const m = url.match(/^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/);
-    if (m && m[7].length === 11) return m[7];
-    return url.includes('shorts/') ? url.split('shorts/')[1].substring(0, 11) : null;
-  }
 </script>
 
 <div class="screen">
@@ -359,61 +325,12 @@
 
     <section class="howto" aria-labelledby="howto-title">
       <h2 id="howto-title" class="howto-title">How to do it</h2>
-      {#if showBody}
-        <div class="body-big">
-          <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
-        </div>
-        {#if current.primaryMuscles?.length}
-          <p class="muscles"><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
-        {/if}
-        {#if current.secondaryMuscles?.length}
-          <p class="muscles"><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
-        {/if}
-      {/if}
-      <div class="info-grid">
-        <button class="btn" onclick={() => openInfo('video')} disabled={!youtubeId(current.youtubeUrl)}>Video</button>
-        <button class="btn" onclick={() => openInfo('instructions')} disabled={!current.instructions && photoUrls.length === 0}>Instructions</button>
-        <button class="btn" onclick={() => openInfo('tips')} disabled={!current.tips}>Tips</button>
-        {#if current.url}
-          <a class="btn link" href={current.url} target="_blank" rel="noopener noreferrer">Link</a>
-        {:else}
-          <button class="btn" disabled>Link</button>
-        {/if}
-      </div>
+      {#key current.id}
+        <ExerciseGuide exercise={current} />
+      {/key}
     </section>
   {/if}
 </div>
-
-{#if info && current}
-  <div class="overlay" role="dialog" aria-modal="true" aria-label={info}>
-    <button class="close" aria-label="Close" onclick={goBack}>✕</button>
-    <h2>{current.name}</h2>
-    {#if info === 'video'}
-      {#if navigator.onLine}
-        <iframe
-          class="video"
-          title="{current.name} video"
-          src="https://www.youtube-nocookie.com/embed/{youtubeId(current.youtubeUrl)}?rel=0&autoplay=1"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      {:else}
-        <p class="muted">Videos need an internet connection.</p>
-      {/if}
-    {:else if info === 'tips'}
-      <h3>Tips</h3>
-      <div class="text">{current.tips}</div>
-    {:else}
-      {#each photoUrls as url, i (url)}
-        <img class="photo" src={url} alt="{current.name}, photo {i + 1}" />
-      {/each}
-      {#if current.instructions}
-        <h3>Instructions</h3>
-        <div class="text">{current.instructions}</div>
-      {/if}
-    {/if}
-  </div>
-{/if}
 
 {#if showQueue}
   <div class="overlay" role="dialog" aria-modal="true" aria-label="Up next">
@@ -611,43 +528,6 @@
     margin: 0 0 6px;
     color: var(--text-2);
   }
-  .info-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 14px;
-  }
-  .body-big {
-    width: 100%;
-    max-width: 440px;
-    margin: 4px auto 10px;
-  }
-  .muscles {
-    margin: 6px 0;
-    color: var(--text-2);
-  }
-  .swatch {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    margin-right: 8px;
-    vertical-align: -1px;
-  }
-  .swatch.primary {
-    background: var(--muscle-primary);
-  }
-  .swatch.secondary {
-    background: var(--muscle-secondary);
-  }
-  .info-grid .btn {
-    font-size: 0.82rem;
-    padding: 9px 2px;
-    text-align: center;
-  }
-  .link {
-    text-decoration: none;
-  }
   .bottom {
     display: flex;
     justify-content: space-between;
@@ -683,20 +563,6 @@
     font-size: 1.8rem;
     font-weight: 700;
   }
-  .text {
-    white-space: pre-wrap;
-    line-height: 1.55;
-    color: var(--text-2);
-  }
-  .video {
-    width: 100%;
-    max-width: 420px;
-    aspect-ratio: 9 / 16;
-    border: 0;
-    border-radius: 12px;
-    display: block;
-    margin: 0 auto;
-  }
   .queue {
     list-style: none;
     padding: 0;
@@ -724,12 +590,5 @@
   }
   .add {
     margin-top: 16px;
-  }
-  .photo {
-    display: block;
-    width: 100%;
-    max-width: 480px;
-    margin: 0 auto 12px;
-    border-radius: 12px;
   }
 </style>

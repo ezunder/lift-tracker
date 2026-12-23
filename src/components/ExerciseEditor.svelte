@@ -7,6 +7,7 @@
   import { countHistory, deleteExercise, getPhotos, saveExercise, setHidden } from '../lib/edit.ts';
   import { parseReps } from '../lib/format.ts';
   import { shrinkImage } from '../lib/images.ts';
+  import { splitLinks } from '../lib/links.ts';
   import type { Exercise, Measure } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import { MUSCLES, suggestMuscles } from '../lib/muscles.ts';
@@ -130,7 +131,7 @@
         notes: f.notes.trim(),
         instructions: f.instructions.trim(),
         tips: f.tips.trim(),
-        url: withScheme(f.url.trim()),
+        url: splitLinks(f.url).join('\n'),
         youtubeUrl: withScheme(f.youtubeUrl.trim()),
         hidden: exercise?.hidden ?? false,
       };
@@ -270,8 +271,8 @@
   </label>
 
   <label class="field">
-    <span>Web link</span>
-    <input class="input" type="url" inputmode="url" bind:value={f.url} placeholder="https://" autocomplete="off" />
+    <span>Web links (one per line)</span>
+    <textarea class="input links" rows="2" bind:value={f.url} placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </label>
 
   <label class="field">
@@ -303,6 +304,9 @@
 </div>
 
 <style>
+  .links {
+    min-height: 0;
+  }
   .muscle-pick {
     background: var(--panel);
     border: 1px solid var(--line-2);
