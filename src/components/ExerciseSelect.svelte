@@ -1,6 +1,6 @@
 <script lang="ts">
   // "+ Add exercise" button that opens a full-screen, searchable list of exercises, with the same
-  // search box and orders as the Single exercise picker. Several can be added before closing.
+  // search box and orders as the exercise browser. Several can be added before closing.
   import { fmtDate } from '../lib/format.ts';
   import { lastDoneByExercise } from '../lib/history.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';

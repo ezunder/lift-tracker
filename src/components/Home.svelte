@@ -14,7 +14,6 @@
     draft,
     onStartRoutine,
     onOther,
-    onSingle,
     onBrowse,
     onResume,
     onDiscard,
@@ -27,7 +26,6 @@
     draft: Draft | null;
     onStartRoutine: (r: Routine) => void;
     onOther: () => void;
-    onSingle: () => void;
     onBrowse: () => void;
     onResume: () => void;
     onDiscard: () => void;
@@ -83,10 +81,7 @@
     {/if}
 
     <div class="other-row">
-      <button class="btn btn-wide single" onclick={onSingle} disabled={!!draft}>📋 Single exercise</button>
-    </div>
-    <div class="other-row">
-      <button class="btn btn-wide single" onclick={onBrowse}>💪 Browse exercises</button>
+      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Exercises</button>
     </div>
     {#if draft}
       <p class="muted small center">Finish or discard the workout in progress to start another.</p>
@@ -156,12 +151,12 @@
     color: var(--text-2);
     margin: 20px 0 20px;
   }
-  .single {
+  .exercises {
     padding: 14px 12px;
     font-size: 1.15rem;
   }
   /* In the light theme the usual faint border disappears; use the Other Routines border. */
-  :global(:root[data-theme='light']) .single {
+  :global(:root[data-theme='light']) .exercises {
     border: 2px solid var(--blue);
   }
   .resume {

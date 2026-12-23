@@ -25,7 +25,7 @@ export const prefs = $state({
   keepScreenOn: true,
   /** The figure used for the muscle diagrams. */
   bodyType: 'male' as BodyType,
-  /** Remembered order of the History list, the Single exercise picker and Settings > Exercises. */
+  /** Remembered order of the History list, the exercise browser and Settings > Exercises. */
   historySort: 'group' as ExerciseSort,
   singleSort: 'group' as ExerciseSort,
   exercisesSort: 'group' as ExerciseSort,

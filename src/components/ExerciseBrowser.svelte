@@ -1,24 +1,70 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  // Flip through the exercises and see the muscles each one works, then start one.
+  import { onMount, tick } from 'svelte';
+  import { fmtDate } from '../lib/format.ts';
+  import { lastDoneByExercise } from '../lib/history.ts';
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
-  import { organize } from '../lib/organize.ts';
+  import { organize, SORTS, type ExerciseSort } from '../lib/organize.ts';
+  import { prefs, saveSort } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
 
-  let { exercises }: { exercises: Exercise[] } = $props();
+  let {
+    exercises,
+    busy,
+    onStart,
+  }: {
+    exercises: Exercise[];
+    /** A workout is in progress, so another can't be started. */
+    busy: boolean;
+    onStart: (ex: Exercise) => void;
+  } = $props();
 
-  const sections = $derived(organize(exercises.filter((ex) => !ex.hidden), 'group', '', new Map()));
-  const order = $derived(sections.flatMap((s) => s.list));
-  let index = $state(0);
-  const current = $derived(order[index]);
+  let search = $state('');
+  /** While typing a search, the figure makes room for the results and the keyboard. */
+  let typing = $state(false);
+  let last = $state(new Map<number, number>());
+  let chosen = $state<number>();
   let listEl = $state<HTMLElement>();
+  let searchEl = $state<HTMLInputElement>();
 
-  /** Previous or next exercise, going round from the last to the first. */
-  async function step(delta: number) {
-    index = (index + delta + order.length) % order.length;
+  onMount(async () => {
+    last = await lastDoneByExercise();
+  });
+
+  const visible = $derived(exercises.filter((ex) => !ex.hidden));
+  const sections = $derived(organize(visible, prefs.singleSort, search, last));
+  const order = $derived(sections.flatMap((s) => s.list));
+  /** The chosen exercise, or the first one listed when nothing is chosen or a search leaves it out. */
+  const index = $derived(Math.max(0, order.findIndex((ex) => ex.id === chosen)));
+  const current = $derived(order[index]);
+
+  async function showCurrent() {
     await tick();
     listEl?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function choose(ex: Exercise) {
+    chosen = ex.id;
+    searchEl?.blur();
+    showCurrent();
+  }
+
+  /** Previous or next exercise, going round from the last to the first. */
+  const step = (delta: number) => choose(order[(index + delta + order.length) % order.length]);
+
+  async function sortBy(sort: ExerciseSort) {
+    chosen = current?.id;
+    await saveSort('singleSort', sort);
+    showCurrent();
+  }
+
+  /** Right-hand side of a row: the muscle group when there are no headings, and when it was last done. */
+  function detail(ex: Exercise): string {
+    const t = last.get(ex.id!);
+    const when = t ? fmtDate(t) : prefs.singleSort === 'recent' ? 'not yet' : '';
+    return [prefs.singleSort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
   // A sideways swipe on the figure changes the exercise.
@@ -38,45 +84,80 @@
 <div class="screen browser">
   <ScreenHeader title="EXERCISES" />
 
-  {#if current}
-    <div class="switcher">
-      <button class="btn arrow" aria-label="Previous exercise" onclick={() => step(-1)}>‹</button>
-      <div class="now" aria-live="polite">
-        <h2>{current.name}</h2>
-        <span class="muted">{index + 1} of {order.length}</span>
+  {#if visible.length === 0}
+    <p class="muted">No exercises to show. Add some in Settings, under Exercises.</p>
+  {:else}
+    {#if current && !typing}
+      <div class="switcher">
+        <button class="btn arrow" aria-label="Previous exercise" onclick={() => step(-1)}>‹</button>
+        <div class="now" aria-live="polite">
+          <h2>{current.name}</h2>
+          <span class="muted">{index + 1} of {order.length}</span>
+        </div>
+        <button class="btn arrow" aria-label="Next exercise" onclick={() => step(1)}>›</button>
       </div>
-      <button class="btn arrow" aria-label="Next exercise" onclick={() => step(1)}>›</button>
-    </div>
 
-    <div class="figure" role="presentation" ontouchstart={touchStart} ontouchend={touchEnd} ontouchcancel={() => (from = null)}>
-      <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
-    </div>
+      <div class="figure" role="presentation" ontouchstart={touchStart} ontouchend={touchEnd} ontouchcancel={() => (from = null)}>
+        <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
+      </div>
 
-    <div class="muscles">
-      {#if hasMuscles(current)}
-        {#if current.primaryMuscles?.length}
-          <p><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
+      <div class="muscles">
+        {#if hasMuscles(current)}
+          {#if current.primaryMuscles?.length}
+            <p><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
+          {/if}
+          {#if current.secondaryMuscles?.length}
+            <p><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
+          {/if}
+        {:else}
+          <p class="muted">No muscles chosen yet. Pick them in Settings, under Exercises.</p>
         {/if}
-        {#if current.secondaryMuscles?.length}
-          <p><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
-        {/if}
-      {:else}
-        <p class="muted">No muscles chosen yet. Pick them in Settings, under Exercises.</p>
-      {/if}
+      </div>
+    {/if}
+
+    <div class="find">
+      <input
+        class="input"
+        type="search"
+        placeholder="Search"
+        aria-label="Search exercises"
+        enterkeyhint="done"
+        bind:this={searchEl}
+        bind:value={search}
+        onfocus={() => (typing = true)}
+        onblur={() => {
+          typing = false;
+          showCurrent();
+        }}
+        onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <select class="input" aria-label="Order" value={prefs.singleSort} onchange={(e) => sortBy(e.currentTarget.value as ExerciseSort)}>
+        {#each SORTS as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
+      </select>
     </div>
 
-    <div class="list" bind:this={listEl}>
+    <!-- Keeps the search box focused until a tap lands, so the row doesn't move out from under it. -->
+    <div class="list" role="presentation" bind:this={listEl} onmousedown={(e) => typing && e.preventDefault()}>
       {#each sections as sec (sec.name)}
-        <h3 class="group-title">{sec.name}</h3>
+        {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
         {#each sec.list as ex (ex.id)}
-          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => (index = order.indexOf(ex))}>
-            {ex.name}
+          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => choose(ex)}>
+            <span class="grow">{ex.name}</span>
+            <span class="meta">{detail(ex)}</span>
           </button>
         {/each}
+      {:else}
+        <p class="muted none">No exercises match "{search.trim()}".</p>
       {/each}
     </div>
-  {:else}
-    <p class="muted">No exercises to show. Add some in Settings, under Exercises.</p>
+
+    {#if current && !typing}
+      <div class="start">
+        <button class="btn btn-green btn-wide" disabled={busy} onclick={() => onStart(current)}>
+          {busy ? 'Workout already in progress' : 'Start this exercise'}
+        </button>
+      </div>
+    {/if}
   {/if}
 </div>
 
@@ -121,9 +202,9 @@
   }
   .figure {
     flex: none;
-    height: 40dvh;
-    min-height: 220px;
-    margin: 8px 0 6px;
+    height: 34dvh;
+    min-height: 200px;
+    margin: 6px 0 4px;
     touch-action: pan-y;
   }
   /* Room for three lines, so the list doesn't jump between exercises. */
@@ -155,10 +236,41 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+  }
+  .find {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .find .input {
+    padding: 8px 10px;
+  }
+  .meta {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .none {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .start {
+    flex: none;
+    padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line-2);
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .start .btn {
+    padding: 13px;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .group-title:first-child {
+    margin-top: 4px;
   }
   .list-row {
+    padding-block: 10px;
     scroll-margin: 44px 0 8px; /* keeps the group heading above it in view */
   }
   .list-row.on {
