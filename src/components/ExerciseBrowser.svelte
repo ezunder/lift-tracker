@@ -74,8 +74,10 @@
 
   /** A tap on a row picks it. In Settings, a tap on the picked row (the one with Edit) opens it. */
   function tapRow(ex: Exercise) {
-    if (onEdit && ex === current && !typing) onEdit(ex);
-    else choose(ex);
+    if (onEdit && ex === current && !typing) return onEdit(ex);
+    released = 0;
+    // Further down the list slides forward, further up slides back. A search result just appears.
+    choose(ex, typing ? 0 : Math.sign(order.indexOf(ex) - index));
   }
 
   async function sortBy(to: ExerciseSort) {
@@ -92,7 +94,7 @@
     return [sort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
-  // Arrows and swipes slide the old figure out and the new one in. Picking from the list just switches.
+  // Arrows, swipes and taps on the list slide the old figure out and the new one in.
   /** 1: the next figure comes in from the right. -1: the previous one, from the left. 0: no slide. */
   let direction = 0;
   /** How far a finger has dragged the figure sideways. */
