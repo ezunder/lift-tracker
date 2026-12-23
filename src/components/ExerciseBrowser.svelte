@@ -4,7 +4,7 @@
   import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
   import { lastDoneByExercise } from '../lib/history.ts';
-  import { hasMuscles, musclesText } from '../lib/muscles.ts';
+  import { hasMuscles, muscleLabel } from '../lib/muscles.ts';
   import { organize, SORTS, type ExerciseSort } from '../lib/organize.ts';
   import { prefs, saveSort } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
@@ -123,6 +123,15 @@
   }
 </script>
 
+{#snippet muscleList(kind: 'primary' | 'secondary', title: string, ids: string[] = [])}
+  {#if ids.length}
+    <h3><span class="swatch {kind}"></span>{title}</h3>
+    <ul>
+      {#each ids as id (id)}<li>{muscleLabel(id)}</li>{/each}
+    </ul>
+  {/if}
+{/snippet}
+
 <div class="screen browser">
   <ScreenHeader title="EXERCISES" />
 
@@ -139,25 +148,22 @@
         <button class="btn arrow" aria-label="Next exercise" onclick={() => arrow(1)}>›</button>
       </div>
 
-      <div class="figure" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
-        {#key current}
-          <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
-            <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
-          </div>
-        {/key}
-      </div>
-
-      <div class="muscles">
-        {#if hasMuscles(current)}
-          {#if current.primaryMuscles?.length}
-            <p><span class="swatch primary"></span><strong>Primary:</strong> {musclesText(current.primaryMuscles)}</p>
+      <div class="body-row">
+        <div class="muscles">
+          {#if hasMuscles(current)}
+            {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
+            {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
+          {:else}
+            <p class="muted">No muscles chosen yet. Pick them in Settings, under Exercises.</p>
           {/if}
-          {#if current.secondaryMuscles?.length}
-            <p><span class="swatch secondary"></span><strong>Secondary:</strong> {musclesText(current.secondaryMuscles)}</p>
-          {/if}
-        {:else}
-          <p class="muted">No muscles chosen yet. Pick them in Settings, under Exercises.</p>
-        {/if}
+        </div>
+        <div class="figure" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
+          {#key current}
+            <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
+              <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
+            </div>
+          {/key}
+        </div>
       </div>
     {/if}
 
@@ -246,12 +252,17 @@
     font-size: 1.7rem;
     line-height: 1;
   }
-  .figure {
+  /* Muscle names on the left, the figure on the right, out to the edge of the screen. */
+  .body-row {
     flex: none;
-    height: 34dvh;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 4px;
+    margin: 6px -14px 10px 0;
+  }
+  .figure {
+    height: 32dvh;
     min-height: 200px;
-    /* Out to the edges of the screen, so figures slide right off it. */
-    margin: 6px -14px 4px;
     display: grid;
     overflow: hidden;
     touch-action: pan-y;
@@ -266,23 +277,34 @@
   .slide.dragging {
     transition: none;
   }
-  /* Room for three lines, so the list doesn't jump between exercises. */
   .muscles {
-    flex: none;
-    min-height: 66px;
-    font-size: 0.92rem;
-    line-height: 20px;
+    padding-top: 6px;
+    font-size: 0.88rem;
+    line-height: 1.3;
     color: var(--text-2);
   }
-  .muscles p {
+  .muscles h3 {
     margin: 0 0 3px;
+    font-size: inherit;
+    white-space: nowrap;
+  }
+  .muscles ul {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+  }
+  .muscles li {
+    margin-bottom: 2px;
+  }
+  .muscles p {
+    margin: 0;
   }
   .swatch {
     display: inline-block;
     width: 12px;
     height: 12px;
     border-radius: 3px;
-    margin-right: 8px;
+    margin-right: 6px;
     vertical-align: -1px;
   }
   .swatch.primary {
