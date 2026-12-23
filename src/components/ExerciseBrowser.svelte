@@ -1,6 +1,7 @@
 <script lang="ts">
   // Flip through the exercises and see the muscles each one works, then start one.
   import { onMount, tick } from 'svelte';
+  import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
   import { lastDoneByExercise } from '../lib/history.ts';
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
@@ -45,16 +46,18 @@
     listEl?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function choose(ex: Exercise) {
+  function choose(ex: Exercise, slide = 0) {
+    direction = slide;
     chosen = ex.id;
     searchEl?.blur();
     showCurrent();
   }
 
   /** Previous or next exercise, going round from the last to the first. */
-  const step = (delta: number) => choose(order[(index + delta + order.length) % order.length]);
+  const step = (delta: number) => choose(order[(index + delta + order.length) % order.length], delta);
 
   async function sortBy(sort: ExerciseSort) {
+    direction = 0;
     chosen = current?.id;
     await saveSort('singleSort', sort);
     showCurrent();
@@ -67,17 +70,56 @@
     return [prefs.singleSort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
+  // Arrows and swipes slide the old figure out and the new one in. Picking from the list just switches.
+  /** 1: the next figure comes in from the right. -1: the previous one, from the left. 0: no slide. */
+  let direction = 0;
+  /** How far a finger has dragged the figure sideways. */
+  let drag = $state(0);
+  let dragging = $state(false);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = () => (direction && !calm.matches ? 240 : 0);
+
+  function slideIn(_: Element) {
+    const from = direction * 100;
+    return { duration: duration(), easing: cubicOut, css: (_t: number, u: number) => `transform: translateX(${from * u}%)` };
+  }
+  function slideOut(_: Element) {
+    const to = -direction * 100;
+    const start = released;
+    return { duration: duration(), easing: cubicOut, css: (t: number, u: number) => `transform: translateX(calc(${start * t}px + ${to * u}%))` };
+  }
+
   // A sideways swipe on the figure changes the exercise.
   let from: { x: number; y: number } | null = null;
+  /** Where the finger let go, so the old figure slides on from there. */
+  let released = 0;
   function touchStart(e: TouchEvent) {
     from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    if (!from) stopDrag();
   }
-  function touchEnd(e: TouchEvent) {
+  function touchMove(e: TouchEvent) {
     if (!from) return;
-    const dx = e.changedTouches[0].clientX - from.x;
-    const dy = e.changedTouches[0].clientY - from.y;
+    const dx = e.touches[0].clientX - from.x;
+    const dy = e.touches[0].clientY - from.y;
+    if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) dragging = true;
+    if (dragging) drag = dx;
+  }
+  function touchEnd() {
+    const dx = drag;
     from = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    stopDrag();
+    if (Math.abs(dx) > 40) {
+      released = dx;
+      step(dx < 0 ? 1 : -1);
+    }
+  }
+  function stopDrag() {
+    dragging = false;
+    drag = 0;
+  }
+  function arrow(delta: number) {
+    released = 0;
+    step(delta);
   }
 </script>
 
@@ -89,16 +131,20 @@
   {:else}
     {#if current && !typing}
       <div class="switcher">
-        <button class="btn arrow" aria-label="Previous exercise" onclick={() => step(-1)}>‹</button>
+        <button class="btn arrow" aria-label="Previous exercise" onclick={() => arrow(-1)}>‹</button>
         <div class="now" aria-live="polite">
           <h2>{current.name}</h2>
           <span class="muted">{index + 1} of {order.length}</span>
         </div>
-        <button class="btn arrow" aria-label="Next exercise" onclick={() => step(1)}>›</button>
+        <button class="btn arrow" aria-label="Next exercise" onclick={() => arrow(1)}>›</button>
       </div>
 
-      <div class="figure" role="presentation" ontouchstart={touchStart} ontouchend={touchEnd} ontouchcancel={() => (from = null)}>
-        <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
+      <div class="figure" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
+        {#key current}
+          <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
+            <BodyDiagram primary={current.primaryMuscles} secondary={current.secondaryMuscles} labels />
+          </div>
+        {/key}
       </div>
 
       <div class="muscles">
@@ -204,8 +250,21 @@
     flex: none;
     height: 34dvh;
     min-height: 200px;
-    margin: 6px 0 4px;
+    /* Out to the edges of the screen, so figures slide right off it. */
+    margin: 6px -14px 4px;
+    display: grid;
+    overflow: hidden;
     touch-action: pan-y;
+  }
+  /* The old and new figures share one spot while they slide. */
+  .slide {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    transition: transform 0.2s ease-out;
+  }
+  .slide.dragging {
+    transition: none;
   }
   /* Room for three lines, so the list doesn't jump between exercises. */
   .muscles {
