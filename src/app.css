@@ -34,6 +34,8 @@
   --err-line: #5a1f1f;
   /* Charts */
   --chart-bg: #0b0b0b;
+  --body-skin: #1f1f1f;
+  --body-outline: #a8a8a8;
   --body-fill: #3a3a3a;
   --body-line: #5c5c5c;
   --muscle-primary: #e5533d;
@@ -85,6 +87,8 @@
   --err-bg: #fdecec;
   --err-line: #efb3b3;
   --chart-bg: #fff;
+  --body-skin: #fff;
+  --body-outline: #33363a;
   --body-fill: #d3d6da;
   --body-line: #6b6f75;
   --muscle-primary: #d6452e;

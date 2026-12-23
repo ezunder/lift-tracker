@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BACK, FRONT, type Shape } from '../lib/bodyShapes.ts';
+  import { BACK, BACK_OUTLINE, FRONT, FRONT_OUTLINE, type Shape } from '../lib/bodyShapes.ts';
   import { muscleLabel } from '../lib/muscles.ts';
 
   let {
@@ -17,11 +17,12 @@
   } = $props();
 
   const level = (id: string | null) => (id && primary.includes(id) ? 'primary' : id && secondary.includes(id) ? 'secondary' : '');
-  const H = $derived(labels ? 236 : 222);
+  const H = $derived(labels ? 252 : 238);
 </script>
 
-{#snippet figure(shapes: Shape[], dx: number)}
-  <g transform="translate({dx} 0)">
+{#snippet figure(outline: string, shapes: Shape[], dx: number, stretch: number)}
+  <g transform="translate({dx} 0) scale(1 {stretch})">
+    <path d={outline} class="skin" />
     {#each shapes as [id, points], i (i)}
       {#if onTap && id}
         <polygon
@@ -40,12 +41,13 @@
   </g>
 {/snippet}
 
-<svg class="body" viewBox="-2 -2 216 {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
-  {@render figure(FRONT, 0)}
-  {@render figure(BACK, 112)}
+<svg class="body" viewBox="-11 -5 244 {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
+  <!-- The front shapes are a little shorter than the back ones, so they are stretched to match. -->
+  {@render figure(FRONT_OUTLINE, FRONT, 0, 1.085)}
+  {@render figure(BACK_OUTLINE, BACK, 122, 1)}
   {#if labels}
-    <text x="50" y={H - 4}>Front</text>
-    <text x="162" y={H - 4}>Back</text>
+    <text x="50" y={H - 9}>Front</text>
+    <text x="172" y={H - 9}>Back</text>
   {/if}
 </svg>
 
@@ -54,6 +56,12 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+  .skin {
+    fill: var(--body-skin);
+    stroke: var(--body-outline);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
   }
   .m {
     fill: var(--body-fill);

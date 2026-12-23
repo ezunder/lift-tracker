@@ -25,7 +25,7 @@
  */
 import type { MuscleId } from './muscles.ts';
 
-/** One shape: the muscle it belongs to (null for the head and knees) and its polygon points, in a 100 × 200 box. */
+/** One shape: the muscle it belongs to (null for the knees) and its polygon points, in a 100 × 200 box. */
 export type Shape = [MuscleId | null, string];
 
 export const FRONT: Shape[] = [
@@ -43,7 +43,6 @@ export const FRONT: Shape[] = [
   ['neck', '29 44.9 30.2 37.1 36.3 35.1 41.2 30.2 44.5 24.5 49 33.9 48.6 39.2 38 39.6'],
   ['front-delts', '78.4 53.1 79.6 47.8 79.2 41.2 75.9 38 71 36.3 72.2 42.9 71.4 47.3'],
   ['front-delts', '28.2 47.3 21.2 53.1 20 47.8 20.4 40.8 24.5 37.1 28.6 37.1 26.9 43.3'],
-  [null, '42.4 2.9 40 11.8 42 19.6 46.1 23.3 49.8 25.3 54.7 22.4 57.6 19.2 59.2 10.2 57.1 2.4 49.8 0'],
   ['abductors', '52.7 110.2 54.3 124.9 60 110.2 62 100 64.9 94.3 60 92.7 56.7 104.5'],
   ['abductors', '47.8 110.6 44.9 125.3 42 115.9 40.4 113.1 39.6 107.3 38 102.4 34.7 93.9 39.6 92.2 41.6 99.2 43.7 105.3'],
   ['quads', '34.7 98.8 37.1 108.2 37.1 127.8 34.3 137.1 31 132.7 29.4 120 28.2 111.4 29.4 100.8 32.2 94.7'],
@@ -65,7 +64,6 @@ export const FRONT: Shape[] = [
 ];
 
 export const BACK: Shape[] = [
-  [null, '50.6 0 46 0.9 40.9 5.5 40.4 12.8 45.1 20 55.7 20 59.1 13.6 59.6 4.7 55.7 1.3'],
   ['traps', '44.7 21.7 47.7 21.7 47.2 38.3 47.7 64.7 38.3 53.2 35.3 40.9 31.1 36.6 39.1 33.2 43.8 27.2'],
   ['traps', '52.3 21.7 55.7 21.7 56.6 27.2 60.9 32.8 68.9 36.6 64.7 40.4 61.7 53.2 52.3 64.7 53.2 38.3'],
   ['rear-delts', '29.4 37 23 39.1 17.4 44.3 18.3 53.6 24.3 49.4 27.2 46.4'],
@@ -99,3 +97,38 @@ export const BACK: Shape[] = [
   ['calves', '28.5 195.7 30.2 195.7 33.6 201.7 30.6 220 28.5 213.6 26.8 198.3'],
   ['calves', '69.8 195.7 71.9 195.7 73.6 198.3 71.9 213.2 70.2 219.6 67.2 202.1'],
 ];
+
+// The silhouettes drawn behind the muscles, with hands and feet. These are original, not from the
+// package above. Each lists one half of the body, from the crown down to the crotch; the other half
+// is its mirror image around x = 50.
+const FRONT_HALF =
+  '50 -2.5 56.3 -0.8 60 4.5 60.6 11 59.4 17.5 57.6 22.5 58.2 26.5 61 31 65.5 33.6 72 34.8 78.5 37 82 42 82.2 49 82.8 56 85 64 88 70.5 92.2 77 95.8 88 102 98 ' +
+  '106.3 104 109 110.5 109.7 117.5 108.3 123.5 105 124.3 102.8 120 100.6 113.8 99.4 114.2 98.6 118.8 96 119 94.2 112.5 92 104 ' +
+  '88.5 98 83 91 78 85 75.5 78.5 72.5 71.5 69.6 65.5 68.8 71 67.8 79 66.6 86 68 92.5 71.5 99.5 74 109 76 119 76.4 130 76 141 74.8 149 76 156 ' +
+  '80 163.5 82 171 81.5 181 80.8 190 81.6 197 85 203.5 88 208.5 86 212 79 212.6 73.5 211.5 72 206 72.4 200 70 193 66 184 62.8 175 61.8 165 62.6 157 60.8 150 ' +
+  '57 142 54 132 51.8 121 50 114';
+const BACK_HALF =
+  '50 -2.5 56.8 -0.8 60.7 5 60.9 12 59.3 18 57.8 22.5 58.6 27 62.2 31.4 70 34.4 79 37.2 84.3 42.5 84.6 51 86.2 60 88.4 72 93 81.5 95.8 92.5 101.5 104 ' +
+  '106 109.8 108.7 116.3 109.4 123.3 108 129.3 104.7 130.1 102.5 125.8 100.3 119.6 99.1 120 98.3 124.6 95.7 124.8 93.9 118.3 91.7 110 ' +
+  '88 103.5 82 94 77 86 75.2 78.5 72.8 72 71.2 64 69.8 70 67.8 78 66.8 85 68 93 71.2 101 72.6 110 73.8 120 75.9 131 75.2 142 73.8 151 74 160 ' +
+  '76 170 78.6 180 79.2 191 77 201 75 212 75.5 219 79 225 78 229.5 71.5 230.5 65.8 229 65.2 222 66 212 64 202 60 193 59 181 58.8 170 56.8 159 ' +
+  '53.6 148 50.8 138 50 123';
+
+/** A smooth closed curve through the half's points and their mirror image. */
+function silhouette(half: string): string {
+  const n = half.split(' ').map(Number);
+  const right: [number, number][] = [];
+  for (let i = 0; i < n.length; i += 2) right.push([n[i], n[i + 1]]);
+  const pts = [...right, ...right.slice(1, -1).reverse().map(([x, y]): [number, number] => [100 - x, y])];
+  const at = (i: number) => pts[(i + pts.length) % pts.length];
+  const r = (v: number) => Math.round(v * 10) / 10;
+  let d = `M${at(0).join(' ')}`;
+  for (let i = 0; i < pts.length; i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${c[0]} ${c[1]}`;
+  }
+  return d + 'Z';
+}
+
+export const FRONT_OUTLINE = silhouette(FRONT_HALF);
+export const BACK_OUTLINE = silhouette(BACK_HALF);
