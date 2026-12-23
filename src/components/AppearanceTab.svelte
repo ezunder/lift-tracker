@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { prefs, saveKeepScreenOn, saveTheme, saveWeightStep, THEMES } from '../lib/prefs.svelte.ts';
+  import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, THEMES } from '../lib/prefs.svelte.ts';
   import { WEIGHT_STEPS } from '../lib/settings.ts';
+  import BodyDiagram from './BodyDiagram.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
   import SetColorsEditor from './SetColorsEditor.svelte';
   import VictoryPictures from './VictoryPictures.svelte';
@@ -19,6 +20,17 @@
       {/each}
     </div>
     {#if prefs.theme === 'system'}<p class="hint">Follows the phone's dark or light setting; showing {prefs.shown} now.</p>{/if}
+  </section>
+
+  <section class="settings-card">
+    <h2>Muscle diagram</h2>
+    <p class="muted">The figure that shows the muscles each exercise works.</p>
+    <div class="seg" role="group" aria-label="Muscle diagram">
+      {#each BODY_TYPES as t (t.id)}
+        <button class:on={prefs.bodyType === t.id} aria-pressed={prefs.bodyType === t.id} onclick={() => saveBodyType(t.id)}>{t.label}</button>
+      {/each}
+    </div>
+    <div class="figure-preview"><BodyDiagram /></div>
   </section>
 
   <SetColorsEditor />
@@ -48,3 +60,10 @@
 
   <VictoryPictures onChanged={() => onChanged()} />
 </div>
+
+<style>
+  .figure-preview {
+    max-width: 240px;
+    margin: 14px auto 0;
+  }
+</style>

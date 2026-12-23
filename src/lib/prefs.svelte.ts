@@ -1,5 +1,6 @@
 import { getKV, setKV } from './db.ts';
 import { DEFAULT_SET_COLORS, DEFAULT_WEIGHT_STEP } from './settings.ts';
+import type { BodyType } from './bodyShapes.ts';
 import type { ExerciseSort } from './organize.ts';
 
 export type Theme = 'dark' | 'light' | 'system';
@@ -7,6 +8,10 @@ export const THEMES: { id: Theme; label: string }[] = [
   { id: 'dark', label: 'Dark' },
   { id: 'light', label: 'Light' },
   { id: 'system', label: 'Match phone' },
+];
+export const BODY_TYPES: { id: BodyType; label: string }[] = [
+  { id: 'male', label: 'Male' },
+  { id: 'female', label: 'Female' },
 ];
 /** Also kept in localStorage so index.html can apply it before the app loads, with no flash. */
 export const THEME_STORAGE_KEY = 'lift-tracker-theme';
@@ -18,6 +23,8 @@ export const prefs = $state({
   theme: 'dark' as Theme,
   /** Keep the screen from turning off while a workout is open. */
   keepScreenOn: true,
+  /** The figure used for the muscle diagrams. */
+  bodyType: 'male' as BodyType,
   /** Remembered order of the History list, the Single exercise picker and Settings > Exercises. */
   historySort: 'group' as ExerciseSort,
   singleSort: 'group' as ExerciseSort,
@@ -41,6 +48,7 @@ export async function loadPrefs(): Promise<void> {
   const step = await getKV<number>('weightStep');
   const theme = await getKV<Theme>('theme');
   prefs.keepScreenOn = (await getKV<boolean>('keepScreenOn')) !== false;
+  prefs.bodyType = (await getKV('bodyType')) === 'female' ? 'female' : 'male';
   prefs.historySort = asSort(await getKV('historySort'));
   prefs.singleSort = asSort(await getKV('singleSort'));
   prefs.exercisesSort = asSort(await getKV('exercisesSort'));
@@ -66,6 +74,11 @@ export async function saveTheme(theme: Theme): Promise<void> {
   localStorage.setItem(THEME_STORAGE_KEY, theme);
   applyTheme();
   await setKV('theme', theme);
+}
+
+export async function saveBodyType(type: BodyType): Promise<void> {
+  prefs.bodyType = type;
+  await setKV('bodyType', type);
 }
 
 const asSort = (v: unknown): ExerciseSort => (v === 'name' || v === 'recent' ? v : 'group');

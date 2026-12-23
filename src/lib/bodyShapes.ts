@@ -28,7 +28,7 @@ import type { MuscleId } from './muscles.ts';
 /** One shape: the muscle it belongs to (null for the knees) and its polygon points, in a 100 × 200 box. */
 export type Shape = [MuscleId | null, string];
 
-export const FRONT: Shape[] = [
+const MALE_FRONT: Shape[] = [
   ['chest', '51.8 41.6 51 55.1 58 58 67.8 55.5 70.6 47.3 62 41.6'],
   ['chest', '29.8 46.5 31.4 55.5 40.8 58 48.2 55.1 47.8 42 37.6 42'],
   ['obliques', '68.6 63.3 67.3 57.1 58.8 59.6 60 64.1 60.4 83.3 65.7 78.8 66.5 69.8'],
@@ -63,7 +63,7 @@ export const FRONT: Shape[] = [
   ['forearms', '6.9 101.2 13.5 90.6 18.8 84.1 21.6 77.1 21.2 71.8 4.9 98.8'],
 ];
 
-export const BACK: Shape[] = [
+const MALE_BACK: Shape[] = [
   ['traps', '44.7 21.7 47.7 21.7 47.2 38.3 47.7 64.7 38.3 53.2 35.3 40.9 31.1 36.6 39.1 33.2 43.8 27.2'],
   ['traps', '52.3 21.7 55.7 21.7 56.6 27.2 60.9 32.8 68.9 36.6 64.7 40.4 61.7 53.2 52.3 64.7 53.2 38.3'],
   ['rear-delts', '29.4 37 23 39.1 17.4 44.3 18.3 53.6 24.3 49.4 27.2 46.4'],
@@ -100,39 +100,107 @@ export const BACK: Shape[] = [
 
 // The silhouettes drawn behind the muscles, with hands and feet. These are original, not from the
 // package above. Each lists one half of the body, from the crown down to the crotch; the other half
-// is its mirror image around x = 50.
+// is its mirror image around x = 50. The part between the bars is the arm.
 const FRONT_HALF =
-  '50 -2.5 56.3 -0.8 60 4.5 60.6 11 59.4 17.5 57.6 22.5 58.2 26.5 61 31 65.5 33.6 72 34.8 78.5 37 82 42 82.2 49 82.8 56 85 64 88 70.5 92.2 77 95.8 88 102 98 ' +
+  '50 -2.5 56.3 -0.8 60 4.5 60.6 11 59.4 17.5 57.6 22.5 58.2 26.5 61 31 65.5 33.6 72 34.8 | 78.5 37 82 42 82.2 49 82.8 56 85 64 88 70.5 92.2 77 95.8 88 102 98 ' +
   '103.6 100.2 105.6 101.8 107.4 104 108.3 106.5 108 108.4 107.8 110 107.1 111.8 105.9 113.1 104.5 113.9 102.9 114.8 101.3 115.3 99.5 115.5 97 114.6 94.8 112.1 93.6 108.5 92.2 103.8 ' +
-  '88.5 98 83 91 78 85 75.5 78.5 72.5 71.5 69.6 65.5 68.8 71 67.8 79 66.6 86 68 92.5 71.5 99.5 74 109 76 119 76.4 130 76 141 74.8 149 76 156 ' +
+  '88.5 98 83 91 78 85 75.5 78.5 72.5 71.5 | 69.6 65.5 68.8 71 67.8 79 66.6 86 68 92.5 71.5 99.5 74 109 76 119 76.4 130 76 141 74.8 149 76 156 ' +
   '80 163.5 82 171 81.5 181 80.8 190 81.6 197 85 203.5 88 208.5 86 212 79 212.6 73.5 211.5 72 206 72.4 200 70 193 66 184 62.8 175 61.8 165 62.6 157 60.8 150 ' +
   '57 142 54 132 51.8 121 50 114';
 const BACK_HALF =
-  '50 -2.5 56.8 -0.8 60.7 5 60.9 12 59.3 18 57.8 22.5 58.6 27 62.2 31.4 70 34.4 79 37.2 84.3 42.5 84.6 51 86.2 60 88.4 72 93 81.5 95.8 92.5 101.5 104 ' +
+  '50 -2.5 56.8 -0.8 60.7 5 60.9 12 59.3 18 57.8 22.5 58.6 27 62.2 31.4 70 34.4 | 79 37.2 84.3 42.5 84.6 51 86.2 60 88.4 72 93 81.5 95.8 92.5 101.5 104 ' +
   '104.4 107.1 107 109.6 108.6 112.8 108.8 115.7 107.6 117.2 106.1 118.7 104.6 119.6 103.1 120.6 101.2 121 99.3 121.4 96.8 120.5 94.5 118 93.2 114.5 91.8 109.8 ' +
-  '88 103.5 82 94 77 86 75.2 78.5 72.8 72 71.2 64 69.8 70 67.8 78 66.8 85 68 93 71.2 101 72.6 110 73.8 120 75.9 131 75.2 142 73.8 151 74 160 ' +
+  '88 103.5 82 94 77 86 75.2 78.5 72.8 72 | 71.2 64 69.8 70 67.8 78 66.8 85 68 93 71.2 101 72.6 110 73.8 120 75.9 131 75.2 142 73.8 151 74 160 ' +
   '76 170 78.6 180 79.2 191 77 201 75 212 75.5 219 79 225 78 229.5 71.5 230.5 65.8 229 65.2 222 66 212 64 202 60 193 59 181 58.8 170 56.8 159 ' +
   '53.6 148 50.8 138 50 123';
 
+/** Finger and thumb lines on the right-hand fist; the other fist is the mirror image. */
+const FRONT_FIST = ['M103 104.4Q101.3 103.8 101.2 106Q99.1 105.1 98.8 107.3Q96.7 106.5 96.5 108.7Q94.4 107.8 94.3 110.4', 'M101.2 106L105.3 113.2M98.8 107.3L103 114.5M96.5 108.7L100.3 115.4', 'M108 108.4C107.2 109.2 105.8 108.8 104.9 107.1S103 103.6 100.6 102.4'];
+const BACK_FIST = ['M106.3 115.8L107.1 117.1M103.6 118.1L104.3 119.4M100.3 119.5L101 120.8'];
+
+type Point = [number, number];
+const round = (v: number) => Math.round(v * 10) / 10;
+
+/** Straight-line interpolation in a table of [y, value] rows. */
+function lookup(table: Point[], y: number): number {
+  const i = table.findIndex(([ty]) => ty >= y);
+  if (i < 0) return table[table.length - 1][1];
+  if (i === 0) return table[0][1];
+  const [[y0, v0], [y1, v1]] = [table[i - 1], table[i]];
+  return v0 + ((v1 - v0) * (y - y0)) / (y1 - y0);
+}
+
+// The female figure is the male one reshaped, so both keep the same muscles and style.
+/** Width at each height, compared with the male figure: slimmer shoulders and waist, wider hips. */
+const FEMALE_WIDTH: Point[] = [
+  [-3, 0.97], [12, 0.94], [20, 0.88], [27, 0.78], [34, 0.85], [46, 0.88], [57, 0.86], [68, 0.82], [82, 0.79], [90, 0.88],
+  [99, 1], [109, 1.06], [118, 1.06], [130, 1.02], [145, 0.95], [160, 0.9], [180, 0.86], [200, 0.84],
+];
+/** The middle of the arm at each height, as a distance from the body's center line. */
+const ARM_MIDDLE: Point[] = [[45, 26], [60, 28], [71, 30.5], [85, 36], [100, 46], [116, 53]];
+const ARM_MUSCLES: (MuscleId | null)[] = ['front-delts', 'rear-delts', 'biceps', 'triceps', 'forearms'];
+
+function toFemale([x, y]: Point, arm: boolean): Point {
+  const side = x < 50 ? -1 : 1;
+  const d = Math.abs(x - 50);
+  const middle = lookup(ARM_MIDDLE, y);
+  return [50 + side * (arm ? middle + (d - middle) * 0.84 - 3.6 : d * lookup(FEMALE_WIDTH, y)), y];
+}
+
+/** Applies toFemale to every "x y" pair in polygon points or a path. */
+const reshape = (text: string, arm: boolean) =>
+  text.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => toFemale([+x, +y], arm).map(round).join(' '));
+
+const FEMALE_CHEST = [
+  [1.4, 42], [10, 41.8], [15.2, 43.8], [17.7, 47.6], [17.2, 53], [14.4, 57.2], [10, 59], [5, 58], [1.6, 55],
+];
+
+function femaleShapes(shapes: Shape[]): Shape[] {
+  const chest = [1, -1].map((side): Shape => ['chest', FEMALE_CHEST.map(([d, y]) => `${50 + side * d} ${y}`).join(' ')]);
+  const rest = shapes
+    .filter(([id]) => id !== 'chest')
+    .map(([id, points]): Shape => {
+      const p = reshape(points, ARM_MUSCLES.includes(id));
+      // The stomach muscles start a little lower, to make room for the chest.
+      const lower = (y: number) => (y < 61 ? y + 2 : y);
+      return [id, id === 'abs' || id === 'obliques' ? p.replace(/(\S+) (\S+)/g, (_, x, y) => `${x} ${round(lower(+y))}`) : p];
+    });
+  return shapes.some(([id]) => id === 'chest') ? [...chest, ...rest] : rest;
+}
+
 /** A smooth closed curve through the half's points and their mirror image. */
-function silhouette(half: string): string {
-  const n = half.split(' ').map(Number);
-  const right: [number, number][] = [];
-  for (let i = 0; i < n.length; i += 2) right.push([n[i], n[i + 1]]);
-  const pts = [...right, ...right.slice(1, -1).reverse().map(([x, y]): [number, number] => [100 - x, y])];
+function silhouette(half: string, female: boolean): string {
+  const right = half.split('|').flatMap((part, section) => {
+    const n = part.trim().split(/\s+/).map(Number);
+    const pts: Point[] = [];
+    for (let i = 0; i < n.length; i += 2) pts.push(female ? toFemale([n[i], n[i + 1]], section === 1) : [n[i], n[i + 1]]);
+    return pts;
+  });
+  const pts = [...right, ...right.slice(1, -1).reverse().map(([x, y]): Point => [100 - x, y])];
   const at = (i: number) => pts[(i + pts.length) % pts.length];
-  const r = (v: number) => Math.round(v * 10) / 10;
-  let d = `M${at(0).join(' ')}`;
+  let d = `M${at(0).map(round).join(' ')}`;
   for (let i = 0; i < pts.length; i++) {
     const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    d += `C${r(b[0] + (c[0] - a[0]) / 6)} ${r(b[1] + (c[1] - a[1]) / 6)} ${r(c[0] - (e[0] - b[0]) / 6)} ${r(c[1] - (e[1] - b[1]) / 6)} ${c[0]} ${c[1]}`;
+    d += `C${round(b[0] + (c[0] - a[0]) / 6)} ${round(b[1] + (c[1] - a[1]) / 6)} ${round(c[0] - (e[0] - b[0]) / 6)} ${round(c[1] - (e[1] - b[1]) / 6)} ${round(c[0])} ${round(c[1])}`;
   }
   return d + 'Z';
 }
 
-export const FRONT_OUTLINE = silhouette(FRONT_HALF);
-export const BACK_OUTLINE = silhouette(BACK_HALF);
+/** One view of the body: its silhouette, the lines on the fists, and the muscles. */
+export interface Figure {
+  outline: string;
+  fist: string[];
+  shapes: Shape[];
+}
+export type BodyType = 'male' | 'female';
 
-/** Finger and thumb lines on the right-hand fist; the other fist is the mirror image. */
-export const FRONT_FIST = ['M103 104.4Q101.3 103.8 101.2 106Q99.1 105.1 98.8 107.3Q96.7 106.5 96.5 108.7Q94.4 107.8 94.3 110.4', 'M101.2 106L105.3 113.2M98.8 107.3L103 114.5M96.5 108.7L100.3 115.4', 'M108 108.4C107.2 109.2 105.8 108.8 104.9 107.1S103 103.6 100.6 102.4'];
-export const BACK_FIST = ['M106.3 115.8L107.1 117.1M103.6 118.1L104.3 119.4M100.3 119.5L101 120.8'];
+export const FIGURES: Record<BodyType, { front: Figure; back: Figure }> = {
+  male: {
+    front: { outline: silhouette(FRONT_HALF, false), fist: FRONT_FIST, shapes: MALE_FRONT },
+    back: { outline: silhouette(BACK_HALF, false), fist: BACK_FIST, shapes: MALE_BACK },
+  },
+  female: {
+    front: { outline: silhouette(FRONT_HALF, true), fist: FRONT_FIST.map((l) => reshape(l, true)), shapes: femaleShapes(MALE_FRONT) },
+    back: { outline: silhouette(BACK_HALF, true), fist: BACK_FIST.map((l) => reshape(l, true)), shapes: femaleShapes(MALE_BACK) },
+  },
+};

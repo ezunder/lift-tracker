@@ -7,7 +7,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - Start a routine or a single exercise from the start screen, log weight and reps (or seconds) set by set, and see the previous session and new personal records as you go.
 - History for each exercise with a chart, sortable by muscle group, name or most recent, with search.
 - Edit exercises (with photos), routines and which routines appear on the start screen.
-- A front and back body diagram for each exercise, with primary muscles in red and secondary muscles in amber, shown during the workout and chosen in the exercise editor.
+- A front and back body diagram for each exercise, with primary muscles in red and secondary muscles in amber, shown during the workout and chosen in the exercise editor. The figure can be male or female.
 - Light and dark themes, and optional victory pictures shown after a finished routine.
 - Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, and picture packs.
 - Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
