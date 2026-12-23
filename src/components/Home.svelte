@@ -81,7 +81,7 @@
     {/if}
 
     <div class="other-row">
-      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Exercises</button>
+      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
     </div>
     {#if draft}
       <p class="muted small center">Finish or discard the workout in progress to start another.</p>
