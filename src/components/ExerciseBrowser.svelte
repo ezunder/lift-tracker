@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Flip through the exercises and see the muscles each one works, then start one.
+  // Flip through the exercises and see the muscles each one works. Opened from the start screen to
+  // start one, and in Settings (with onEdit) to edit them.
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
@@ -13,29 +14,44 @@
 
   let {
     exercises,
-    busy,
+    sortKey,
+    busy = false,
     onStart,
+    onEdit,
+    onNew,
+    search = $bindable(''),
+    chosen = $bindable(),
+    showHidden = $bindable(false),
   }: {
     exercises: Exercise[];
+    /** Which remembered order to use. */
+    sortKey: 'singleSort' | 'exercisesSort';
     /** A workout is in progress, so another can't be started. */
-    busy: boolean;
-    onStart: (ex: Exercise) => void;
+    busy?: boolean;
+    onStart?: (ex: Exercise) => void;
+    onEdit?: (ex: Exercise) => void;
+    onNew?: () => void;
+    search?: string;
+    /** The id of the exercise last picked. */
+    chosen?: number;
+    showHidden?: boolean;
   } = $props();
 
-  let search = $state('');
   /** While typing a search, the figure makes room for the results and the keyboard. */
   let typing = $state(false);
   let last = $state(new Map<number, number>());
-  let chosen = $state<number>();
   let listEl = $state<HTMLElement>();
   let searchEl = $state<HTMLInputElement>();
 
   onMount(async () => {
+    showCurrent();
     last = await lastDoneByExercise();
   });
 
-  const visible = $derived(exercises.filter((ex) => !ex.hidden));
-  const sections = $derived(organize(visible, prefs.singleSort, search, last));
+  const sort = $derived(prefs[sortKey]);
+  const hiddenCount = $derived(exercises.filter((ex) => ex.hidden).length);
+  const visible = $derived(exercises.filter((ex) => showHidden || !ex.hidden));
+  const sections = $derived(organize(visible, sort, search, last));
   const order = $derived(sections.flatMap((s) => s.list));
   /** The chosen exercise, or the first one listed when nothing is chosen or a search leaves it out. */
   const index = $derived(Math.max(0, order.findIndex((ex) => ex.id === chosen)));
@@ -56,18 +72,24 @@
   /** Previous or next exercise, going round from the last to the first. */
   const step = (delta: number) => choose(order[(index + delta + order.length) % order.length], delta);
 
-  async function sortBy(sort: ExerciseSort) {
+  /** A tap on a row picks it. In Settings, a tap on the picked row (the one with Edit) opens it. */
+  function tapRow(ex: Exercise) {
+    if (onEdit && ex === current && !typing) onEdit(ex);
+    else choose(ex);
+  }
+
+  async function sortBy(to: ExerciseSort) {
     direction = 0;
     chosen = current?.id;
-    await saveSort('singleSort', sort);
+    await saveSort(sortKey, to);
     showCurrent();
   }
 
-  /** Right-hand side of a row: the muscle group when there are no headings, and when it was last done. */
+  /** The small print of a row: the muscle group when there are no headings, and when it was last done. */
   function detail(ex: Exercise): string {
     const t = last.get(ex.id!);
-    const when = t ? fmtDate(t) : prefs.singleSort === 'recent' ? 'not yet' : '';
-    return [prefs.singleSort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
+    const when = t ? fmtDate(t) : sort === 'recent' ? 'not yet' : '';
+    return [sort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
   // Arrows and swipes slide the old figure out and the new one in. Picking from the list just switches.
@@ -132,11 +154,15 @@
   {/if}
 {/snippet}
 
-<div class="screen browser">
-  <ScreenHeader title="EXERCISES" />
+{#snippet newButton()}
+  <button class="btn btn-primary new" aria-label="New exercise" onclick={onNew}>+ New</button>
+{/snippet}
 
-  {#if visible.length === 0}
-    <p class="muted">No exercises to show. Add some in Settings, under Exercises.</p>
+<div class="screen browser" class:tabs={onEdit}>
+  <ScreenHeader title="EXERCISES" action={onNew ? newButton : undefined} />
+
+  {#if onEdit ? exercises.length === 0 : visible.length === 0}
+    <p class="muted">{onEdit ? 'No exercises yet. Tap "+ New" to add one.' : 'No exercises to show. Add some in Settings, under Exercises.'}</p>
   {:else}
     {#if current && !typing}
       <div class="switcher">
@@ -154,7 +180,7 @@
             {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
             {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
           {:else}
-            <p class="muted">No muscles chosen yet. Pick them in Settings, under Exercises.</p>
+            <p class="muted">No muscles chosen yet. {onEdit ? 'Tap Edit to pick them.' : 'Pick them in Settings, under Exercises.'}</p>
           {/if}
         </div>
         <div class="figure" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
@@ -183,27 +209,41 @@
         }}
         onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
-      <select class="input" aria-label="Order" value={prefs.singleSort} onchange={(e) => sortBy(e.currentTarget.value as ExerciseSort)}>
+      <select class="input" aria-label="Order" value={sort} onchange={(e) => sortBy(e.currentTarget.value as ExerciseSort)}>
         {#each SORTS as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
       </select>
     </div>
+    {#if onEdit && hiddenCount > 0}
+      <label class="show-hidden"><input type="checkbox" bind:checked={showHidden} /> Show {hiddenCount} hidden</label>
+    {/if}
 
     <!-- Keeps the search box focused until a tap lands, so the row doesn't move out from under it. -->
     <div class="list" role="presentation" bind:this={listEl} onmousedown={(e) => typing && e.preventDefault()}>
       {#each sections as sec (sec.name)}
         {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
         {#each sec.list as ex (ex.id)}
-          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => choose(ex)}>
-            <span class="grow">{ex.name}</span>
-            <span class="meta">{detail(ex)}</span>
+          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => tapRow(ex)}>
+            {#if onEdit}
+              <span class="grow">
+                {ex.name}
+                {#if sort !== 'group'}<span class="meta sub">{detail(ex)}</span>{/if}
+              </span>
+              {#if ex.usesWeight === false}<span class="badge">no weight</span>{/if}
+              {#if ex.measure === 'seconds'}<span class="badge">seconds</span>{/if}
+              {#if ex.hidden}<span class="badge">hidden</span>{/if}
+              {#if ex === current && !typing}<span class="edit">Edit</span>{/if}
+            {:else}
+              <span class="grow">{ex.name}</span>
+              <span class="meta">{detail(ex)}</span>
+            {/if}
           </button>
         {/each}
       {:else}
-        <p class="muted none">No exercises match "{search.trim()}".</p>
+        <p class="muted none">{search.trim() ? `No exercises match "${search.trim()}".` : 'All your exercises are hidden.'}</p>
       {/each}
     </div>
 
-    {#if current && !typing}
+    {#if onStart && current && !typing}
       <div class="start">
         <button class="btn btn-green btn-wide" disabled={busy} onclick={() => onStart(current)}>
           {busy ? 'Workout already in progress' : 'Start this exercise'}
@@ -221,6 +261,14 @@
     height: calc(100dvh - env(safe-area-inset-top));
     min-height: 520px;
     padding-bottom: 0;
+  }
+  /* In Settings the tabs sit below the list. */
+  .browser.tabs {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  .new {
+    padding: 8px 12px;
+    white-space: nowrap;
   }
   .switcher {
     display: flex;
@@ -336,6 +384,26 @@
     font-weight: 400;
     color: var(--muted);
     white-space: nowrap;
+  }
+  .sub {
+    display: block;
+    margin-top: 1px;
+  }
+  .edit {
+    margin-block: -4px; /* so the picked row is no taller than the rest */
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.85rem;
+  }
+  .show-hidden {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 2px 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
   }
   .none {
     text-align: center;

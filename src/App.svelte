@@ -110,7 +110,7 @@
 {:else if view === 'summary' && summary}
   <Summary title={summary.title} log={summary.log} complete={summary.complete} onDone={goBack} />
 {:else if view === 'browse'}
-  <ExerciseBrowser {exercises} busy={!!draft} onStart={startSingle} />
+  <ExerciseBrowser {exercises} sortKey="singleSort" busy={!!draft} onStart={startSingle} />
 {:else if view === 'other'}
   <OtherRoutines {routines} onStart={startRoutine} />
 {:else if view === 'history'}

@@ -1,17 +1,26 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { goBack } from '../lib/nav.svelte.ts';
 
   let {
     title,
     backLabel = 'Home',
     onBack = goBack,
-  }: { title: string; backLabel?: string; /** Defaults to going back a screen. */ onBack?: () => void } = $props();
+    action,
+  }: {
+    title: string;
+    backLabel?: string;
+    /** Defaults to going back a screen. */
+    onBack?: () => void;
+    /** A button for the right-hand corner. */
+    action?: Snippet;
+  } = $props();
 </script>
 
 <header class="screen-header">
   <button class="back-link" onclick={onBack}><span aria-hidden="true">‹</span> {backLabel}</button>
   <h1>{title}</h1>
-  <span class="spacer" aria-hidden="true"></span>
+  <div class="action">{@render action?.()}</div>
 </header>
 
 <style>
@@ -30,6 +39,9 @@
     letter-spacing: 0.5px;
     margin: 0;
     text-align: center;
+  }
+  .action {
+    justify-self: end;
   }
   .back-link {
     justify-self: start;
