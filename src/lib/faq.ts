@@ -173,7 +173,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'form',
         question: `How do I lift with good form?`,
         answer: `<ul><li><b>Move with control.</b> Don’t swing or bounce the weight.</li>
-<li><b>Get two workouts from every rep.</b> Lifting the weight is the first. Lowering it slowly is the second, and "free" because the weight is already raised. Take two or three seconds on the way down.</li>
+<li><b>Get two workouts from every rep.</b> Lifting the weight is the first. Lowering it slowly is the second, and it’s "free" because the weight is already raised. Take two or three seconds on the way down.</li>
 <li><b>Keep breathing.</b> Breathe out as you lift and in as you lower.</li>
 <li><b>Use the range that feels comfortable.</b> Go as far as you can without pain or losing your position.</li>
 <li><b>Keep both sides even.</b> With one-arm or one-leg exercises, start with your weaker side and match it with the other.</li>
