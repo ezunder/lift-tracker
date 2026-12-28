@@ -7,7 +7,7 @@
   import { countHistory, deleteExercise, getPhotos, saveExercise, setHidden } from '../lib/edit.ts';
   import { parseReps } from '../lib/format.ts';
   import { shrinkImage } from '../lib/images.ts';
-  import { splitLinks } from '../lib/links.ts';
+  import { linksText, parseLinks } from '../lib/links.ts';
   import type { Exercise, Measure } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import { MUSCLES, suggestMuscles } from '../lib/muscles.ts';
@@ -39,6 +39,7 @@
       instructions: e?.instructions ?? '',
       tips: e?.tips ?? '',
       url: e?.url ?? '',
+      furtherReading: e?.furtherReading ?? '',
       youtubeUrl: e?.youtubeUrl ?? '',
     };
   })();
@@ -131,7 +132,8 @@
         notes: f.notes.trim(),
         instructions: f.instructions.trim(),
         tips: f.tips.trim(),
-        url: splitLinks(f.url).join('\n'),
+        url: linksText(parseLinks(f.url)),
+        furtherReading: linksText(parseLinks(f.furtherReading)),
         youtubeUrl: withScheme(f.youtubeUrl.trim()),
         hidden: exercise?.hidden ?? false,
       };
@@ -271,13 +273,18 @@
   </label>
 
   <label class="field">
-    <span>Web links (one per line)</span>
+    <span>Web links (one per line, with a title first if you like)</span>
     <textarea class="input links" rows="2" bind:value={f.url} placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   </label>
 
   <label class="field">
     <span>YouTube link</span>
     <input class="input" type="url" inputmode="url" bind:value={f.youtubeUrl} placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" />
+  </label>
+
+  <label class="field">
+    <span>Further reading (one per line: title, then link)</span>
+    <textarea class="input links" rows="3" bind:value={f.furtherReading} placeholder="Article title https://" autocomplete="off" spellcheck="false"></textarea>
   </label>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}

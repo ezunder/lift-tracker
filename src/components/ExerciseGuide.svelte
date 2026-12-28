@@ -1,9 +1,9 @@
 <script lang="ts">
-  // How to do an exercise, all on one page: muscles, pictures, video, instructions, tips and links.
+  // How to do an exercise, all on one page: muscles, pictures, video, instructions, tips, links and further reading.
   // Parts an exercise doesn't have are left out.
   import { onMount } from 'svelte';
   import { getPhotos } from '../lib/edit.ts';
-  import { siteName, splitLinks, videoPreviews, youtubeVideo } from '../lib/links.ts';
+  import { parseLinks, siteName, videoPreviews, youtubeVideo } from '../lib/links.ts';
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
   import type { Exercise } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
@@ -35,9 +35,10 @@
   let preview = $state(0);
   let playing = $state(false);
   let offline = $state(false);
-  const links = $derived(splitLinks(exercise.url));
+  const links = $derived(parseLinks(exercise.url));
+  const reading = $derived(parseLinks(exercise.furtherReading ?? ''));
   const empty = $derived(
-    loaded && !hasMuscles(exercise) && !photoUrls.length && !exercise.youtubeUrl && !exercise.instructions && !exercise.tips && !links.length,
+    loaded && !hasMuscles(exercise) && !photoUrls.length && !exercise.youtubeUrl && !exercise.instructions && !exercise.tips && !links.length && !reading.length,
   );
 
   /** For a size a video doesn't have, YouTube sends a gray picture 120 pixels wide. Try the next one. */
@@ -128,11 +129,32 @@
 {#if links.length > 0}
   <section>
     <h3>{links.length > 1 ? 'Links' : 'Link'}</h3>
-    {#each links as url, i (i)}
-      <a class="list-row site" href={url} target="_blank" rel="noopener noreferrer">
-        <span class="grow">{siteName(url)}</span><span aria-hidden="true">↗</span>
-      </a>
+    {#each links as l, i (i)}
+      {#if l.url}
+        <a class="list-row site" href={l.url} target="_blank" rel="noopener noreferrer">
+          <span class="grow">{l.label || siteName(l.url)}</span><span aria-hidden="true">↗</span>
+        </a>
+      {:else}
+        <p class="plain">{l.label}</p>
+      {/if}
     {/each}
+  </section>
+{/if}
+
+{#if reading.length > 0}
+  <section>
+    <h3>Further Reading</h3>
+    <ul class="reading">
+      {#each reading as l, i (i)}
+        <li>
+          {#if l.url}
+            <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label || siteName(l.url)}</a>
+          {:else}
+            {l.label}
+          {/if}
+        </li>
+      {/each}
+    </ul>
   </section>
 {/if}
 
@@ -240,6 +262,23 @@
     color: var(--blue);
     display: inline-block;
     padding: 6px;
+  }
+  .plain {
+    margin: 6px 0;
+    color: var(--text-2);
+  }
+  .reading {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--text-2);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .reading a {
+    display: block;
+    padding: 6px 0;
+    color: var(--blue);
+    overflow-wrap: anywhere;
   }
   .site {
     color: var(--text);

@@ -18,6 +18,7 @@
   import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
   import { fmtDate, fmtDateTime } from '../lib/format.ts';
   import { applyMerge, planMerge, type MergePlan } from '../lib/importMerge.ts';
+  import { applyUpdate, parseExerciseUpdate, planUpdate, type UpdatePlan } from '../lib/exerciseUpdate.ts';
   import { loadPrefs } from '../lib/prefs.svelte.ts';
   import ScreenHeader from './ScreenHeader.svelte';
 
@@ -29,6 +30,9 @@
   let lastSaved = $state<number | undefined>();
   let autos = $state<AutoBackup[]>([]);
   let plan = $state<MergePlan | null>(null);
+  // Raw: the plan carries pictures, and the database can't store state proxies.
+  let update = $state.raw<UpdatePlan | null>(null);
+  let replacePictures = $state(true);
   let storage = $state<{ used: number; persisted: boolean } | null>(null);
 
   async function refresh() {
@@ -122,6 +126,26 @@
       return `Imported ${parts.join(', ')}.`;
     });
 
+  const openUpdate = () =>
+    run(async () => {
+      const file = await pickFile(DATA_FILE_ACCEPT);
+      if (!file) return;
+      replacePictures = true;
+      update = await planUpdate(parseExerciseUpdate(await file.text()));
+      scrollTo(0, 0);
+    });
+
+  const applyExerciseUpdate = () =>
+    run(async () => {
+      if (!update) return;
+      await autoBackup('Before updating exercises');
+      const r = await applyUpdate(update, { replacePictures });
+      update = null;
+      await onChanged();
+      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.pictures && plural(r.pictures, 'new picture')].filter(Boolean);
+      return `Done: ${parts.join(', ')}.`;
+    });
+
   const restoreAuto = (a: AutoBackup) => run(async () => confirmAndRestore(await readAutoBackup(a)));
   const saveAuto = (a: AutoBackup) => run(async () => ((await saveBackupCopy(await readAutoBackup(a))) ? 'Backup file saved.' : undefined));
 
@@ -184,6 +208,34 @@
     </section>
   {/if}
 
+  {#if update}
+    <section class="settings-card preview">
+      <h2>Exercise update</h2>
+      {#if update.add.length + update.update.length === 0}
+        <p>None of the exercises in this file are in the app.</p>
+      {:else}
+        <ul>
+          <li>
+            <b>Exercises:</b>
+            {update.update.length} updated, {update.add.length} new
+            {#if update.add.length}<div class="names">New: {update.add.map((c) => c.name).join(', ')}</div>{/if}
+            {#if update.hide.length}<div class="names">Will be hidden, keeping any history: {update.hide.join(', ')}</div>{/if}
+            {#if update.missing.length}<div class="names">Skipped, not in the app: {update.missing.join(', ')}</div>{/if}
+          </li>
+          <li><b>Pictures:</b> {update.newPictures} new</li>
+        </ul>
+        {#if update.oldPictures}
+          <label class="check"><input type="checkbox" bind:checked={replacePictures} /> <span>Replace the {plural(update.oldPictures, 'picture')} these exercises have now</span></label>
+        {/if}
+        <p class="hint">These exercises take their details from the file, including any you changed on this phone. History and routines stay as they are. A backup without pictures is made automatically first.</p>
+      {/if}
+      <div class="actions">
+        <button class="btn" onclick={() => (update = null)}>Cancel</button>
+        {#if update.add.length + update.update.length}<button class="btn btn-primary" onclick={applyExerciseUpdate} disabled={busy}>Update</button>{/if}
+      </div>
+    </section>
+  {/if}
+
   <section class="settings-card">
     <h2>Backup file</h2>
     <p class="muted">Your exercises, routines, workouts and settings in one small file, without pictures. Save it to Files, iCloud or Google Drive in case something happens to this phone.</p>
@@ -207,6 +259,12 @@
       <button class="btn" onclick={importExcel} disabled={busy}>Import</button>
     </div>
     <p class="hint">Importing adds new exercises, routines and history, and updates ones with the same name. History already in the app is skipped.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Exercise update</h2>
+    <p class="muted">Changes instructions, links and pictures for the exercises in an update file, and adds new ones. History and routines stay as they are.</p>
+    <button class="btn btn-wide" onclick={openUpdate} disabled={busy}>Open update file</button>
   </section>
 
   <section class="settings-card">
@@ -273,6 +331,18 @@
     padding-left: 18px;
     margin: 6px 0;
     line-height: 1.5;
+  }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 12px 0;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin: 1px 0 0;
   }
   .names {
     font-size: 0.82rem;

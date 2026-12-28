@@ -26,7 +26,7 @@ const WORKOUT_GAP_MS = 2 * 60 * 60 * 1000;
 const lower = (s: string) => s.trim().toLowerCase();
 const logKey = (exercise: string, at: number) => `${lower(exercise)}|${Math.round(at / 1000)}`;
 
-const FIELDS = ['name', 'muscleGroup', 'measure', 'defaultReps', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'hidden', 'usesWeight', 'primaryMuscles', 'secondaryMuscles'] as const;
+const FIELDS = ['name', 'muscleGroup', 'measure', 'defaultReps', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'furtherReading', 'hidden', 'usesWeight', 'primaryMuscles', 'secondaryMuscles'] as const;
 
 export async function planMerge(parsed: ParsedBook): Promise<MergePlan> {
   const [exercises, routines, sets] = await Promise.all([db.exercises.toArray(), db.routines.toArray(), db.sets.toArray()]);
@@ -47,6 +47,8 @@ export async function planMerge(parsed: ParsedBook): Promise<MergePlan> {
       continue;
     }
     const merged: Exercise = { ...e, id: cur.id, hidden: parsed.hasHiddenColumn ? e.hidden : cur.hidden, usesWeight: e.usesWeight ?? cur.usesWeight,
+      // Blank in the file and never set in the app is the same thing, not a change.
+      furtherReading: e.furtherReading === undefined || (!e.furtherReading && !cur.furtherReading) ? cur.furtherReading : e.furtherReading,
       primaryMuscles: e.primaryMuscles ?? cur.primaryMuscles,
       secondaryMuscles: e.secondaryMuscles ?? cur.secondaryMuscles,
     };

@@ -91,6 +91,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     usesWeight: col('uses_weight'),
     primary: col('primary_muscles'),
     secondary: col('secondary_muscles'),
+    reading: col('further_reading'),
   };
   if (c.name < 0) throw new Error('The "Exercises" tab needs a "name" column.');
   const cell = (r: unknown[], i: number) => (i < 0 ? null : r[i]);
@@ -134,6 +135,8 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
       usesWeight: yesNo(str(cell(r, c.usesWeight))),
       primaryMuscles: muscles(name, c.primary, r),
       secondaryMuscles: muscles(name, c.secondary, r),
+      // Files from before this column keep what's in the app.
+      furtherReading: c.reading < 0 ? undefined : str(cell(r, c.reading)),
     });
   }
   const resolve = makeResolver(exercises.map((e) => e.name));

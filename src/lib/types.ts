@@ -11,6 +11,8 @@ export interface Exercise {
   url: string;
   youtubeUrl: string;
   notes: string;
+  /** Sources and articles, one per line: a title, then its link. Missing in older data. */
+  furtherReading?: string;
   hidden: boolean;
   /**
    * Whether sets record a weight. Off for exercises like planks or push-ups. Missing means not

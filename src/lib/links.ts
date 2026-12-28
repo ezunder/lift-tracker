@@ -14,12 +14,32 @@ export function youtubeVideo(url: string): Video | null {
 export const videoPreviews = ({ id, short }: Video) =>
   [short ? 'oardefault' : 'maxresdefault', 'hqdefault'].map((size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`);
 
-/** An exercise's web links: one, or several separated by spaces or new lines. "https://" is added where missing. */
-export const splitLinks = (text: string) =>
-  text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`));
+export interface Link {
+  /** Empty for a line of plain text, such as a book. */
+  url: string;
+  /** Empty when only a web address was given. */
+  label: string;
+}
+
+const isUrl = (w: string) => /^https?:\/\//i.test(w);
+const isBareUrl = (w: string) => /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}([/?#]|$)/i.test(w);
+
+/**
+ * Reads a list of links, one per line: "Title https://example.com", or only the address. A line may
+ * also hold several addresses separated by spaces. "https://" is added where missing.
+ */
+export function parseLinks(text: string): Link[] {
+  return text.split('\n').flatMap((line): Link[] => {
+    const words = line.split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [];
+    if (words.every((w) => isUrl(w) || isBareUrl(w))) return words.map((w) => ({ url: isUrl(w) ? w : `https://${w}`, label: '' }));
+    const url = words.findLast(isUrl) ?? '';
+    return [{ url, label: words.filter((w) => w !== url).join(' ') }];
+  });
+}
+
+/** Back to text, one link per line. */
+export const linksText = (links: Link[]) => links.map((l) => [l.label, l.url].filter(Boolean).join(' ')).join('\n');
 
 /** "muscleandstrength.com" for showing a link. */
 export function siteName(url: string): string {
