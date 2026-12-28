@@ -10,6 +10,7 @@ export interface Exercise {
   tips: string;
   url: string;
   youtubeUrl: string;
+  /** An always-shown note from before workout notes. No longer offered once it's empty. */
   notes: string;
   /** Sources and articles, one per line: a title, then its link. Missing in older data. */
   furtherReading?: string;
@@ -56,6 +57,17 @@ export interface SetRow {
   /** In pounds, whichever unit is shown. */
   weight: number;
   reps: number;
+  at: number;
+}
+
+/** A note about one exercise in one workout. An exercise has at most one per workout. */
+export interface WorkoutNote {
+  id?: number;
+  workoutId: number;
+  exerciseId: number;
+  text: string;
+  /** Shown the next time the exercise is done, until dismissed. */
+  remind: boolean;
   at: number;
 }
 

@@ -234,10 +234,14 @@
     <div class="hint">Used the first time you do this exercise. Separate sets with commas.</div>
   </label>
 
-  <label class="field">
-    <span>Notes</span>
-    <input class="input" bind:value={f.notes} placeholder="Shown during the workout" />
-  </label>
+  {#if start.notes}
+    <!-- Only for exercises that still have one from before workout notes. -->
+    <label class="field">
+      <span>Permanent note</span>
+      <input class="input" bind:value={f.notes} placeholder="Shown during the workout" />
+      <div class="hint">Tips are a better place for this now. Once it's empty, this box goes away.</div>
+    </label>
+  {/if}
 
   <div class="field">
     <span>Photos</span>
@@ -301,7 +305,7 @@
         <p class="hint">
           {exercise.hidden
             ? 'Hidden exercises stay out of lists and routines but keep their history.'
-            : `This exercise has ${history} logged sets, so it can be hidden but not deleted.`}
+            : 'This exercise has history, so it can be hidden but not deleted.'}
         </p>
       {:else}
         <button class="btn btn-wide btn-danger" onclick={remove}>Delete exercise</button>

@@ -6,6 +6,7 @@
   import { saveEntry } from '../lib/edit.ts';
   import { fmtDateTime, fmtNum } from '../lib/format.ts';
   import type { Session } from '../lib/history.ts';
+  import { NOTE_MAX } from '../lib/notes.ts';
   import { setLeaveGuard } from '../lib/nav.svelte.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
   import { fmtWeight, savedWeight } from '../lib/weight.ts';
@@ -16,9 +17,13 @@
   // The editor works on a copy taken when it opens.
   const original = untrack(() => JSON.stringify(session.sets));
   let sets = $state<SetValues[]>(JSON.parse(original));
+  const hadSets = untrack(() => session.sets.length > 0);
+  const oldNote = untrack(() => ({ text: session.note?.text ?? '', remind: session.note?.remind ?? true }));
+  let text = $state(oldNote.text);
+  let remind = $state(oldNote.remind);
   let busy = $state(false);
 
-  const dirty = $derived(JSON.stringify(sets) !== original);
+  const dirty = $derived(JSON.stringify(sets) !== original || text.trim() !== oldNote.text || (!!text.trim() && remind !== oldNote.remind));
   const weighted = $derived(exercise.usesWeight !== false);
   const unit = $derived(exercise.measure === 'seconds' ? 'Seconds' : 'Reps');
 
@@ -35,13 +40,15 @@
 
   function addSet() {
     const last = sets[sets.length - 1];
-    sets.push({ weight: last?.weight ?? 0, reps: last?.reps ?? 10 });
+    sets.push({ weight: last?.weight ?? 0, reps: last?.reps ?? exercise.defaultReps[0] ?? 10 });
   }
 
   async function save() {
+    // Nothing left of a day that only had a note.
+    if (sets.length === 0 && !text.trim()) return remove();
     busy = true;
     try {
-      await saveEntry(session.workoutId, exercise.id!, $state.snapshot(sets) as SetValues[]);
+      await saveEntry(session.workoutId, exercise.id!, session.at, $state.snapshot(sets) as SetValues[], { text, remind });
       onClose(true);
     } catch (err) {
       tell("Couldn't save", String(err instanceof Error ? err.message : err));
@@ -55,9 +62,9 @@
   }
 
   async function remove() {
-    if (!(await ask({ title: 'Delete this entry?', message: `${exercise.name} from ${fmtDateTime(session.at)}. This can't be undone.`, ok: 'Delete', danger: true }))) return;
+    if (!(await ask({ title: 'Delete this entry?', message: `${exercise.name} from ${fmtDateTime(session.at)}${session.note ? ', with its note' : ''}. This can't be undone.`, ok: 'Delete', danger: true }))) return;
     busy = true;
-    await saveEntry(session.workoutId, exercise.id!, []);
+    await saveEntry(session.workoutId, exercise.id!, session.at, [], { text: '', remind: false });
     onClose(true);
   }
 </script>
@@ -68,6 +75,7 @@
   <div class="when">{fmtDateTime(session.at)}</div>
 
   <section class="entry">
+    {#if sets.length === 0}<p class="none">No sets recorded</p>{:else}
     <div class="row head" class:no-weight={!weighted}><span>Set</span>{#if weighted}<span>Weight ({prefs.weightUnit})</span>{/if}<span>{unit}</span></div>
     {#each sets as s, i (i)}
       <div class="row" class:no-weight={!weighted}>
@@ -99,11 +107,20 @@
         />
       </div>
     {/each}
+    {/if}
     <div class="set-buttons">
       <button class="btn" onclick={addSet}>+ Set</button>
-      <button class="btn" onclick={() => sets.pop()} disabled={sets.length <= 1}>− Set</button>
+      <button class="btn" onclick={() => sets.pop()} disabled={sets.length <= (hadSets ? 1 : 0)}>− Set</button>
     </div>
   </section>
+
+  <label class="field note">
+    <span>Note</span>
+    <textarea class="input" bind:value={text} rows="3" maxlength={NOTE_MAX} placeholder="Left shoulder pain"></textarea>
+  </label>
+  {#if text.trim()}
+    <label class="remind"><input type="checkbox" bind:checked={remind} /> Remind me next time</label>
+  {/if}
 
   <div class="actions">
     <button class="btn" onclick={cancel}>Cancel</button>
@@ -159,6 +176,30 @@
     text-align: center;
     color: var(--cyan);
     font-weight: 800;
+  }
+  .none {
+    margin: 4px 0 10px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .note {
+    display: block;
+    margin-top: 16px;
+  }
+  .note textarea {
+    resize: vertical;
+    font-family: inherit;
+  }
+  .remind {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0 4px;
+  }
+  .remind input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--note);
   }
   .set-buttons {
     display: flex;

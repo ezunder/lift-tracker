@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { randomVictory } from '../lib/pictures.ts';
   import { describeSets } from '../lib/format.ts';
+  import { wasDone } from '../lib/history.ts';
   import type { LogEntry } from '../lib/workout.ts';
 
   let { title, log, complete, onDone }: { title: string; log: LogEntry[]; complete: boolean; onDone: () => void } = $props();
@@ -32,7 +33,7 @@
   <div class="stats">
     {#each log as entry, i (i)}
       <div class="line">
-        <b>{entry.name}</b>: {describeSets(entry.sets, entry.measure)}
+        <b>{entry.name}</b>: {wasDone(entry) ? describeSets(entry.sets, entry.measure) : 'no sets recorded'}
         {#if entry.record}<span class="pr">🏆 New best: {entry.record}</span>{/if}
       </div>
     {/each}

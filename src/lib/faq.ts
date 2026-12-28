@@ -16,6 +16,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <h4>During a workout</h4><ul>
 <li>See a chart of your previous work for each exercise.</li>
 <li>Log weight and reps for each set. Some exercises will log seconds instead of reps for holds like a plank.</li>
+<li>Write a note, such as "left shoulder pain", and see it the next time you do that exercise.</li>
 <li>Skip, reorder or add exercises as you go.</li>
 <li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips and links.</li></ul>
 <h4>Between workouts</h4><ul>
@@ -62,12 +63,18 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
-<p>To skip, reorder or add exercises, tap <b>Up next · edit</b>. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>`,
+<p>To skip, reorder or add exercises, tap <b>Up next · edit</b>. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
+<h4>Notes</h4>
+<p>Tap <b>Add note</b> to write something down about an exercise. It’s saved right away, even if you then skip the exercise. Next time you do it, the note shows at the top:</p><ul>
+<li><b>Keep</b> shows it again next time.</li>
+<li><b>Dismiss</b> stops showing it. The note stays in your history.</li></ul>
+<p>Each note is a pink diamond on the chart. Tap one to read it.</p>
+<p class="tip">If you enter 0 reps for every set, the exercise counts as not done. It stays in your history, but the chart leaves it out.</p>`,
       },
       {
         id: 'fix',
         question: `How do I fix a mistake in my history?`,
-        answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers or delete the entry.</p>
+        answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers, change or add a note, or delete the entry. To bring back a note you dismissed, tick <b>Remind me next time</b>.</p>
 <p>Still in the workout? Tap <b>‹ Previous</b> to go back an exercise.</p>`,
       },
       {
@@ -95,7 +102,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         question: `How do I add or change exercises?`,
         answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
 <h4>1. Edit in the app</h4>
-<p>Go to <b>Settings › Exercises</b>. Tap an exercise to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, notes, photos, instructions, tips, video and links.</p>
+<p>Go to <b>Settings › Exercises</b>. Tap an exercise to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video and links.</p>
 <h4>2. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>

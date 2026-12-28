@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import { parseReps } from './format.ts';
 import type { Exercise, Measure, SetValues } from './types.ts';
 import { parseMuscles } from './muscles.ts';
+import { NOTE_MAX } from './notes.ts';
 import { prefs, type WeightUnit } from './prefs.svelte.ts';
 import { weightFromFile } from './weight.ts';
 
@@ -16,13 +17,18 @@ export interface ParsedLog {
   at: number;
   exercise: string;
   routine: string | null;
+  /** Empty when the file only has a note for that time. */
   sets: SetValues[];
+  note?: string;
+  remind?: boolean;
 }
 
 export interface ParsedBook {
   exercises: Omit<Exercise, 'id'>[];
   /** Whether the file says which exercises are hidden. */
   hasHiddenColumn: boolean;
+  /** Whether the file has the always-shown notes from before workout notes. */
+  hasNotesColumn: boolean;
   routines: ParsedRoutine[];
   logs: ParsedLog[];
   warnings: string[];
@@ -175,7 +181,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
 
   // Logs, in either layout:
   //   one row per exercise:  Date, Exercise, Weight, Set 1 ... Set N   (the original Google Sheet)
-  //   one row per set:       Date, Routine, Exercise, Set, Weight, Reps (this app's export)
+  //   one row per set:       Date, Routine, Exercise, Set, Weight, Reps, Note, Remind (this app's export)
   const logs: ParsedLog[] = [];
   const logRows = sheetRows(wb, 'logs');
   if (logRows && logRows.length > 1) {
@@ -186,6 +192,8 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
       weight: lh.findIndex((h) => /^weight\b/.test(h)),
       routine: lh.indexOf('routine'),
       set: lh.indexOf('set'),
+      note: lh.indexOf('note'),
+      remind: lh.indexOf('remind'),
       reps: lh.findIndex((h) => h === 'reps' || h === 'reps or seconds'),
     };
     const setCols = lh.map((h, i) => (/^set\s*\d+$/.test(h) ? i : -1)).filter((i) => i >= 0);
@@ -207,13 +215,14 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
         const values = perSet
           ? [num(r[li.reps])].filter((n): n is number => n != null)
           : setCols.map((i) => num(r[i])).filter((n): n is number => n != null);
-        if (!raw && at == null && values.length === 0) continue;
+        const note = perSet ? str(cell(r, li.note)).slice(0, NOTE_MAX) : '';
+        if (!raw && at == null && values.length === 0 && !note) continue;
         const exercise = raw ? resolve(raw) : null;
         if (raw && !exercise) {
           unknown.set(raw, (unknown.get(raw) ?? 0) + 1);
           continue;
         }
-        if (at == null || !exercise || values.length === 0) {
+        if (at == null || !exercise || (values.length === 0 && !note)) {
           bad++;
           continue;
         }
@@ -229,6 +238,11 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
           byKey.set(key, log);
           logs.push(log);
         }
+        if (note && !log.note) {
+          log.note = note;
+          log.remind = yesNo(str(cell(r, li.remind))) === true;
+        }
+        if (values.length === 0) continue;
         log.sets.push({ weight, reps: values[0] });
         log.order.push(num(r[li.set]) ?? log.order.length + 1);
       }
@@ -243,5 +257,5 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     }
   }
 
-  return { exercises, hasHiddenColumn: c.hidden >= 0, routines, logs, warnings };
+  return { exercises, hasHiddenColumn: c.hidden >= 0, hasNotesColumn: c.notes >= 0, routines, logs, warnings };
 }

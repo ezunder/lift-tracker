@@ -1,10 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { db, getKV, setKV } from './db.ts';
 import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
-import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout } from './types.ts';
+import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout, WorkoutNote } from './types.ts';
 
-/** 2 added victory pictures. 3 made pictures optional (withPictures). */
-export const BACKUP_VERSION = 3;
+/** 2 added victory pictures. 3 made pictures optional (withPictures). 4 added workout notes. */
+export const BACKUP_VERSION = 4;
 
 export interface BackupVictory {
   id: number;
@@ -36,6 +36,8 @@ export interface BackupFile {
   routines: Routine[];
   workouts: Workout[];
   sets: SetRow[];
+  /** Missing before version 4. */
+  workoutNotes?: WorkoutNote[];
   photos: BackupPhoto[];
   /** Missing in version 1 backups. */
   victory?: BackupVictory[];
@@ -79,15 +81,16 @@ export function base64ToBlob(data: string, type: string): Blob {
 export const hasPictures = (b: BackupFile) => b.withPictures ?? true;
 
 export async function createBackup({ pictures = false } = {}): Promise<BackupFile> {
-  const [exercises, routines, workouts, sets, photos, victory, kv] = await db.transaction(
+  const [exercises, routines, workouts, sets, workoutNotes, photos, victory, kv] = await db.transaction(
     'r',
-    [db.exercises, db.routines, db.workouts, db.sets, db.photos, db.victory, db.kv],
+    [db.exercises, db.routines, db.workouts, db.sets, db.notes, db.photos, db.victory, db.kv],
     () =>
       Promise.all([
         db.exercises.toArray(),
         db.routines.toArray(),
         db.workouts.toArray(),
         db.sets.toArray(),
+        db.notes.toArray(),
         pictures ? db.photos.toArray() : [],
         pictures ? db.victory.toArray() : [],
         db.kv.toArray(),
@@ -102,6 +105,7 @@ export async function createBackup({ pictures = false } = {}): Promise<BackupFil
     routines,
     workouts,
     sets,
+    workoutNotes,
     photos: await Promise.all(
       photos.map(async (p: Photo) => ({
         id: p.id!,
@@ -130,7 +134,7 @@ export function parseBackup(text: string): BackupFile {
     throw new Error("This file isn't a Lift Tracker backup.");
   }
   const lists = ['exercises', 'routines', 'workouts', 'sets', 'photos', 'settings'] as const;
-  if (b?.app !== 'lift-tracker' || lists.some((k) => !Array.isArray(b[k]))) throw new Error("This file isn't a Lift Tracker backup.");
+  if (b?.app !== 'lift-tracker' || lists.some((k) => !Array.isArray(b[k])) || !Array.isArray(b.workoutNotes ?? [])) throw new Error("This file isn't a Lift Tracker backup.");
   if (b.version > BACKUP_VERSION) throw new Error('This backup was made by a newer version of the app. Update the app first.');
   return b;
 }
@@ -156,12 +160,13 @@ export async function restoreBackup(b: BackupFile): Promise<void> {
     victory = await db.victory.toArray();
   }
   const keep = await Promise.all(['lastSavedCopy', 'picturesChangedAt', 'picturesSavedAt'].map(async (key) => ({ key, value: await getKV(key) })));
-  await db.transaction('rw', [db.exercises, db.routines, db.workouts, db.sets, db.photos, db.victory, db.kv], async () => {
-    await Promise.all([db.exercises.clear(), db.routines.clear(), db.workouts.clear(), db.sets.clear(), db.photos.clear(), db.victory.clear(), db.kv.clear()]);
+  await db.transaction('rw', [db.exercises, db.routines, db.workouts, db.sets, db.notes, db.photos, db.victory, db.kv], async () => {
+    await Promise.all([db.exercises.clear(), db.routines.clear(), db.workouts.clear(), db.sets.clear(), db.notes.clear(), db.photos.clear(), db.victory.clear(), db.kv.clear()]);
     await db.exercises.bulkAdd(b.exercises);
     await db.routines.bulkAdd(b.routines);
     await db.workouts.bulkAdd(b.workouts);
     await db.sets.bulkAdd(b.sets);
+    await db.notes.bulkAdd(b.workoutNotes ?? []);
     await db.photos.bulkAdd(photos);
     await db.victory.bulkAdd(victory);
     await db.kv.bulkAdd(b.settings.filter((k) => !LOCAL_ONLY_KEYS.has(k.key)));

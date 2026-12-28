@@ -2,6 +2,7 @@
 // Callers must pass plain objects (use $state.snapshot), because the database can't store Svelte state proxies.
 import { picturesChanged } from './backup.ts';
 import { db } from './db.ts';
+import { dropIfEmpty, putNote } from './notes.ts';
 import type { Exercise, Photo, Routine, SetRow, SetValues, Workout } from './types.ts';
 import { suggestMuscles } from './muscles.ts';
 
@@ -17,8 +18,9 @@ export async function getPhotos(exerciseId: number): Promise<Photo[]> {
   return list.sort((a, b) => a.position - b.position);
 }
 
-export function countHistory(exerciseId: number): Promise<number> {
-  return db.sets.where('exerciseId').equals(exerciseId).count();
+/** How many sets and workout notes an exercise has. */
+export async function countHistory(exerciseId: number): Promise<number> {
+  return (await db.sets.where('exerciseId').equals(exerciseId).count()) + (await db.notes.where('exerciseId').equals(exerciseId).count());
 }
 
 /** Adds or updates an exercise and makes its photos match the given list. Returns the exercise ID. */
@@ -49,8 +51,8 @@ export async function saveExercise(ex: Exercise, photos: PhotoItem[]): Promise<n
 
 /** Only for exercises with no history; ones with history are hidden instead. */
 export async function deleteExercise(id: number): Promise<void> {
-  await db.transaction('rw', [db.exercises, db.photos, db.routines, db.sets], async () => {
-    if ((await db.sets.where('exerciseId').equals(id).count()) > 0) {
+  await db.transaction('rw', [db.exercises, db.photos, db.routines, db.sets, db.notes], async () => {
+    if ((await countHistory(id)) > 0) {
       throw new Error('This exercise has history, so it can only be hidden.');
     }
     await db.photos.where('exerciseId').equals(id).delete();
@@ -97,6 +99,7 @@ export async function saveRoutineOrder(ordered: Routine[]): Promise<void> {
 export interface Entry {
   exerciseId: number;
   at: number;
+  /** Empty when only a note was saved. */
   sets: SetValues[];
 }
 
@@ -107,7 +110,7 @@ export interface WorkoutWithEntries {
 
 /** All workouts, newest first, each with its exercises in the order they were done. */
 export async function loadWorkouts(): Promise<WorkoutWithEntries[]> {
-  const [workouts, sets] = await Promise.all([db.workouts.orderBy('startedAt').reverse().toArray(), db.sets.toArray()]);
+  const [workouts, sets, notes] = await Promise.all([db.workouts.orderBy('startedAt').reverse().toArray(), db.sets.toArray(), db.notes.toArray()]);
   const byWorkout = new Map<number, SetRow[]>();
   for (const s of sets) {
     const list = byWorkout.get(s.workoutId);
@@ -123,26 +126,27 @@ export async function loadWorkouts(): Promise<WorkoutWithEntries[]> {
       if (!e) entries.set(r.exerciseId, (e = { exerciseId: r.exerciseId, at: r.at, sets: [] }));
       e.sets.push({ weight: r.weight, reps: r.reps });
     }
+    for (const n of notes) {
+      if (n.workoutId === workout.id && !entries.has(n.exerciseId)) entries.set(n.exerciseId, { exerciseId: n.exerciseId, at: n.at, sets: [] });
+    }
     if (entries.size > 0) out.push({ workout, entries: [...entries.values()] });
   }
   return out;
 }
 
 /**
- * Replaces one exercise's sets in one workout. With no sets left the entry is removed,
- * and so is the workout if nothing else was logged in it.
+ * Replaces one exercise's sets and note in one workout, dated `at`. With no sets or note left the
+ * entry is removed, and so is the workout if nothing else was logged in it.
  */
-export async function saveEntry(workoutId: number, exerciseId: number, sets: SetValues[]): Promise<void> {
-  await db.transaction('rw', db.workouts, db.sets, async () => {
-    const inWorkout = await db.sets.where('workoutId').equals(workoutId).toArray();
-    const old = inWorkout.filter((s) => s.exerciseId === exerciseId);
-    const at = old.length ? Math.min(...old.map((s) => s.at)) : Date.now();
+export async function saveEntry(workoutId: number, exerciseId: number, at: number, sets: SetValues[], note: { text: string; remind: boolean }): Promise<void> {
+  await db.transaction('rw', db.workouts, db.sets, db.notes, async () => {
+    const old = (await db.sets.where('workoutId').equals(workoutId).toArray()).filter((s) => s.exerciseId === exerciseId);
     await db.sets.bulkDelete(old.map((s) => s.id!));
     if (sets.length > 0) {
       await db.sets.bulkAdd(sets.map((s, i) => ({ workoutId, exerciseId, setNumber: i + 1, weight: s.weight, reps: s.reps, at })) as SetRow[]);
-    } else if (inWorkout.length === old.length) {
-      await db.workouts.delete(workoutId);
     }
+    await putNote(workoutId, exerciseId, { ...note, at });
+    await dropIfEmpty(workoutId);
   });
 }
 

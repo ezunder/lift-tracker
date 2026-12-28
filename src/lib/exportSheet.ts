@@ -21,7 +21,7 @@ function formatDates(ws: XLSX.WorkSheet, cells: [row: number, col: number][]) {
   }
 }
 
-const EXERCISE_COLUMNS = ['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'notes', 'hidden', 'uses_weight', 'primary_muscles', 'secondary_muscles', 'further_reading'];
+const EXERCISE_COLUMNS = ['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'hidden', 'uses_weight', 'primary_muscles', 'secondary_muscles', 'further_reading'];
 
 /** The importer skips names that start with this, so the template's examples never land in the app. */
 const EXAMPLE = 'Example:';
@@ -30,9 +30,9 @@ const EXAMPLE = 'Example:';
 export function templateWorkbook(): Blob {
   const wsEx = XLSX.utils.aoa_to_sheet([
     EXERCISE_COLUMNS,
-    [`${EXAMPLE} Goblet Squat`, 'Quads', 'reps', '12, 12, 12', '1. Hold one dumbbell against your chest.\n2. Sit down between your hips.\n3. Push through your feet to stand up.', '1. Keep your heels down.', 'Example page https://example.com', '', 'Start light', '', 'yes', 'Quads', 'Glutes, Hamstrings', ''],
+    [`${EXAMPLE} Goblet Squat`, 'Quads', 'reps', '12, 12, 12', '1. Hold one dumbbell against your chest.\n2. Sit down between your hips.\n3. Push through your feet to stand up.', '1. Keep your heels down.', 'Example page https://example.com', '', '', 'yes', 'Quads', 'Glutes, Hamstrings', ''],
   ]);
-  wsEx['!cols'] = [26, 14, 9, 14, 50, 40, 30, 30, 24, 7, 11, 20, 24, 30].map((wch) => ({ wch }));
+  wsEx['!cols'] = [26, 14, 9, 14, 50, 40, 30, 30, 7, 11, 20, 24, 30].map((wch) => ({ wch }));
   const wsRt = XLSX.utils.aoa_to_sheet([
     ['Routine Name', `${EXAMPLE} Leg Day`],
     ['Exercise 1', `${EXAMPLE} Goblet Squat`],
@@ -56,7 +56,6 @@ export function templateWorkbook(): Blob {
     ['tips', 'Extra advice.'],
     ['url', 'Web links, one per line. You can put a title before each link.'],
     ['youtube_url', 'One YouTube link.'],
-    ['notes', 'A short reminder shown during the workout.'],
     ['hidden', 'yes to hide the exercise. Otherwise leave it empty.'],
     ['uses_weight', 'no for bodyweight exercises. Otherwise yes.'],
     ['primary_muscles', `Shown in red on the diagram, separated by commas. Choose from: ${musclesText(MUSCLES.map((m) => m.id))}`],
@@ -73,26 +72,29 @@ export function templateWorkbook(): Blob {
 
 /**
  * Exercises, Routines and Logs tabs, in the same layout the importer reads.
- * Logs has one row per set, since sets can have different weights. Photos aren't included.
+ * Logs has one row per set, since sets can have different weights, and workout notes. Photos aren't included.
  */
 export async function exportWorkbook(): Promise<Blob> {
-  const [exercises, routines, workouts, sets] = await Promise.all([
+  const [exercises, routines, workouts, sets, notes] = await Promise.all([
     db.exercises.toArray(),
     db.routines.orderBy('position').toArray(),
     db.workouts.toArray(),
     db.sets.toArray(),
+    db.notes.toArray(),
   ]);
   const exById = new Map(exercises.map((e) => [e.id!, e]));
   const routineById = new Map(routines.map((r) => [r.id!, r]));
   const workoutById = new Map(workouts.map((w) => [w.id!, w]));
   const statuses = await routineStatuses(routines);
 
-  const exRows: unknown[][] = [EXERCISE_COLUMNS];
+  // Always-shown notes from before workout notes get a column only while some are left.
+  const oldNotes = exercises.some((e) => e.notes);
+  const exRows: unknown[][] = [[...EXERCISE_COLUMNS, ...(oldNotes ? ['notes'] : [])]];
   for (const e of [...exercises].sort((a, b) => a.muscleGroup.localeCompare(b.muscleGroup) || a.name.localeCompare(b.name))) {
-    exRows.push([e.name, e.muscleGroup, e.measure, e.defaultReps.join(', '), e.instructions, e.tips, e.url, e.youtubeUrl, e.notes, e.hidden ? 'yes' : '', e.usesWeight === false ? 'no' : 'yes', musclesText(e.primaryMuscles), musclesText(e.secondaryMuscles), e.furtherReading ?? '']);
+    exRows.push([e.name, e.muscleGroup, e.measure, e.defaultReps.join(', '), e.instructions, e.tips, e.url, e.youtubeUrl, e.hidden ? 'yes' : '', e.usesWeight === false ? 'no' : 'yes', musclesText(e.primaryMuscles), musclesText(e.secondaryMuscles), e.furtherReading ?? '', ...(oldNotes ? [e.notes] : [])]);
   }
   const wsEx = XLSX.utils.aoa_to_sheet(exRows);
-  wsEx['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 9 }, { wch: 14 }, { wch: 50 }, { wch: 40 }, { wch: 30 }, { wch: 30 }, { wch: 24 }, { wch: 7 }, { wch: 11 }];
+  wsEx['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 9 }, { wch: 14 }, { wch: 50 }, { wch: 40 }, { wch: 30 }, { wch: 30 }, { wch: 7 }, { wch: 11 }];
 
   const longest = Math.max(0, ...routines.map((r) => r.exerciseIds.length));
   const rtRows: unknown[][] = [
@@ -107,15 +109,22 @@ export async function exportWorkbook(): Promise<Blob> {
   formatDates(wsRt, routines.map((_, i) => [1, i + 1]));
   wsRt['!cols'] = [{ wch: 15 }, ...routines.map(() => ({ wch: 22 }))];
 
-  const sorted = [...sets].sort((a, b) => a.at - b.at || a.workoutId - b.workoutId || a.exerciseId - b.exerciseId || a.setNumber - b.setNumber);
-  const logRows: unknown[][] = [['Date', 'Routine', 'Exercise', 'Set', `Weight (${prefs.weightUnit})`, 'Reps']];
+  // A note goes on its exercise's first set that day, or on a row of its own if there were no sets.
+  const noteFor = new Map(notes.map((n) => [`${n.workoutId}|${n.exerciseId}`, n]));
+  const logged = new Set(sets.map((s) => `${s.workoutId}|${s.exerciseId}`));
+  const alone = notes.filter((n) => !logged.has(`${n.workoutId}|${n.exerciseId}`)).map((n) => ({ ...n, setNumber: 0, weight: 0, reps: 0 }));
+  const sorted = [...sets, ...alone].sort((a, b) => a.at - b.at || a.workoutId - b.workoutId || a.exerciseId - b.exerciseId || a.setNumber - b.setNumber);
+  const logRows: unknown[][] = [['Date', 'Routine', 'Exercise', 'Set', `Weight (${prefs.weightUnit})`, 'Reps', 'Note', 'Remind']];
   for (const s of sorted) {
     const rid = workoutById.get(s.workoutId)?.routineId;
-    logRows.push([toSerial(s.at), rid != null ? (routineById.get(rid)?.name ?? '') : '', exById.get(s.exerciseId)?.name ?? '', s.setNumber, weightToFile(s.weight), s.reps]);
+    const key = `${s.workoutId}|${s.exerciseId}`;
+    const note = noteFor.get(key);
+    noteFor.delete(key);
+    logRows.push([toSerial(s.at), rid != null ? (routineById.get(rid)?.name ?? '') : '', exById.get(s.exerciseId)?.name ?? '', ...(s.setNumber ? [s.setNumber, weightToFile(s.weight), s.reps] : [null, null, null]), note?.text ?? null, note?.remind ? 'yes' : null]);
   }
   const wsLog = XLSX.utils.aoa_to_sheet(logRows);
   formatDates(wsLog, sorted.map((_, i) => [i + 1, 0]));
-  wsLog['!cols'] = [{ wch: 17 }, { wch: 22 }, { wch: 26 }, { wch: 5 }, { wch: 11 }, { wch: 6 }];
+  wsLog['!cols'] = [{ wch: 17 }, { wch: 22 }, { wch: 26 }, { wch: 5 }, { wch: 11 }, { wch: 6 }, { wch: 40 }, { wch: 8 }];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, wsEx, 'Exercises');

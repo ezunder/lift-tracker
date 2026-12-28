@@ -3,17 +3,19 @@
   import { untrack } from 'svelte';
   import { closeOnEnter } from '../lib/dom.ts';
   import { describeSets, fmtDate, fmtNum } from '../lib/format.ts';
-  import { chartMetric, getSessions, newRecord, type Session } from '../lib/history.ts';
+  import { chartMetric, getSessions, newRecord, wasDone, type Session } from '../lib/history.ts';
   import { keepScreenOn } from '../lib/wakeLock.ts';
   import { setColor, textOn } from '../lib/settings.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
   import { fmtWeight, savedWeight, stepWeight } from '../lib/weight.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
-  import type { Exercise } from '../lib/types.ts';
-  import { clearDraft, closeWorkout, logSets, prefill, saveDraft, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
+  import { setRemind } from '../lib/notes.ts';
+  import type { Exercise, WorkoutNote } from '../lib/types.ts';
+  import { clearDraft, closeWorkout, logSets, prefill, saveDraft, saveTodayNote, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
   import ExerciseGuide from './ExerciseGuide.svelte';
   import ExerciseSelect from './ExerciseSelect.svelte';
   import HistoryChart from './HistoryChart.svelte';
+  import NoteDialog from './NoteDialog.svelte';
 
   let {
     initial,
@@ -33,6 +35,10 @@
   let d = $state<Draft>(untrack(() => $state.snapshot(initial)) as Draft);
   let sessions = $state<Session[]>([]);
   let sessionsFor = $state<number | null>(null);
+  /** The note written for this exercise in this workout. */
+  let today = $state<WorkoutNote | undefined>();
+  let writing = $state(false);
+  let toast = $state<{ text: string; undo?: () => void } | null>(null);
   let busy = $state(false);
   let showQueue = $state(false);
 
@@ -44,7 +50,11 @@
 
   const exById = $derived(new Map(exercises.map((e) => [e.id!, e])));
   const current = $derived(exById.get(d.queue[d.index]));
-  const last = $derived(sessionsFor === current?.id ? sessions.at(-1) : undefined);
+  const last = $derived(sessionsFor === current?.id ? sessions.findLast(wasDone) : undefined);
+  /** Earlier notes to show, newest first. */
+  const reminders = $derived(sessionsFor === current?.id ? sessions.flatMap((s) => (s.note?.remind ? [{ ...s.note, at: s.at }] : [])).reverse() : []);
+  /** The chart also marks today's note. */
+  const charted = $derived(today ? [...sessions, { workoutId: today.workoutId, at: today.at, sets: [], note: today }] : sessions);
   const isLast = $derived(d.index === d.queue.length - 1);
   const repStep = $derived(current?.measure === 'seconds' ? 5 : 1);
   const weighted = $derived(current?.usesWeight !== false);
@@ -90,6 +100,9 @@
   // Load this exercise's history, and fill in the sets the first time it's shown.
   $effect(() => {
     const ex = current;
+    // The same exercise can come twice in a row, so moving along the list also counts.
+    void d.index;
+    void d.queue.length;
     if (!ex) return;
     const workoutId = untrack(() => d.workoutId);
     let cancelled = false;
@@ -97,9 +110,10 @@
       if (cancelled) return;
       const list = all.filter((s) => s.workoutId !== workoutId);
       sessions = list;
+      today = all.find((s) => s.workoutId === workoutId)?.note;
       sessionsFor = ex.id!;
       if (!d.sets) {
-        d.sets = prefill(ex, list.at(-1));
+        d.sets = prefill(ex, list.findLast(wasDone));
         persist();
       }
     });
@@ -195,6 +209,59 @@
     else persist();
   }
 
+  // ---------- Notes ----------
+
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  function say(text: string, undo?: () => void) {
+    clearTimeout(toastTimer);
+    toast = { text, undo };
+    toastTimer = setTimeout(() => (toast = null), 6000);
+  }
+  $effect(() => () => clearTimeout(toastTimer));
+
+  function writeNote() {
+    writing = true;
+    openLayer(() => (writing = false));
+  }
+
+  async function saveNote(text: string, skip: boolean) {
+    if (busy || !current) return;
+    busy = true;
+    try {
+      const id = current.id!;
+      d.workoutId = await saveTodayNote($state.snapshot(d) as Draft, id, text);
+      persist();
+      today = (await getSessions(id)).find((s) => s.workoutId === d.workoutId)?.note;
+      await goBack();
+      say(!text ? 'Note deleted.' : skip ? 'Note saved. Exercise skipped.' : 'Note saved.');
+      if (skip) await skipCurrent();
+    } catch (err) {
+      tell("Couldn't save", String(err instanceof Error ? err.message : err));
+    } finally {
+      busy = false;
+    }
+  }
+
+  function keepNote(id: number) {
+    d.keptNotes = [...(d.keptNotes ?? []), id];
+    persist();
+    say("Kept. You'll see it next time too.");
+  }
+
+  async function remind(id: number, on: boolean) {
+    await setRemind(id, on);
+    const s = sessions.find((x) => x.note?.id === id);
+    if (s?.note) s.note.remind = on;
+  }
+
+  async function dismissNote(id: number) {
+    await remind(id, false);
+    say('Dismissed. The note stays in your history.', () => {
+      toast = null;
+      remind(id, true);
+    });
+  }
+
   function move(i: number, delta: number) {
     const j = i + delta;
     if (j <= d.index || j >= d.queue.length) return;
@@ -256,6 +323,18 @@
     </div>
     <h1 class="ex-name">{current.name}</h1>
     {#if current.notes}<div class="note">📝 {current.notes}</div>{/if}
+    {#each reminders as n (n.id)}
+      <div class="reminder">
+        <div class="reminder-date"><span aria-hidden="true">◆</span> Note from {fmtDate(n.at)}</div>
+        <div class="reminder-text">{n.text}</div>
+        {#if !d.keptNotes?.includes(n.id!)}
+          <div class="reminder-buttons">
+            <button class="btn" onclick={() => keepNote(n.id!)}>Keep</button>
+            <button class="btn" onclick={() => dismissNote(n.id!)}>Dismiss</button>
+          </div>
+        {/if}
+      </div>
+    {/each}
     <div class="last">
       {#if sessionsFor !== current.id}
         &nbsp;
@@ -268,7 +347,7 @@
 
     {#if sessionsFor === current.id}
       {#key current.id}
-        <HistoryChart {sessions} {metric} {colors} />
+        <HistoryChart sessions={charted} {metric} {colors} />
       {/key}
     {:else}
       <div class="chart-placeholder"></div>
@@ -329,6 +408,15 @@
       {#if weighted}<button class="btn" onclick={sameWeight}>Same weight</button>{/if}
     </div>
 
+    {#if sessionsFor === current.id && today}
+      <div class="today">
+        <span class="today-text"><b>Today's note:</b> {today.text}</span>
+        <button onclick={writeNote} disabled={busy}>Edit</button>
+      </div>
+    {:else}
+      <button class="btn btn-wide add-note" onclick={writeNote} disabled={busy || sessionsFor !== current.id}><span aria-hidden="true">◆</span> Add note</button>
+    {/if}
+
     <button class="btn btn-green btn-wide done" bind:this={doneEl} onclick={done} disabled={busy || !d.sets}>
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
@@ -349,6 +437,17 @@
 
 {#if pastSets && current}
   <button class="to-sets" onclick={backToSets}>↑ Back to sets</button>
+{/if}
+
+{#if toast}
+  <div class="toast" role="status">
+    <span>{toast.text}</span>
+    {#if toast.undo}<button onclick={toast.undo}>Undo</button>{/if}
+  </div>
+{/if}
+
+{#if writing && current}
+  <NoteDialog name={current.name} initial={today?.text ?? ''} onSave={saveNote} />
 {/if}
 
 {#if showQueue}
@@ -445,6 +544,84 @@
     color: var(--cyan);
     font-size: 0.95rem;
     margin-bottom: 10px;
+  }
+  .reminder {
+    margin: 0 0 8px;
+    padding: 9px 12px;
+    background: var(--note-bg);
+    border: 1px solid var(--note-line);
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+  .reminder-date {
+    color: var(--note);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .reminder-text,
+  .today-text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .reminder-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .reminder-buttons .btn {
+    flex: 1;
+    padding: 9px;
+    font-size: 0.9rem;
+  }
+  .add-note {
+    margin-top: 8px;
+    padding: 9px;
+    font-size: 0.9rem;
+    color: var(--note);
+    border-color: var(--note-line);
+  }
+  .today {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-left: 10px;
+    border-left: 3px solid var(--note);
+    font-size: 0.93rem;
+  }
+  .today-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .today b {
+    color: var(--note);
+  }
+  .today button,
+  .toast button {
+    background: none;
+    border: none;
+    padding: 9px;
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .toast {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 60;
+    max-width: 440px;
+    min-height: 48px;
+    margin: 0 auto;
+    padding: 4px 6px 4px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel-2);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    font-size: 0.92rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   }
   .chart-placeholder {
     height: 222px;

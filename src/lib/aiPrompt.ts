@@ -21,7 +21,6 @@ Reply with ONE code block of valid JSON and nothing else, in this format:
         "secondaryMuscles": ["glutes", "hamstrings"],
         "instructions": "1. First step.\\n2. Second step.",
         "tips": "1. First tip.\\n2. Second tip.",
-        "notes": "",
         "url": "Page title https://example.com/page",
         "youtubeUrl": "",
         "furtherReading": ""

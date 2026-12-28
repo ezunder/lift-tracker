@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { loadWorkouts, type WorkoutWithEntries } from '../lib/edit.ts';
   import { fmtDate } from '../lib/format.ts';
+  import { wasDone } from '../lib/history.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { organize } from '../lib/organize.ts';
   import { prefs, saveSort } from '../lib/prefs.svelte.ts';
@@ -16,16 +17,15 @@
   let viewing = $state<Exercise | null>(null);
   let search = $state('');
 
-  /** Per exercise: how many workouts included it, and when it was last done. */
+  /** Per exercise: how many workouts it was done in, and the date of the latest entry. */
   const stats = $derived.by(() => {
     const m = new Map<number, { count: number; last: number }>();
     for (const w of data ?? []) {
       for (const e of w.entries) {
-        const s = m.get(e.exerciseId);
-        if (s) {
-          s.count++;
-          s.last = Math.max(s.last, e.at);
-        } else m.set(e.exerciseId, { count: 1, last: e.at });
+        const s = m.get(e.exerciseId) ?? { count: 0, last: 0 };
+        if (wasDone(e)) s.count++;
+        s.last = Math.max(s.last, e.at);
+        m.set(e.exerciseId, s);
       }
     }
     return m;
@@ -75,7 +75,7 @@
               <span class="name">{ex.name}</span>
               {#if !sec.name && ex.muscleGroup}<span class="group">{ex.muscleGroup}</span>{/if}
             </span>
-            <span class="meta">{s.count}× · {fmtDate(s.last)}</span>
+            <span class="meta">{s.count ? `${s.count}× · ` : ''}{fmtDate(s.last)}</span>
             <span class="muted" aria-hidden="true">›</span>
           </button>
         {/each}

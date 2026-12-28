@@ -22,6 +22,9 @@
   --number: #03dac6;
   --red: #ff6b6b;
   --gold: #e0b93a;
+  --note: #ff6fb5;
+  --note-bg: #2a0f1e;
+  --note-line: #6b2a4c;
   --info-bg: #0d1f33;
   --info-line: #1d4f8a;
   --ok-bg: #0f2a1a;
@@ -76,6 +79,9 @@
   --number: #00796b;
   --red: #c62828;
   --gold: #8a6500;
+  --note: #c2186b;
+  --note-bg: #fdeaf3;
+  --note-line: #efb0cf;
   --info-bg: #e7f0fc;
   --info-line: #9fc2ee;
   --ok-bg: #e6f5ea;

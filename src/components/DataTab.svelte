@@ -224,7 +224,7 @@
           </li>
           <li>
             <b>History:</b>
-            {plan.logs.addSets} new sets{#if plan.logs.duplicates}; {plan.logs.duplicates} entries already in the app will be skipped{/if}
+            {plan.logs.addSets} new sets{#if plan.logs.addNotes}, {plan.logs.addNotes} new {plan.logs.addNotes === 1 ? 'note' : 'notes'}{/if}{#if plan.logs.duplicates}; {plan.logs.duplicates} entries already in the app will be skipped{/if}
           </li>
         </ul>
         <p class="hint">Updated exercises and routines take their details from the file. A backup is made automatically first.</p>

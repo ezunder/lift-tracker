@@ -2,7 +2,7 @@
   import ScreenHeader from './ScreenHeader.svelte';
   import { onMount } from 'svelte';
   import { describeSets, fmtDateTime } from '../lib/format.ts';
-  import { chartMetric, getSessions, type Session } from '../lib/history.ts';
+  import { chartMetric, getSessions, wasDone, type Session } from '../lib/history.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
@@ -47,12 +47,13 @@
       {#if sessions.length}
         <HistoryChart {sessions} metric={chartMetric(exercise, sessions)} colors={prefs.setColors} />
       {/if}
-      <h2 class="sub">{sessions.length} {sessions.length === 1 ? 'workout' : 'workouts'} · tap one to fix or delete it</h2>
+      <h2 class="sub">{sessions.length} {sessions.length === 1 ? 'entry' : 'entries'} · tap one to fix or delete it</h2>
       {#each newestFirst as s (s.workoutId)}
         <button class="row" onclick={() => edit(s)}>
           <span class="grow">
             <span class="when">{fmtDateTime(s.at)}</span>
-            <span class="sets">{describeSets(s.sets, exercise.measure)}</span>
+            <span class="sets">{wasDone(s) ? describeSets(s.sets, exercise.measure) : 'No sets recorded'}</span>
+            {#if s.note}<span class="note"><span aria-hidden="true">◆</span> {s.note.text}</span>{/if}
           </span>
           <span class="muted" aria-hidden="true">›</span>
         </button>
@@ -100,5 +101,13 @@
   }
   .sets {
     display: block;
+  }
+  .note {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.9rem;
+    color: var(--note);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 </style>

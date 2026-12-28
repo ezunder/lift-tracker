@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout } from './types.ts';
+import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout, WorkoutNote } from './types.ts';
 
 export class LiftDB extends Dexie {
   exercises!: EntityTable<Exercise, 'id'>;
@@ -8,6 +8,7 @@ export class LiftDB extends Dexie {
   sets!: EntityTable<SetRow, 'id'>;
   photos!: EntityTable<Photo, 'id'>;
   victory!: EntityTable<VictoryPicture, 'id'>;
+  notes!: EntityTable<WorkoutNote, 'id'>;
   kv!: EntityTable<KV, 'key'>;
 
   constructor() {
@@ -21,6 +22,7 @@ export class LiftDB extends Dexie {
       kv: '&key',
     });
     this.version(2).stores({ victory: '++id' });
+    this.version(3).stores({ notes: '++id, workoutId, exerciseId' });
   }
 }
 

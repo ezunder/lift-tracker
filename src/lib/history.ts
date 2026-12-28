@@ -1,6 +1,6 @@
 import { db } from './db.ts';
 import { prefs } from './prefs.svelte.ts';
-import type { Exercise, Routine, SetRow, SetValues } from './types.ts';
+import type { Exercise, Routine, SetRow, SetValues, WorkoutNote } from './types.ts';
 import { shownWeight } from './weight.ts';
 
 export type Metric = 'weight' | 'reps' | 'seconds';
@@ -15,28 +15,39 @@ export function chartMetric(ex: Pick<Exercise, 'measure' | 'usesWeight'>, sessio
 export interface Session {
   workoutId: number;
   at: number;
+  /** Empty when only a note was saved. */
   sets: SetValues[];
+  note?: WorkoutNote;
 }
 
-/** Every workout that included this exercise, oldest first. */
+/** Whether any of the exercise was done. Sets that are all 0 reps mean it wasn't. */
+export const wasDone = (s: { sets: SetValues[] }) => s.sets.some((x) => x.reps > 0);
+
+/** Every workout with sets or a note for this exercise, oldest first. */
 export async function getSessions(exerciseId: number): Promise<Session[]> {
-  const rows = await db.sets.where('exerciseId').equals(exerciseId).toArray();
+  const [rows, notes] = await Promise.all([
+    db.sets.where('exerciseId').equals(exerciseId).toArray(),
+    db.notes.where('exerciseId').equals(exerciseId).toArray(),
+  ]);
+  const noteOnly: Session[] = [];
+  const noteBy = new Map(notes.map((n) => [n.workoutId, n]));
+  for (const n of notes) if (!rows.some((r) => r.workoutId === n.workoutId)) noteOnly.push({ workoutId: n.workoutId, at: n.at, sets: [], note: n });
   const byWorkout = new Map<number, SetRow[]>();
   for (const r of rows) {
     const list = byWorkout.get(r.workoutId);
     if (list) list.push(r);
     else byWorkout.set(r.workoutId, [r]);
   }
-  return [...byWorkout.entries()]
-    .map(([workoutId, rs]) => {
-      rs.sort((a, b) => a.setNumber - b.setNumber);
-      return {
-        workoutId,
-        at: Math.min(...rs.map((r) => r.at)),
-        sets: rs.map((r) => ({ weight: r.weight, reps: r.reps })),
-      };
-    })
-    .sort((a, b) => a.at - b.at);
+  const done = [...byWorkout.entries()].map(([workoutId, rs]): Session => {
+    rs.sort((a, b) => a.setNumber - b.setNumber);
+    return {
+      workoutId,
+      at: Math.min(...rs.map((r) => r.at)),
+      sets: rs.map((r) => ({ weight: r.weight, reps: r.reps })),
+      note: noteBy.get(workoutId),
+    };
+  });
+  return [...done, ...noteOnly].sort((a, b) => a.at - b.at);
 }
 
 export interface RoutineStatus {
@@ -65,7 +76,7 @@ export async function routineStatuses(routines: Routine[]): Promise<Map<number, 
 export async function lastDoneByExercise(): Promise<Map<number, number>> {
   const m = new Map<number, number>();
   await db.sets.each((s) => {
-    if (s.at > (m.get(s.exerciseId) ?? 0)) m.set(s.exerciseId, s.at);
+    if (s.reps > 0 && s.at > (m.get(s.exerciseId) ?? 0)) m.set(s.exerciseId, s.at);
   });
   return m;
 }
@@ -76,7 +87,9 @@ export async function lastDoneByExercise(): Promise<Map<number, number>> {
  * there's no earlier workout to beat.
  */
 export function newRecord(ex: Pick<Exercise, 'measure' | 'usesWeight'>, earlier: Session[], sets: SetValues[]): string | null {
-  const before = earlier.flatMap((s) => s.sets);
+  // A set of 0 reps wasn't done, whatever weight it says.
+  const before = earlier.flatMap((s) => s.sets).filter((s) => s.reps > 0);
+  sets = sets.filter((s) => s.reps > 0);
   if (before.length === 0 || sets.length === 0) return null;
   const num = (n: number) => String(Math.round(n * 10) / 10);
   const unit = ex.measure === 'seconds' ? ' s' : ' reps';
