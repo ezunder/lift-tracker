@@ -31,11 +31,9 @@
 
   function setValue(e: Event & { currentTarget: HTMLInputElement }, i: number, key: 'weight' | 'reps') {
     const v = parseFloat(e.currentTarget.value);
-    if (!Number.isFinite(v) || v < 0) {
-      e.currentTarget.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
-      return;
-    }
-    sets[i][key] = key === 'reps' ? Math.round(v) : savedWeight(v);
+    if (Number.isFinite(v) && v >= 0) sets[i][key] = key === 'reps' ? Math.round(v) : savedWeight(v);
+    // Show what will be saved, which may be rounded, or unchanged if the number made no sense.
+    e.currentTarget.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
   }
 
   function addSet() {

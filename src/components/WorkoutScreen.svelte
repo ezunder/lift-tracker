@@ -20,11 +20,14 @@
   let {
     initial,
     exercises,
+    onChange,
     onFinished,
     onEnded,
   }: {
     initial: Draft;
     exercises: Exercise[];
+    /** Called with every change, so leaving this screen and coming back carries on from here. */
+    onChange: (d: Draft) => void;
     /** complete is false when the workout was ended before its last exercise. */
     onFinished: (title: string, log: LogEntry[], complete: boolean) => void;
     onEnded: () => void;
@@ -83,8 +86,10 @@
 
   $effect(() => (prefs.keepScreenOn ? keepScreenOn() : undefined));
 
+  const copy = () => $state.snapshot(d) as Draft;
   function persist() {
-    saveDraft($state.snapshot(d) as Draft);
+    saveDraft(copy());
+    onChange(copy());
   }
 
   // An exercise deleted while this workout was in progress is skipped.
@@ -164,10 +169,11 @@
     persist();
   }
 
-  function onNumber(e: Event & { currentTarget: HTMLInputElement }, old: string, apply: (v: number) => void) {
+  function onNumber(e: Event & { currentTarget: HTMLInputElement }, saved: () => string, apply: (v: number) => void) {
     const v = parseFloat(e.currentTarget.value);
-    if (!Number.isFinite(v)) e.currentTarget.value = old;
-    else apply(v);
+    if (Number.isFinite(v) && v >= 0) apply(v);
+    // Show what was saved, which may be rounded, or unchanged if the number made no sense.
+    e.currentTarget.value = saved();
   }
 
   async function finishOrEnd() {
@@ -187,17 +193,28 @@
     busy = true;
     try {
       const sets = onScreen(d.sets);
-      d.workoutId = await logSets($state.snapshot(d) as Draft, current.id!, sets);
-      d.log.push({ exerciseId: current.id!, name: current.name, measure: current.measure, sets, record });
-      d.sets = null;
-      d.index++;
+      const entry: LogEntry = { exerciseId: current.id!, name: current.name, measure: current.measure, sets, record };
+      const next: Draft = { ...copy(), sets: null, index: d.index + 1, log: [...copy().log, entry] };
+      const workoutId = await logSets(copy(), current.id!, sets, next);
+      d = { ...next, workoutId };
       if (d.index >= d.queue.length) await finishOrEnd();
       else {
-        persist();
+        onChange(copy());
         window.scrollTo({ top: 0 });
       }
     } catch (err) {
       tell("Couldn't save", String(err instanceof Error ? err.message : err));
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** The Skip button. A second tap while the first is still working does nothing. */
+  async function skip() {
+    if (busy) return;
+    busy = true;
+    try {
+      await skipCurrent();
     } finally {
       busy = false;
     }
@@ -231,8 +248,8 @@
     busy = true;
     try {
       const id = current.id!;
-      d.workoutId = await saveTodayNote($state.snapshot(d) as Draft, id, text);
-      persist();
+      d.workoutId = await saveTodayNote(copy(), id, text);
+      onChange(copy());
       today = (await getSessions(id)).find((s) => s.workoutId === d.workoutId)?.note;
       await goBack();
       say(!text ? 'Note deleted.' : skip ? 'Note saved. Exercise skipped.' : 'Note saved.');
@@ -296,12 +313,14 @@
     busy = true;
     try {
       const entry = d.log[d.log.length - 1];
-      d.workoutId = await unlogSets(d.workoutId, entry.exerciseId);
-      d.log.pop();
-      d.index--;
-      d.sets = entry.sets.map((s, i) => ({ ...s, manual: i > 0 && s.weight !== entry.sets[0].weight }));
-      persist();
+      const sets = entry.sets.map((s, i) => ({ ...s, manual: i > 0 && s.weight !== entry.sets[0].weight }));
+      const prev = $state.snapshot({ ...d, index: d.index - 1, log: d.log.slice(0, -1), sets }) as Draft;
+      const workoutId = await unlogSets(prev, entry.exerciseId);
+      d = { ...prev, workoutId };
+      onChange(copy());
       window.scrollTo({ top: 0 });
+    } catch (err) {
+      tell("Couldn't go back", String(err instanceof Error ? err.message : err));
     } finally {
       busy = false;
     }
@@ -379,7 +398,7 @@
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, fmtWeight(s.weight), (v) => setWeight(i, savedWeight(v)))}
+              onchange={(e) => onNumber(e, () => fmtWeight(s.weight), (v) => setWeight(i, savedWeight(v)))}
             />
             <button aria-label="More weight, set {i + 1}" onclick={() => setWeight(i, stepWeight(s.weight, 1))}>+</button>
           </div>
@@ -396,7 +415,7 @@
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, fmtNum(s.reps), (v) => setReps(i, v))}
+              onchange={(e) => onNumber(e, () => fmtNum(s.reps), (v) => setReps(i, v))}
             />
             <button aria-label="More, set {i + 1}" onclick={() => setReps(i, s.reps + repStep)}>+</button>
           </div>
@@ -449,7 +468,7 @@
 {#if toast}
   <div class="toast" role="status">
     <span>{toast.text}</span>
-    {#if toast.undo}<button onclick={toast.undo}>Undo</button>{/if}
+    {#if toast.undo}<button onclick={() => toast?.undo?.()}>Undo</button>{/if}
   </div>
 {/if}
 
@@ -468,7 +487,7 @@
             <span class="q-name">{exById.get(id)?.name ?? 'Unknown exercise'}</span>
             {#if i === d.index}
               <span class="now">Now</span>
-              <button class="btn small" onclick={skipCurrent}>Skip</button>
+              <button class="btn small" onclick={skip} disabled={busy}>Skip</button>
             {:else}
               <button class="btn small" aria-label="Move up" onclick={() => move(i, -1)} disabled={i === d.index + 1}>↑</button>
               <button class="btn small" aria-label="Move down" onclick={() => move(i, 1)} disabled={i === d.queue.length - 1}>↓</button>

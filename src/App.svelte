@@ -107,7 +107,7 @@
 {#if !loaded}
   <div class="screen"><p class="muted" style="text-align:center;margin-top:40vh">Loading…</p></div>
 {:else if view === 'workout' && draft}
-  <WorkoutScreen initial={draft} {exercises} onFinished={finished} onEnded={ended} />
+  <WorkoutScreen initial={draft} {exercises} onChange={(d) => (draft = d)} onFinished={finished} onEnded={ended} />
 {:else if view === 'summary' && summary}
   <Summary title={summary.title} log={summary.log} complete={summary.complete} onDone={goBack} />
 {:else if view === 'browse'}

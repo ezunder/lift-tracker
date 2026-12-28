@@ -11,7 +11,10 @@ export function keepScreenOn(): () => void {
   const request = async () => {
     if (stopped || document.visibilityState !== 'visible') return;
     try {
-      lock = await navigator.wakeLock.request('screen');
+      const got = await navigator.wakeLock.request('screen');
+      // The workout may have been left while the phone was answering.
+      if (stopped) await got.release();
+      else lock = got;
     } catch {
       // Refused, e.g. battery saver: the screen just sleeps as usual.
     }

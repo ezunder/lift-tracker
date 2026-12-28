@@ -19,8 +19,9 @@ let guard: Guard | null = null;
 let guardDepth = 0;
 /** Set while the app itself goes back, so the guard isn't asked twice. */
 let skipGuard = false;
-/** Resolved when the layer closed by goBack() has closed. */
-let waiting: (() => void)[] = [];
+/** Set while goBack() waits for its layer to close, and called when it has. */
+let closed: (() => void) | null = null;
+let closing: Promise<void> | null = null;
 
 /** How many layers are open; 0 is the start screen. */
 export const nav = $state({ depth: 0 });
@@ -31,14 +32,22 @@ export function openLayer(close: () => void): void {
   history.pushState({ layer: stack.length }, '');
 }
 
-/** Close the top layer, as the back gesture would. Skips the leave check: the caller has already decided. */
+/**
+ * Close the top layer, as the back gesture would. Skips the leave check: the caller has already decided.
+ * A second call before the layer has closed, such as from a double tap, doesn't close another.
+ */
 export function goBack(): Promise<void> {
   if (stack.length === 0) return Promise.resolve();
+  if (closing) return closing;
   skipGuard = true;
-  return new Promise((resolve) => {
-    waiting.push(resolve);
+  closing = new Promise((resolve) => {
+    closed = () => {
+      closed = closing = null;
+      resolve();
+    };
     history.back();
   });
+  return closing;
 }
 
 /** While an editor is open: asked before the back gesture closes it. Returns a function to remove it. */
@@ -72,7 +81,5 @@ addEventListener('popstate', async () => {
   stack.pop();
   nav.depth = stack.length;
   top.close();
-  const done = waiting;
-  waiting = [];
-  done.forEach((r) => r());
+  closed?.();
 });

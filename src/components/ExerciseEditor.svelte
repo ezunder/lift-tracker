@@ -52,7 +52,7 @@
   let busy = $state(false);
   let addingPhotos = $state(false);
 
-  const dirty = $derived(photosChanged || JSON.stringify(f) !== JSON.stringify(start));
+  const dirty = $derived(photosChanged || addingPhotos || JSON.stringify(f) !== JSON.stringify(start));
 
   onMount(() => {
     if (exercise?.id != null) {
@@ -112,6 +112,8 @@
   const withScheme = (u: string) => (u && !/^https?:\/\//i.test(u) ? `https://${u}` : u);
 
   async function save() {
+    // Photos still being shrunk would be left out.
+    if (addingPhotos) return;
     error = '';
     const name = f.name.trim().replace(/\s+/g, ' ');
     const reps = parseReps(f.reps);
@@ -295,7 +297,7 @@
 
   <div class="actions">
     <button class="btn" onclick={cancel}>Cancel</button>
-    <button class="btn btn-primary" onclick={save} disabled={busy}>Save</button>
+    <button class="btn btn-primary" onclick={save} disabled={busy || addingPhotos}>{addingPhotos ? 'Adding photos…' : 'Save'}</button>
   </div>
 
   {#if exercise}

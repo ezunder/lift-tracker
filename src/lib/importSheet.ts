@@ -49,6 +49,9 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** A weight, which as text may have a decimal comma: "12,5". */
+const weightNum = (v: unknown) => num(typeof v === 'number' ? v : str(v).replace(/^(-?\d+),(\d{1,2})(?![\d,])/, '$1.$2'));
+
 /** Excel date serial (or date text) -> local timestamp. */
 function toTimestamp(v: unknown): number | null {
   if (typeof v === 'number' && Number.isFinite(v)) {
@@ -59,6 +62,13 @@ function toTimestamp(v: unknown): number | null {
   if (v instanceof Date) return v.getTime();
   const s = str(v);
   if (!s) return null;
+  // A date alone, like 2026-12-14, is that day here. Date.parse would read it as midnight in London.
+  const day = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (day) {
+    const [y, m, d] = day.slice(1).map(Number);
+    const date = new Date(y, m - 1, d);
+    return date.getMonth() === m - 1 && date.getDate() === d ? date.getTime() : null;
+  }
   const t = Date.parse(s);
   return Number.isNaN(t) ? null : t;
 }
@@ -207,11 +217,12 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     } else {
       const unknown = new Map<string, number>();
       let bad = 0;
+      let negative = 0;
       const byKey = new Map<string, ParsedLog & { order: number[] }>();
       for (const r of logRows.slice(1)) {
         const at = toTimestamp(r[li.date]);
         const raw = str(r[li.exercise]);
-        const weight = weightFromFile(num(cell(r, li.weight)) ?? 0, unit);
+        const weight = weightFromFile(weightNum(cell(r, li.weight)) ?? 0, unit);
         const values = perSet
           ? [num(r[li.reps])].filter((n): n is number => n != null)
           : setCols.map((i) => num(r[i])).filter((n): n is number => n != null);
@@ -224,6 +235,10 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
         }
         if (at == null || !exercise || (values.length === 0 && !note)) {
           bad++;
+          continue;
+        }
+        if (weight < 0 || values.some((n) => n < 0)) {
+          negative++;
           continue;
         }
         const routine = str(cell(r, li.routine)) || null;
@@ -253,6 +268,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
         delete (log as Partial<typeof log>).order;
       }
       for (const [name, n] of unknown) warnings.push(`${n} log ${n === 1 ? 'row' : 'rows'} for "${name}" skipped: no exercise has that name.`);
+      if (negative) warnings.push(`${negative} log ${negative === 1 ? 'row was' : 'rows were'} skipped because the weight or reps were below zero.`);
       if (bad) warnings.push(`${bad} log ${bad === 1 ? 'row was' : 'rows were'} skipped because the date, exercise or reps were missing.`);
     }
   }

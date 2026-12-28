@@ -37,6 +37,8 @@ const DRAFT_KEY = 'draft';
 
 export const loadDraft = () => getKV<Draft>(DRAFT_KEY);
 export const saveDraft = (d: Draft) => setKV(DRAFT_KEY, { ...d, updatedAt: Date.now() });
+// Saving sets or a note also saves the draft in the same step. If the phone closes the app partway,
+// neither is saved, so an exercise can't end up logged twice or lost.
 export const clearDraft = () => delKV(DRAFT_KEY);
 
 export function newDraft(routineId: number | null, title: string, queue: number[]): Draft {
@@ -70,22 +72,32 @@ async function ensureWorkout(d: Draft): Promise<number> {
  * keep using: null if nothing is left in the workout, so it was removed.
  */
 export async function saveTodayNote(d: Draft, exerciseId: number, text: string): Promise<number | null> {
-  return db.transaction('rw', db.workouts, db.sets, db.notes, async () => {
+  return db.transaction('rw', db.workouts, db.sets, db.notes, db.kv, async () => {
     const workoutId = await ensureWorkout(d);
     const old = await findNote(workoutId, exerciseId);
     await putNote(workoutId, exerciseId, { text, remind: old?.remind ?? true, at: Date.now() });
-    return (await dropIfEmpty(workoutId)) ? null : workoutId;
+    const left = (await dropIfEmpty(workoutId)) ? null : workoutId;
+    await saveDraft({ ...d, workoutId: left });
+    return left;
   });
 }
 
-/** Saves one exercise's sets. Returns the workout ID. */
-export async function logSets(d: Draft, exerciseId: number, sets: SetValues[]): Promise<number> {
-  return db.transaction('rw', db.workouts, db.sets, async () => {
+/**
+ * Saves one exercise's sets, and `next`: the draft as it is after this exercise. If that was the last
+ * one, the workout is marked finished instead. Returns the workout ID.
+ */
+export async function logSets(d: Draft, exerciseId: number, sets: SetValues[], next: Draft): Promise<number> {
+  return db.transaction('rw', db.workouts, db.sets, db.kv, async () => {
     const workoutId = await ensureWorkout(d);
     const at = Date.now();
     await db.sets.bulkAdd(
       sets.map((s, i) => ({ workoutId, exerciseId, setNumber: i + 1, weight: s.weight, reps: s.reps, at })) as SetRow[],
     );
+    if (next.index < next.queue.length) await saveDraft({ ...next, workoutId });
+    else {
+      await closeWorkout(workoutId, true);
+      await clearDraft();
+    }
     return workoutId;
   });
 }
@@ -96,17 +108,19 @@ export async function closeWorkout(workoutId: number | null, finished: boolean):
 
 /**
  * Takes back the sets most recently saved for an exercise in this workout, to edit them again.
- * Returns the workout ID to keep using: null if that left the workout empty, so it was removed.
+ * `prev` is the draft as it is once they're taken back. Returns the workout ID to keep using: null if
+ * that left the workout empty, so it was removed.
  */
-export async function unlogSets(workoutId: number | null, exerciseId: number): Promise<number | null> {
-  if (workoutId == null) return null;
-  return db.transaction('rw', db.workouts, db.sets, db.notes, async () => {
-    const inWorkout = await db.sets.where('workoutId').equals(workoutId).toArray();
-    const mine = inWorkout.filter((s) => s.exerciseId === exerciseId);
-    if (mine.length === 0) return workoutId;
-    const lastAt = Math.max(...mine.map((s) => s.at));
-    const drop = mine.filter((s) => s.at === lastAt);
-    await db.sets.bulkDelete(drop.map((s) => s.id!));
-    return (await dropIfEmpty(workoutId)) ? null : workoutId;
+export async function unlogSets(prev: Draft, exerciseId: number): Promise<number | null> {
+  return db.transaction('rw', db.workouts, db.sets, db.notes, db.kv, async () => {
+    let workoutId = prev.workoutId;
+    if (workoutId != null) {
+      const mine = (await db.sets.where('workoutId').equals(workoutId).toArray()).filter((s) => s.exerciseId === exerciseId);
+      const lastAt = Math.max(...mine.map((s) => s.at));
+      await db.sets.bulkDelete(mine.filter((s) => s.at === lastAt).map((s) => s.id!));
+      if (mine.length > 0 && (await dropIfEmpty(workoutId))) workoutId = null;
+    }
+    await saveDraft({ ...prev, workoutId });
+    return workoutId;
   });
 }

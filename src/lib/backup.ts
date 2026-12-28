@@ -126,6 +126,21 @@ export function countBackup(b: BackupFile): BackupCounts {
   return { exercises: b.exercises.length, routines: b.routines.length, workouts: b.workouts.length, sets: b.sets.length, photos: b.photos.length, victory: b.victory?.length ?? 0 };
 }
 
+const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+const isText = (v: unknown) => typeof v === 'string';
+
+/** Whether everything the app can't do without is there, so a damaged file is refused rather than restored. */
+function isWhole(b: BackupFile): boolean {
+  return (
+    b.exercises.every((e) => isNum(e?.id) && isText(e.name) && !!e.name.trim() && [e.muscleGroup, e.instructions, e.tips, e.url, e.youtubeUrl].every(isText) && Array.isArray(e.defaultReps)) &&
+    b.routines.every((r) => isNum(r?.id) && isText(r.name) && Array.isArray(r.exerciseIds)) &&
+    b.workouts.every((w) => isNum(w?.id) && isNum(w.startedAt)) &&
+    b.sets.every((s) => [s?.workoutId, s?.exerciseId, s?.weight, s?.reps, s?.at].every(isNum)) &&
+    (b.workoutNotes ?? []).every((n) => [n?.workoutId, n?.exerciseId, n?.at].every(isNum) && isText(n.text)) &&
+    b.settings.every((k) => isText(k?.key))
+  );
+}
+
 export function parseBackup(text: string): BackupFile {
   let b: BackupFile;
   try {
@@ -136,6 +151,7 @@ export function parseBackup(text: string): BackupFile {
   const lists = ['exercises', 'routines', 'workouts', 'sets', 'photos', 'settings'] as const;
   if (b?.app !== 'lift-tracker' || lists.some((k) => !Array.isArray(b[k])) || !Array.isArray(b.workoutNotes ?? [])) throw new Error("This file isn't a Lift Tracker backup.");
   if (b.version > BACKUP_VERSION) throw new Error('This backup was made by a newer version of the app. Update the app first.');
+  if (!isWhole(b)) throw new Error("This backup file is damaged, so it can't be restored. Nothing in the app was changed.");
   return b;
 }
 
