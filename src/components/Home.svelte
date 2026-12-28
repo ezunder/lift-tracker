@@ -18,6 +18,7 @@
     onResume,
     onDiscard,
     onImported,
+    onFaq,
     onHistory,
     onSettings,
   }: {
@@ -30,6 +31,7 @@
     onResume: () => void;
     onDiscard: () => void;
     onImported: () => void;
+    onFaq: () => void;
     onHistory: () => void;
     onSettings: () => void;
   } = $props();
@@ -42,6 +44,7 @@
   <header class="home-header">
     <h1>🏋️ LIFT TRACKER</h1>
     <nav class="corner" aria-label="More">
+      <button onclick={onFaq}><span class="icon" aria-hidden="true">❓</span>FAQ</button>
       <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
       <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
     </nav>
@@ -94,29 +97,28 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     margin: 4px 0 18px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
   }
   h1 {
-    font-size: 1.35rem;
+    font-size: clamp(0.85rem, 4.8vw, 1.35rem);
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     margin: 0;
     white-space: nowrap;
   }
   .corner {
     display: flex;
-    gap: 2px;
   }
   .corner button {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    min-width: 54px;
-    padding: 4px 4px 2px;
+    min-width: 50px;
+    padding: 4px 2px 2px;
     background: none;
     border: none;
     border-radius: 10px;

@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 import { db } from './db.ts';
 import { routineStatuses } from './history.ts';
-import { musclesText } from './muscles.ts';
+import { MUSCLES, musclesText } from './muscles.ts';
 import { prefs } from './prefs.svelte.ts';
 import { weightToFile } from './weight.ts';
 
@@ -21,6 +21,56 @@ function formatDates(ws: XLSX.WorkSheet, cells: [row: number, col: number][]) {
   }
 }
 
+const EXERCISE_COLUMNS = ['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'notes', 'hidden', 'uses_weight', 'primary_muscles', 'secondary_muscles', 'further_reading'];
+
+/** The importer skips names that start with this, so the template's examples never land in the app. */
+const EXAMPLE = 'Example:';
+
+/** An empty spreadsheet to fill in, with an example of each thing and a tab that explains the columns. */
+export function templateWorkbook(): Blob {
+  const wsEx = XLSX.utils.aoa_to_sheet([
+    EXERCISE_COLUMNS,
+    [`${EXAMPLE} Goblet Squat`, 'Quads', 'reps', '12, 12, 12', '1. Hold one dumbbell against your chest.\n2. Sit down between your hips.\n3. Push through your feet to stand up.', '1. Keep your heels down.', 'Example page https://example.com', '', 'Start light', '', 'yes', 'Quads', 'Glutes, Hamstrings', ''],
+  ]);
+  wsEx['!cols'] = [26, 14, 9, 14, 50, 40, 30, 30, 24, 7, 11, 20, 24, 30].map((wch) => ({ wch }));
+  const wsRt = XLSX.utils.aoa_to_sheet([
+    ['Routine Name', `${EXAMPLE} Leg Day`],
+    ['Exercise 1', `${EXAMPLE} Goblet Squat`],
+    ...Array.from({ length: 9 }, (_, i) => [`Exercise ${i + 2}`]),
+  ]);
+  wsRt['!cols'] = [{ wch: 15 }, { wch: 26 }, { wch: 26 }];
+  const wsHelp = XLSX.utils.aoa_to_sheet([
+    ['How to fill this in'],
+    [`Anything that starts with "${EXAMPLE}" is skipped when you import, so you can leave the examples or delete them.`],
+    ['Exercises tab: one exercise per row. Only the name is required.'],
+    ['Routines tab: one routine per column. Write its name at the top and its exercises below, spelled as in the Exercises tab.'],
+    ['When you finish, import the file in Settings › Data.'],
+    ['If the app already has an exercise with the same name, it takes its details from this file, and empty cells clear them.'],
+    [],
+    ['Column', 'What to write'],
+    ['name', 'The exercise name. Each one must be different.'],
+    ['muscle_group', 'The heading it goes under, such as Chest or Back.'],
+    ['measure', 'reps, or seconds for holds such as a plank.'],
+    ['default_reps', 'One number per set, separated by commas: 12, 10, 8'],
+    ['instructions', 'The steps. For a new line in a cell, press Alt+Enter (Option+Return on a Mac).'],
+    ['tips', 'Extra advice.'],
+    ['url', 'Web links, one per line. You can put a title before each link.'],
+    ['youtube_url', 'One YouTube link.'],
+    ['notes', 'A short reminder shown during the workout.'],
+    ['hidden', 'yes to hide the exercise. Otherwise leave it empty.'],
+    ['uses_weight', 'no for bodyweight exercises. Otherwise yes.'],
+    ['primary_muscles', `Shown in red on the diagram, separated by commas. Choose from: ${musclesText(MUSCLES.map((m) => m.id))}`],
+    ['secondary_muscles', 'Shown in amber. Same choices.'],
+    ['further_reading', 'Articles, one per line: title, then link.'],
+  ]);
+  wsHelp['!cols'] = [{ wch: 20 }, { wch: 100 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsEx, 'Exercises');
+  XLSX.utils.book_append_sheet(wb, wsRt, 'Routines');
+  XLSX.utils.book_append_sheet(wb, wsHelp, 'Help');
+  return new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer], { type: XLSX_TYPE });
+}
+
 /**
  * Exercises, Routines and Logs tabs, in the same layout the importer reads.
  * Logs has one row per set, since sets can have different weights. Photos aren't included.
@@ -37,7 +87,7 @@ export async function exportWorkbook(): Promise<Blob> {
   const workoutById = new Map(workouts.map((w) => [w.id!, w]));
   const statuses = await routineStatuses(routines);
 
-  const exRows: unknown[][] = [['name', 'muscle_group', 'measure', 'default_reps', 'instructions', 'tips', 'url', 'youtube_url', 'notes', 'hidden', 'uses_weight', 'primary_muscles', 'secondary_muscles', 'further_reading']];
+  const exRows: unknown[][] = [EXERCISE_COLUMNS];
   for (const e of [...exercises].sort((a, b) => a.muscleGroup.localeCompare(b.muscleGroup) || a.name.localeCompare(b.name))) {
     exRows.push([e.name, e.muscleGroup, e.measure, e.defaultReps.join(', '), e.instructions, e.tips, e.url, e.youtubeUrl, e.notes, e.hidden ? 'yes' : '', e.usesWeight === false ? 'no' : 'yes', musclesText(e.primaryMuscles), musclesText(e.secondaryMuscles), e.furtherReading ?? '']);
   }

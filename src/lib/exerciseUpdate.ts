@@ -2,6 +2,7 @@
 // backup, everything else in the app stays: history, routines, and any detail the file doesn't mention.
 import { base64ToBlob, picturesChanged } from './backup.ts';
 import { db } from './db.ts';
+import { parseMuscles } from './muscles.ts';
 import { countHistory, deleteExercise } from './edit.ts';
 import type { PackPicture } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
@@ -64,6 +65,64 @@ export function parseExerciseUpdate(text: string): ExerciseUpdate {
   if (!ok) throw new Error("This file isn't a Lift Tracker exercise update.");
   if (u!.version > 1) throw new Error('This file was made for a newer version of the app. Update the app first.');
   return u!;
+}
+
+const TEXT = ['muscleGroup', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'furtherReading'] as const;
+
+/**
+ * Reads an AI tool's answer, which may have words or a code block around the JSON. Its details are
+ * checked one by one, since AI tools make mistakes, and it can only add or change exercises' text.
+ */
+export function parsePasted(text: string): ExerciseUpdate {
+  const from = text.indexOf('{');
+  const to = text.lastIndexOf('}');
+  let raw: { exercises?: unknown } | undefined;
+  try {
+    raw = JSON.parse(text.slice(from, to + 1));
+  } catch {
+    throw new Error("The app couldn't read that. Copy the AI's whole answer, or ask it to “reply with only valid JSON in the format I gave you”.");
+  }
+  if (!Array.isArray(raw?.exercises) || raw.exercises.length === 0) throw new Error("There are no exercises in that answer. Check that the AI tool got the app's instructions.");
+  const seen = new Set<string>();
+  const exercises = raw.exercises.map((e): ExerciseChange => {
+    const name = typeof e?.name === 'string' ? e.name.trim().replace(/\s+/g, ' ') : '';
+    if (!name) throw new Error('One of the exercises has no name.');
+    if (seen.has(lower(name))) throw new Error(`"${name}" is in the answer twice.`);
+    seen.add(lower(name));
+    const bad = (what: string) => new Error(`In "${name}", ${what}. Ask the AI tool to fix it, then paste its new answer.`);
+    const given = (e.set ?? {}) as Record<string, unknown>;
+    const set: ExerciseChange['set'] = {};
+    for (const k of TEXT) {
+      const v = given[k];
+      // Blank means the page didn't say, so an exercise already in the app keeps what it has.
+      if (v == null || v === '') continue;
+      if (typeof v !== 'string') throw bad(`"${k}" should be text`);
+      if (v.trim()) set[k] = v.trim();
+    }
+    if (set.youtubeUrl && !/^https:\/\/\S+$/i.test(set.youtubeUrl)) throw bad('the YouTube link should start with https://');
+    if (given.measure != null) {
+      if (given.measure !== 'reps' && given.measure !== 'seconds') throw bad('"measure" should be reps or seconds');
+      set.measure = given.measure;
+    }
+    if (given.usesWeight != null) {
+      if (typeof given.usesWeight !== 'boolean') throw bad('"usesWeight" should be true or false');
+      set.usesWeight = given.usesWeight;
+    }
+    if (given.defaultReps != null) {
+      const reps = given.defaultReps;
+      if (!Array.isArray(reps) || reps.length > 20 || !reps.every((n) => Number.isInteger(n) && n > 0)) throw bad('"defaultReps" should be a list of whole numbers');
+      if (reps.length) set.defaultReps = reps;
+    }
+    for (const k of ['primaryMuscles', 'secondaryMuscles'] as const) {
+      if (given[k] == null) continue;
+      if (!Array.isArray(given[k])) throw bad(`"${k}" should be a list`);
+      const { muscles, unknown } = parseMuscles(given[k].join(','));
+      if (unknown.length) throw bad(`the app doesn't know the muscle "${unknown[0]}"`);
+      if (muscles.length) set[k] = muscles;
+    }
+    return { name, set, create: true };
+  });
+  return { app: 'lift-tracker', kind: 'exercise-update', version: 1, exercises };
 }
 
 export async function planUpdate(u: ExerciseUpdate): Promise<UpdatePlan> {

@@ -10,6 +10,7 @@
   import { loadPrefs } from './lib/prefs.svelte.ts';
   import Dialog from './components/Dialog.svelte';
   import ExerciseBrowser from './components/ExerciseBrowser.svelte';
+  import FaqScreen from './components/FaqScreen.svelte';
   import Home from './components/Home.svelte';
   import OtherRoutines from './components/OtherRoutines.svelte';
   import WorkoutScreen from './components/WorkoutScreen.svelte';
@@ -22,7 +23,7 @@
    * one browser-history layer, so the back gesture returns to the start screen. Moving
    * between them (Other -> workout -> summary) reuses that layer.
    */
-  type View = 'home' | 'other' | 'browse' | 'workout' | 'summary' | 'history' | 'settings';
+  type View = 'home' | 'other' | 'browse' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
 
   let view = $state<View>('home');
   let settingsTab = $state<SettingsTab>('home');
@@ -115,6 +116,8 @@
   <OtherRoutines {routines} onStart={startRoutine} />
 {:else if view === 'history'}
   <HistoryScreen {exercises} />
+{:else if view === 'faq'}
+  <FaqScreen />
 {:else if view === 'settings'}
   <SettingsShell bind:tab={settingsTab} {exercises} {routines} onChanged={load} onRestored={load} />
 {:else}
@@ -128,6 +131,7 @@
     onResume={() => show('workout')}
     onDiscard={discardDraft}
     onImported={load}
+    onFaq={() => show('faq')}
     onHistory={() => show('history')}
     onSettings={() => show('settings')}
   />

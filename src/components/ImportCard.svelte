@@ -1,7 +1,7 @@
 <script lang="ts">
   import { applyMerge, planMerge, type ImportResult } from '../lib/importMerge.ts';
   import { parseBackup, restoreBackup } from '../lib/backup.ts';
-  import { DATA_FILE_ACCEPT, pickFile } from '../lib/files.ts';
+  import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
 
   let { onImported }: { onImported: () => void } = $props();
 
@@ -9,6 +9,11 @@
   let error = $state('');
   let result = $state<ImportResult | null>(null);
   let warnings = $state<string[]>([]);
+
+  async function getTemplate() {
+    const { templateWorkbook } = await import('../lib/exportSheet.ts');
+    await saveFile(templateWorkbook(), 'lift-tracker-template.xlsx');
+  }
 
   async function restore() {
     const file = await pickFile(DATA_FILE_ACCEPT);
@@ -65,13 +70,14 @@
   {:else}
     <h2>Import your spreadsheet</h2>
     <p class="muted">
-      Choose an Excel file (.xlsx) with Exercises, Routines and Logs tabs, such as a download of your Google Sheet. Your data stays on
-      this device.
+      Choose an Excel file (.xlsx) with Exercises, Routines and Logs tabs, or fill in the blank template. Your data stays on this device.
+      New here? Tap FAQ above.
     </p>
     <label class="btn btn-primary btn-wide file">
       {busy ? 'Importing…' : 'Choose file'}
       <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange={pick} disabled={busy} />
     </label>
+    <button class="btn btn-wide restore" onclick={getTemplate} disabled={busy}>Get a blank template</button>
     <button class="btn btn-wide restore" onclick={restore} disabled={busy}>Restore a backup file instead</button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}

@@ -18,7 +18,8 @@
   import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
   import { fmtDate, fmtDateTime } from '../lib/format.ts';
   import { applyMerge, planMerge, type MergePlan } from '../lib/importMerge.ts';
-  import { applyUpdate, parseExerciseUpdate, planUpdate, type UpdatePlan } from '../lib/exerciseUpdate.ts';
+  import { AI_PROMPT } from '../lib/aiPrompt.ts';
+  import { applyUpdate, parseExerciseUpdate, parsePasted, planUpdate, type UpdatePlan } from '../lib/exerciseUpdate.ts';
   import { loadPrefs } from '../lib/prefs.svelte.ts';
   import ScreenHeader from './ScreenHeader.svelte';
 
@@ -33,6 +34,10 @@
   // Raw: the plan carries pictures, and the database can't store state proxies.
   let update = $state.raw<UpdatePlan | null>(null);
   let replacePictures = $state(true);
+  let pasted = $state('');
+  let copied = $state(false);
+  /** Shows the instructions to copy by hand, where the browser won't. */
+  let showPrompt = $state(false);
   let storage = $state<{ used: number; persisted: boolean } | null>(null);
 
   async function refresh() {
@@ -101,6 +106,13 @@
       return result === 'cancelled' ? undefined : 'Spreadsheet saved. Pictures aren\'t included; save a picture pack for those.';
     });
 
+  const getTemplate = () =>
+    run(async () => {
+      const { templateWorkbook } = await import('../lib/exportSheet.ts');
+      const result = await saveFile(templateWorkbook(), 'lift-tracker-template.xlsx');
+      return result === 'cancelled' ? undefined : 'Blank template saved.';
+    });
+
   const importExcel = () =>
     run(async () => {
       const file = await pickFile('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -135,12 +147,34 @@
       scrollTo(0, 0);
     });
 
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(AI_PROMPT);
+      copied = true;
+      setTimeout(() => (copied = false), 4000);
+    } catch {
+      showPrompt = true;
+    }
+  }
+
+  const checkPasted = () =>
+    run(async () => {
+      try {
+        update = await planUpdate(parsePasted(pasted));
+        plan = null;
+      } finally {
+        // The preview, or what went wrong, is at the top.
+        scrollTo(0, 0);
+      }
+    });
+
   const applyExerciseUpdate = () =>
     run(async () => {
       if (!update) return;
       await autoBackup('Before updating exercises');
       const r = await applyUpdate(update, { replacePictures });
       update = null;
+      pasted = '';
       await onChanged();
       const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture')].filter(Boolean);
       return `Done: ${parts.join(', ')}.`;
@@ -219,6 +253,7 @@
             <b>Exercises:</b>
             {update.update.length} updated, {update.add.length} new
             {#if update.add.length}<div class="names">New: {update.add.map((c) => c.name).join(', ')}</div>{/if}
+            {#if update.update.length && update.update.length <= 6}<div class="names">Updated: {names(update.update.map((u) => u.change))}</div>{/if}
             {#if update.remove.length}<div class="names">Will be removed: {update.remove.map((e) => e.name).join(', ')}</div>{/if}
             {#if update.hide.length}<div class="names">Will be hidden, keeping any history: {update.hide.join(', ')}</div>{/if}
             {#if update.missing.length}<div class="names">Skipped, not in the app: {update.missing.join(', ')}</div>{/if}
@@ -228,7 +263,7 @@
         {#if update.oldPictures}
           <label class="check"><input type="checkbox" bind:checked={replacePictures} /> <span>Replace the {plural(update.oldPictures, 'picture')} these exercises have now</span></label>
         {/if}
-        <p class="hint">These exercises take their details from the file, including any you changed on this phone. History and routines stay as they are. A backup without pictures is made automatically first.</p>
+        <p class="hint">These exercises get the new details, which replace any you changed on this phone. History and routines stay as they are. A backup without pictures is made automatically first.</p>
       {/if}
       <div class="actions">
         <button class="btn" onclick={() => (update = null)}>Cancel</button>
@@ -254,12 +289,34 @@
     <button class="btn btn-wide" onclick={exportCsv} disabled={busy}>Export workout log (CSV)</button>
 
     <h3>Excel spreadsheet</h3>
-    <p class="muted">Exercises, routines and history, in the same layout as your Google Sheet. It can be imported back after editing. On a phone it goes to Downloads.</p>
+    <p class="muted">Exercises, routines and history, in a file you can edit and import back. On a phone it goes to Downloads.</p>
     <div class="row">
       <button class="btn" onclick={exportExcel} disabled={busy}>Export</button>
       <button class="btn" onclick={importExcel} disabled={busy}>Import</button>
     </div>
+    <button class="btn btn-wide template" onclick={getTemplate} disabled={busy}>Get a blank template</button>
     <p class="hint">Importing adds new exercises, routines and history, and updates ones with the same name. History already in the app is skipped.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Add exercises with AI</h2>
+    <p class="muted">Turn a web page into an exercise with Claude, ChatGPT or a similar tool.</p>
+    <ol class="steps">
+      <li>
+        Copy the instructions and paste them into your AI tool, followed by the page's link or text.
+        <button class="btn btn-wide" onclick={copyPrompt}>{copied ? 'Copied ✓' : 'Copy instructions for AI'}</button>
+        {#if showPrompt}
+          <p class="hint">Your browser didn't allow copying. Select this text and copy it yourself.</p>
+          <textarea class="input" readonly rows="5" aria-label="Instructions for AI" value={AI_PROMPT} onfocus={(e) => e.currentTarget.select()}></textarea>
+        {/if}
+      </li>
+      <li>
+        Copy its whole answer and paste it here.
+        <textarea class="input paste" rows="4" bind:value={pasted} aria-label="The AI tool's answer" placeholder="Paste the answer" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button class="btn btn-wide" onclick={checkPasted} disabled={busy || !pasted.trim()}>Check the answer</button>
+      </li>
+    </ol>
+    <p class="hint">You'll see what changes before anything is saved. AI tools make mistakes, so read the exercise before you use it.</p>
   </section>
 
   <section class="settings-card">
@@ -294,6 +351,25 @@
 </div>
 
 <style>
+  .template {
+    margin-top: 8px;
+  }
+  .steps {
+    margin: 10px 0;
+    padding-left: 20px;
+    line-height: 1.5;
+  }
+  .steps li + li {
+    margin-top: 14px;
+  }
+  .steps .btn {
+    margin-top: 8px;
+  }
+  .steps .paste {
+    margin-top: 8px;
+    min-height: 90px;
+    font-size: 0.9rem;
+  }
   .restore {
     margin-top: 14px;
   }

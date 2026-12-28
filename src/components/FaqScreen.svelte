@@ -1,0 +1,115 @@
+<script lang="ts">
+  import { FAQ } from '../lib/faq.ts';
+  import ScreenHeader from './ScreenHeader.svelte';
+
+  /** A link inside an answer to another question opens that one. */
+  function follow(e: MouseEvent) {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-question]')?.dataset.question;
+    const el = id && document.getElementById(`faq-${id}`);
+    if (!el) return;
+    (el as HTMLDetailsElement).open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.querySelector('summary')?.focus({ preventScroll: true });
+  }
+</script>
+
+<div class="screen">
+  <ScreenHeader title="FAQ" />
+
+  {#each FAQ as group (group.title)}
+    <h2>{group.title}</h2>
+    <div class="group">
+      {#each group.questions as q (q.id)}
+        <details id="faq-{q.id}">
+          <summary><span class="grow">{q.question}</span><span class="arrow" aria-hidden="true">▾</span></summary>
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the buttons inside handle keys) -->
+          <div class="answer" onclick={follow}>{@html q.answer}</div>
+        </details>
+      {/each}
+    </div>
+  {/each}
+</div>
+
+<style>
+  h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--cyan);
+    margin: 22px 0 8px;
+  }
+  .group {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  details {
+    scroll-margin-top: 12px;
+  }
+  details + details {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .grow {
+    flex: 1;
+  }
+  .arrow {
+    color: var(--blue);
+  }
+  details[open] .arrow {
+    transform: rotate(180deg);
+  }
+  .answer {
+    padding: 0 14px 14px;
+    line-height: 1.55;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  .answer :global(h4) {
+    margin: 14px 0 4px;
+    color: var(--gold);
+    font-size: 0.95rem;
+  }
+  .answer :global(p) {
+    margin: 8px 0;
+  }
+  .answer :global(ul),
+  .answer :global(ol) {
+    margin: 6px 0;
+    padding-left: 22px;
+  }
+  .answer :global(li) {
+    margin: 5px 0;
+  }
+  .answer :global(b) {
+    color: var(--text);
+  }
+  .answer :global(a),
+  .answer :global(button) {
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--blue);
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+  }
+  .answer :global(.tip) {
+    border-left: 3px solid var(--blue);
+    padding-left: 10px;
+    font-size: 0.92rem;
+  }
+</style>

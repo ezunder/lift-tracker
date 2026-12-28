@@ -34,6 +34,8 @@ const yesNo = (s: string): boolean | undefined => (/^(yes|y|true|1|x)$/i.test(s)
 /** Exercises measured in seconds when the spreadsheet has no "measure" column. */
 const TIMED = new Set(['plank', 'lateral hold', 'arm circles', 'stair steps']);
 
+const isExample = (name: string) => /^example:/i.test(name);
+
 const str = (v: unknown): string => (v == null ? '' : String(v).trim());
 
 const num = (v: unknown): number | null => {
@@ -109,7 +111,8 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
   const seen = new Set<string>();
   for (const r of exRows.slice(1)) {
     const name = str(cell(r, c.name)).replace(/\s+/g, ' ');
-    if (!name) continue;
+    // Examples in the blank template (templateWorkbook in exportSheet.ts).
+    if (!name || isExample(name)) continue;
     if (seen.has(name.toLowerCase())) {
       warnings.push(`Skipped a second exercise named "${name}".`);
       continue;
@@ -153,7 +156,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     const stepRows = rtRows.filter((r) => label(r).startsWith('exercise'));
     for (let i = 1; i < (nameRow?.length ?? 0); i++) {
       const name = str(nameRow[i]);
-      if (!name) continue;
+      if (!name || isExample(name)) continue;
       const exerciseNames: string[] = [];
       for (const row of stepRows) {
         const raw = str(row[i]);
