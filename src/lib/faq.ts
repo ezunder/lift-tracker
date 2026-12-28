@@ -97,7 +97,12 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li><b>The line</b> follows your average for each workout.</li>
 <li><b>Pink diamonds</b> are notes.</li>
 <li><b>Tap the chart</b> to see the numbers for that day.</li>
-<li><b>1M, 3M, 1Y and All</b> change how far back it goes.</li></ul>
+<li><b>The buttons above it</b> change how far back it goes.</li></ul>
+<h4>Two kinds of view</h4><ul>
+<li><b>Last 10</b> shows the last 10 times you did the exercise, evenly spaced, with the date under each one. A pink diamond between two dates is a note from a day you skipped it.</li>
+<li><b>1M, 3M, 1Y and All</b> show a timeline, so you can see the gaps between workouts. M is months and Y is years.</li></ul>
+<h4>Choose your own</h4>
+<p>In <b>Settings › Appearance</b>, under <b>Chart views</b>, pick up to five views and star the one that opens first.</p>
 <p class="tip">Only seeing one color? Sets with the same weight land on the same spot, so the first set covers the others.</p>`,
       },
       {
@@ -117,7 +122,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'look',
         question: `Can I change how the app looks?`,
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
-<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li>
+<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li><li>The views above each history chart</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li>
 <li>Victory pictures, shown when you finish a routine</li></ul>`,
       },
@@ -202,7 +207,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li><b>Check the basics.</b> Sleep, food (including enough protein) and rest days matter as much as the workout.</li>
 <li><b>Take an easy week.</b> Use lighter weights or do fewer sets, then try again.</li>
 <li><b>Change something small.</b> Add a rep, add a set or try a similar exercise.</li>
-<li><b>Look at the long view.</b> Set the chart to <b>1Y</b> or <b>All</b>. Progress is slow and uneven, and that’s normal.</li></ul>`,
+<li><b>Look at the long view.</b> Set the chart to a longer view, such as <b>1Y</b> or <b>All</b>. Progress is slow and uneven, and that’s normal.</li></ul>`,
       },
       {
         id: 'goals',

@@ -6,7 +6,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 
 - Start a routine or a single exercise from the start screen, log weight and reps (or seconds) set by set, and see the previous session and new personal records as you go.
 - Notes on an exercise during a workout, such as "left shoulder pain", shown again next time until dismissed and marked on the chart.
-- History for each exercise with a chart, sortable by muscle group, name or most recent, with search.
+- History for each exercise with a chart (the last few times, a timeline, or your own choice of views), sortable by muscle group, name or most recent, with search.
 - During an exercise, scroll down for its muscles, pictures, video, instructions, tips, links and further reading.
 - Browse, search and sort your exercises, watch the highlighted muscles change as you flip through them, and start any one of them.
 - Edit exercises (with photos), routines and which routines appear on the start screen.

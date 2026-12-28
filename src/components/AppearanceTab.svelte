@@ -1,6 +1,7 @@
 <script lang="ts">
   import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, saveWeightUnit, THEMES, WEIGHT_UNITS } from '../lib/prefs.svelte.ts';
   import { WEIGHT_STEPS } from '../lib/settings.ts';
+  import ChartViewsEditor from './ChartViewsEditor.svelte';
   import BodyDiagram from './BodyDiagram.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
   import SetColorsEditor from './SetColorsEditor.svelte';
@@ -34,6 +35,8 @@
   </section>
 
   <SetColorsEditor />
+
+  <ChartViewsEditor />
 
   <section class="settings-card">
     <h2>Weights</h2>

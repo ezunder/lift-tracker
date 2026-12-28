@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Chart, LinearScale, LineController, LineElement, PointElement, ScatterController, Tooltip, type TooltipItem } from 'chart.js';
+  import { viewLabel, viewMonths, type ChartView } from '../lib/chartViews.ts';
   import { fmtDate, fmtNum } from '../lib/format.ts';
   import { wasDone, type Metric, type Session } from '../lib/history.ts';
   import type { SetValues } from '../lib/types.ts';
@@ -23,21 +24,32 @@
   }: { sessions: Session[]; metric: Metric; colors: string[]; showRanges?: boolean } = $props();
 
   const DAY = 86_400_000;
-  const RANGES = [
-    { months: 1, label: '1M' },
-    { months: 3, label: '3M' },
-    { months: 12, label: '1Y' },
-    { months: 0, label: 'All' },
-  ];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const UNIT = $derived<Record<Metric, string>>({ weight: prefs.weightUnit, reps: 'reps', seconds: 'seconds' });
   const now = Date.now();
 
-  let range = $state(3);
+  let chosen = $state(prefs.chartViews.first);
   let canvas = $state<HTMLCanvasElement | undefined>();
 
+  const view = $derived<ChartView>((showRanges && prefs.chartViews.views[chosen]) || { kind: 'months', n: 3 });
+  /** "Last X" gives each workout an equal slot instead of its place in time. */
+  const even = $derived(view.kind === 'last');
+  const range = $derived(viewMonths(view));
+  const slots = $derived.by<Session[]>(() => {
+    if (!even) return [];
+    const done = sessions.filter(wasDone);
+    // An exercise with only notes so far shows those.
+    return (done.length ? done : sessions.filter((s) => s.note)).slice(-view.n);
+  });
+
   const min = $derived(range ? now - range * 30.44 * DAY : (sessions[0]?.at ?? now) - 3 * DAY);
-  const inRange = $derived(sessions.filter((s) => s.at >= min));
+  const inRange = $derived.by(() => {
+    if (!even) return sessions.filter((s) => s.at >= min);
+    if (!slots.length) return [];
+    // Notes from before the first workout belong only when nothing earlier was left out.
+    const from = sessions.find(wasDone) === slots[0] ? 0 : slots[0].at;
+    return sessions.filter((s) => slots.includes(s) || (s.note && s.at > from));
+  });
   const visible = $derived(inRange.filter(wasDone));
   const noted = $derived(inRange.filter((s) => s.note));
   const lastDone = $derived(sessions.findLast(wasDone));
@@ -78,6 +90,41 @@
     })),
   );
 
+  /** A workout's place on the x axis. In "Last X", a note from a day it wasn't done goes between its neighbors. */
+  function xOf(s: Session): number {
+    if (!even) return s.at;
+    const i = slots.indexOf(s);
+    return i >= 0 ? i + 0.5 : slots.filter((o) => o.at < s.at).length;
+  }
+
+  /** "Last X" dates: the day under each workout, and each month once below its days. */
+  function drawDates(c: Chart, top: number, dayColor: string, monthColor: string, lineColor: string) {
+    const { ctx } = c;
+    const px = (n: number) => c.scales.x.getPixelForValue(n);
+    const thisYear = new Date(now).getFullYear();
+    ctx.save();
+    ctx.font = `10px ${Chart.defaults.font.family}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    let from = 0;
+    slots.forEach((s, i) => {
+      const d = new Date(s.at);
+      ctx.fillStyle = dayColor;
+      ctx.fillText(String(d.getDate()), px(i + 0.5), top);
+      const next = slots[i + 1] && new Date(slots[i + 1].at);
+      if (next && next.getMonth() === d.getMonth() && next.getFullYear() === d.getFullYear()) return;
+      const [left, right] = [px(from) + 2, px(i + 1) - 2];
+      ctx.fillStyle = lineColor;
+      ctx.fillRect(left, top + 12, right - left, 1);
+      const month = MONTHS[d.getMonth()];
+      const withYear = `${month} '${String(d.getFullYear()).slice(2)}`;
+      ctx.fillStyle = monthColor;
+      ctx.fillText(d.getFullYear() !== thisYear && ctx.measureText(withYear).width <= right - left ? withYear : month, (left + right) / 2, top + 16);
+      from = i + 1;
+    });
+    ctx.restore();
+  }
+
   const val = (s: SetValues) => (metric === 'weight' ? shownWeight(s.weight) : s.reps);
 
   function setText(s: SetValues): string {
@@ -102,7 +149,7 @@
         type: 'line',
         label: 'Average',
         order: 0,
-        data: visible.map((s) => ({ x: s.at, y: s.sets.reduce((a, b) => a + val(b), 0) / s.sets.length, s })),
+        data: visible.map((s) => ({ x: xOf(s), y: s.sets.reduce((a, b) => a + val(b), 0) / s.sets.length, s })),
         borderColor: v('--chart-avg'),
         borderWidth: 2,
         pointRadius: 0,
@@ -112,7 +159,7 @@
     ];
     for (let i = 0; i < k; i++) {
       const data: Pt[] = [];
-      for (const s of visible) s.sets.forEach((st, j) => Math.min(j, k - 1) === i && data.push({ x: s.at, y: val(st), s }));
+      for (const s of visible) s.sets.forEach((st, j) => Math.min(j, k - 1) === i && data.push({ x: xOf(s), y: val(st), s }));
       datasets.push({
         type: 'scatter',
         label: legend[i]?.label ?? `Set ${i + 1}`,
@@ -125,7 +172,7 @@
         pointHoverRadius: 7,
       });
     }
-    const marks = noted.map((s) => s.at);
+    const marks = noted.map(xOf);
     const none = visible.length === 0;
     chart = new Chart(canvas, {
       type: 'scatter',
@@ -136,6 +183,9 @@
           afterLayout: (c) => {
             const { left, right, bottom } = c.chartArea;
             strip = marks.length ? { left, top: bottom + 2, width: right - left, xs: marks.map((t) => c.scales.x.getPixelForValue(t) - left) } : null;
+          },
+          afterDraw: (c) => {
+            if (even) drawDates(c, c.chartArea.bottom + (marks.length ? 22 : 6), v('--text-2'), v('--chart-tick'), v('--chart-axis'));
           },
         },
       ],
@@ -157,7 +207,7 @@
             filter: (it: TooltipItem<'scatter'>, i: number, arr: TooltipItem<'scatter'>[]) =>
               (it.dataset as any).type !== 'line' && i === arr.findIndex((a) => (a.dataset as any).type !== 'line'),
             callbacks: {
-              title: (items: TooltipItem<'scatter'>[]) => (items.length ? fmtDate((items[0].raw as Pt).x, true) : ''),
+              title: (items: TooltipItem<'scatter'>[]) => (items.length ? fmtDate((items[0].raw as Pt).s.at, true) : ''),
               label: (c: TooltipItem<'scatter'>) => (c.raw as Pt).s.sets.map((st, i) => `Set ${i + 1}: ${setText(st)}`),
             },
           },
@@ -165,13 +215,17 @@
         scales: {
           x: {
             type: 'linear',
-            min,
+            min: even ? 0 : min,
             // A little room on the right so today's dots aren't cut off.
-            max: now + (now - min) * 0.03,
+            max: even ? slots.length : now + (now - min) * 0.03,
+            // Room for the two rows of dates, which drawDates adds.
+            afterFit: (s) => {
+              if (even) s.height = marks.length ? 48 : 32;
+            },
             // The invisible tick marks push the dates down to make room for the note strip.
             grid: { display: false, tickLength: marks.length ? 20 : 8 },
             border: { color: v('--chart-axis') },
-            ticks: { color: v('--chart-tick'), font: { size: 10 }, maxTicksLimit: 5, callback: (v) => tick(Number(v)) },
+            ticks: { display: !even, color: v('--chart-tick'), font: { size: 10 }, maxTicksLimit: 5, callback: (v) => tick(Number(v)) },
           },
           y: {
             grace: '8%',
@@ -190,22 +244,22 @@
 
 <svelte:window onclick={closeNote} />
 
-{#if showRanges}
-  <div class="ranges" role="group" aria-label="Time range">
-    {#each RANGES as r (r.months)}
-      <button class:on={range === r.months} aria-pressed={range === r.months} onclick={() => {
+{#if showRanges && prefs.chartViews.views.length > 1}
+  <div class="ranges" role="group" aria-label="Chart view">
+    {#each prefs.chartViews.views as r, i (i)}
+      <button class:on={chosen === i} aria-pressed={chosen === i} onclick={() => {
           reading = [];
-          range = r.months;
-        }}>{r.label}</button>
+          chosen = i;
+        }}>{viewLabel(r)}</button>
     {/each}
   </div>
 {/if}
 
-<div class="plot" class:with-notes={noted.length > 0}>
+<div class="plot" class:with-notes={noted.length > 0} class:even={even && slots.length > 0}>
   {#if sessions.length === 0}
     <p class="empty">No history yet. The chart fills in as you log this exercise.</p>
   {:else if inRange.length === 0}
-    <p class="empty">Nothing in this range.{#if lastDone}&nbsp;Last done {fmtDate(lastDone.at, true)}.{/if}</p>
+    <p class="empty">{even ? 'Not done yet.' : 'Nothing in this range.'}{#if lastDone}&nbsp;Last done {fmtDate(lastDone.at, true)}.{/if}</p>
   {:else}
     <div class="canvas-wrap" role="img" aria-label="History of {UNIT[metric]} by date, one dot per set, with a line through each workout's average">
       <canvas bind:this={canvas} aria-hidden="true"></canvas>
@@ -263,6 +317,7 @@
     color: var(--text-2);
     border-radius: 8px;
     padding: 5px 0;
+    white-space: nowrap;
     font-size: 0.8rem;
   }
   .ranges button.on {
@@ -280,6 +335,12 @@
   }
   .plot.with-notes {
     height: 203px;
+  }
+  .plot.even {
+    height: 202px;
+  }
+  .plot.even.with-notes {
+    height: 218px;
   }
   .strip {
     position: absolute;

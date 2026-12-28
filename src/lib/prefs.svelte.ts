@@ -1,4 +1,5 @@
 import { getKV, setKV } from './db.ts';
+import { defaultChartViews, readChartViews, type ChartViews } from './chartViews.ts';
 import { DEFAULT_SET_COLORS, DEFAULT_WEIGHT_STEP, WEIGHT_STEPS } from './settings.ts';
 import type { BodyType } from './bodyShapes.ts';
 import type { ExerciseSort } from './organize.ts';
@@ -24,6 +25,8 @@ export const THEME_STORAGE_KEY = 'lift-tracker-theme';
 /** Settings the whole app reads. Stored on the phone and included in backups. */
 export const prefs = $state({
   setColors: [...DEFAULT_SET_COLORS],
+  /** The buttons above each history chart. */
+  chartViews: defaultChartViews(),
   /** The unit weights are shown and typed in. They're saved in pounds either way; see weight.ts. */
   weightUnit: 'lb' as WeightUnit,
   weightStep: DEFAULT_WEIGHT_STEP,
@@ -60,6 +63,7 @@ export async function loadPrefs(): Promise<void> {
   prefs.singleSort = asSort(await getKV('singleSort'));
   prefs.exercisesSort = asSort(await getKV('exercisesSort'));
   prefs.setColors = Array.isArray(colors) && colors.length > 0 ? colors : [...DEFAULT_SET_COLORS];
+  prefs.chartViews = readChartViews(await getKV('chartViews'));
   prefs.weightUnit = (await getKV('weightUnit')) === 'kg' ? 'kg' : 'lb';
   prefs.weightStep = typeof step === 'number' && step > 0 ? step : DEFAULT_WEIGHT_STEP;
   prefs.theme = theme && THEMES.some((t) => t.id === theme) ? theme : 'dark';
@@ -70,6 +74,14 @@ export async function loadPrefs(): Promise<void> {
 export async function saveSetColors(colors: string[]): Promise<void> {
   prefs.setColors = [...colors];
   await setKV('setColors', [...colors]);
+}
+
+export async function saveChartViews({ views, first }: ChartViews): Promise<void> {
+  // Two plain copies: the settings store can't hold Svelte's reactive objects.
+  const plain = (): ChartViews => ({ views: views.map((v) => ({ kind: v.kind, n: v.n })), first });
+  const saved = plain();
+  prefs.chartViews = plain();
+  await setKV('chartViews', saved);
 }
 
 export async function saveWeightStep(step: number): Promise<void> {
