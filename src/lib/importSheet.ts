@@ -2,6 +2,8 @@ import * as XLSX from 'xlsx';
 import { parseReps } from './format.ts';
 import type { Exercise, Measure, SetValues } from './types.ts';
 import { parseMuscles } from './muscles.ts';
+import { prefs, type WeightUnit } from './prefs.svelte.ts';
+import { weightFromFile } from './weight.ts';
 
 export interface ParsedRoutine {
   name: string;
@@ -178,12 +180,16 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
     const li = {
       date: lh.indexOf('date'),
       exercise: lh.indexOf('exercise'),
-      weight: lh.indexOf('weight'),
+      weight: lh.findIndex((h) => /^weight\b/.test(h)),
       routine: lh.indexOf('routine'),
       set: lh.indexOf('set'),
       reps: lh.findIndex((h) => h === 'reps' || h === 'reps or seconds'),
     };
     const setCols = lh.map((h, i) => (/^set\s*\d+$/.test(h) ? i : -1)).filter((i) => i >= 0);
+    // "Weight (kg)" and "Weight (lb)" say their unit; a plain "Weight" is in the app's.
+    const named = /\b(kg|lb)s?\b/.exec(lh[li.weight] ?? '')?.[1] as WeightUnit | undefined;
+    const unit = named ?? prefs.weightUnit;
+    if (li.weight >= 0 && !named && unit === 'kg') warnings.push('The "Logs" tab doesn\'t say if weights are in lb or kg, so they were read as kg.');
     const perSet = li.set >= 0 && li.reps >= 0;
     if (li.date < 0 || li.exercise < 0 || (!perSet && setCols.length === 0)) {
       warnings.push('The "Logs" tab has columns this version doesn\'t recognize, so history was not imported.');
@@ -194,7 +200,7 @@ export function parseWorkbook(data: ArrayBuffer): ParsedBook {
       for (const r of logRows.slice(1)) {
         const at = toTimestamp(r[li.date]);
         const raw = str(r[li.exercise]);
-        const weight = num(cell(r, li.weight)) ?? 0;
+        const weight = weightFromFile(num(cell(r, li.weight)) ?? 0, unit);
         const values = perSet
           ? [num(r[li.reps])].filter((n): n is number => n != null)
           : setCols.map((i) => num(r[i])).filter((n): n is number => n != null);

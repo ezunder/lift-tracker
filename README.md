@@ -10,7 +10,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - Browse, search and sort your exercises, watch the highlighted muscles change as you flip through them, and start any one of them.
 - Edit exercises (with photos), routines and which routines appear on the start screen.
 - A front and back body diagram for each exercise, with primary muscles in red and secondary muscles in amber, shown during the workout and chosen in the exercise editor. The figure can be male or female.
-- Light and dark themes, and optional victory pictures shown after a finished routine.
+- Pounds or kilograms, light and dark themes, and optional victory pictures shown after a finished routine.
 - Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, picture packs, and exercise update files that change many exercises at once.
 - Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
 
@@ -34,3 +34,7 @@ App icons are made from `scripts/icon.svg` with `node scripts/make-icons.mjs`.
 ## Credits
 
 The body figures are adapted from [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) (MIT License); see `public/THIRD-PARTY-NOTICES.txt`.
+
+## License
+
+[MIT](LICENSE)

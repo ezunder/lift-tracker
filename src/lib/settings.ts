@@ -4,7 +4,7 @@ export const DEFAULT_SET_COLORS = ['#f5d33f', '#3fbf5f', '#3d8ff0', '#a07cf0', '
 export const EXTRA_SET_COLORS = ['#f08a3c', '#3fd0c9', '#ee6fb8', '#c7c7c7', '#8fd14f', '#d6a36b'];
 export const MAX_SET_COLORS = 10;
 
-export const WEIGHT_STEPS = [0.5, 1, 2.5, 5];
+export const WEIGHT_STEPS = { lb: [0.5, 1, 2.5, 5], kg: [0.5, 1, 1.25, 2.5, 5] };
 export const DEFAULT_WEIGHT_STEP = 0.5;
 
 export function setColor(index: number, colors: string[]): string {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, THEMES } from '../lib/prefs.svelte.ts';
+  import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, saveWeightUnit, THEMES, WEIGHT_UNITS } from '../lib/prefs.svelte.ts';
   import { WEIGHT_STEPS } from '../lib/settings.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
@@ -36,11 +36,18 @@
   <SetColorsEditor />
 
   <section class="settings-card">
-    <h2>Weight step</h2>
+    <h2>Weights</h2>
+    <div class="seg" role="group" aria-label="Weight unit">
+      {#each WEIGHT_UNITS as u (u.id)}
+        <button class:on={prefs.weightUnit === u.id} aria-pressed={prefs.weightUnit === u.id} onclick={() => saveWeightUnit(u.id)}>{u.label}</button>
+      {/each}
+    </div>
+    <p class="hint">Weights you've already logged are converted, so you can switch at any time.</p>
+    <h3>Weight step</h3>
     <p class="muted">How much the − and + buttons change the weight.</p>
     <div class="seg" role="group" aria-label="Weight step">
-      {#each WEIGHT_STEPS as s (s)}
-        <button class:on={prefs.weightStep === s} aria-pressed={prefs.weightStep === s} onclick={() => saveWeightStep(s)}>{s} lb</button>
+      {#each WEIGHT_STEPS[prefs.weightUnit] as s (s)}
+        <button class:on={prefs.weightStep === s} aria-pressed={prefs.weightStep === s} onclick={() => saveWeightStep(s)}>{s} {prefs.weightUnit}</button>
       {/each}
     </div>
   </section>
@@ -62,6 +69,11 @@
 </div>
 
 <style>
+  h3 {
+    font-size: 0.95rem;
+    color: var(--gold);
+    margin: 14px 0 4px;
+  }
   .figure-preview {
     max-width: 240px;
     margin: 14px auto 0;

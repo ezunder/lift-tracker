@@ -1,5 +1,7 @@
 import { db } from './db.ts';
+import { prefs } from './prefs.svelte.ts';
 import type { Exercise, Routine, SetRow, SetValues } from './types.ts';
+import { shownWeight } from './weight.ts';
 
 export type Metric = 'weight' | 'reps' | 'seconds';
 
@@ -79,13 +81,15 @@ export function newRecord(ex: Pick<Exercise, 'measure' | 'usesWeight'>, earlier:
   const num = (n: number) => String(Math.round(n * 10) / 10);
   const unit = ex.measure === 'seconds' ? ' s' : ' reps';
   if (chartMetric(ex, earlier, sets) === 'weight') {
-    const top = Math.max(...before.map((s) => s.weight));
-    const now = Math.max(...sets.map((s) => s.weight));
-    if (now > top) return `${num(now)} lb`;
+    // Compared as shown, so a hidden rounding difference is never a new best.
+    const weight = (s: SetValues) => shownWeight(s.weight);
+    const top = Math.max(...before.map(weight));
+    const now = Math.max(...sets.map(weight));
+    if (now > top) return `${now} ${prefs.weightUnit}`;
     if (now === top && now > 0) {
-      const repsBefore = Math.max(...before.filter((s) => s.weight === top).map((s) => s.reps));
-      const repsNow = Math.max(...sets.filter((s) => s.weight === now).map((s) => s.reps));
-      if (repsNow > repsBefore) return `${num(now)} lb × ${num(repsNow)}`;
+      const repsBefore = Math.max(...before.filter((s) => weight(s) === top).map((s) => s.reps));
+      const repsNow = Math.max(...sets.filter((s) => weight(s) === now).map((s) => s.reps));
+      if (repsNow > repsBefore) return `${now} ${prefs.weightUnit} × ${num(repsNow)}`;
     }
     return null;
   }

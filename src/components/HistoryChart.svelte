@@ -4,6 +4,7 @@
   import type { Metric, Session } from '../lib/history.ts';
   import type { SetValues } from '../lib/types.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
+  import { fmtWeight, shownWeight } from '../lib/weight.ts';
 
   Chart.register(ScatterController, LineController, PointElement, LineElement, LinearScale, Tooltip);
 
@@ -28,7 +29,7 @@
     { months: 0, label: 'All' },
   ];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const UNIT: Record<Metric, string> = { weight: 'lb', reps: 'reps', seconds: 'seconds' };
+  const UNIT = $derived<Record<Metric, string>>({ weight: prefs.weightUnit, reps: 'reps', seconds: 'seconds' });
   const now = Date.now();
 
   let range = $state(3);
@@ -44,7 +45,7 @@
     })),
   );
 
-  const val = (s: SetValues) => (metric === 'weight' ? s.weight : s.reps);
+  const val = (s: SetValues) => (metric === 'weight' ? shownWeight(s.weight) : s.reps);
 
   /**
    * Which set colors show somewhere in the range. A set with the same value as an earlier set on
@@ -66,7 +67,7 @@
   const legend = $derived(allLabels.filter((_, i) => seen.shown.has(i)));
 
   function setText(s: SetValues): string {
-    if (metric === 'weight') return `${fmtNum(s.weight)} lb × ${fmtNum(s.reps)}`;
+    if (metric === 'weight') return `${fmtWeight(s.weight)} ${prefs.weightUnit} × ${fmtNum(s.reps)}`;
     return metric === 'seconds' ? `${fmtNum(s.reps)} s` : `${fmtNum(s.reps)} reps`;
   }
 

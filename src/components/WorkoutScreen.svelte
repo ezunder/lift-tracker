@@ -7,6 +7,7 @@
   import { keepScreenOn } from '../lib/wakeLock.ts';
   import { setColor, textOn } from '../lib/settings.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
+  import { fmtWeight, savedWeight, stepWeight } from '../lib/weight.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import { clearDraft, closeWorkout, logSets, prefill, saveDraft, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
@@ -107,12 +108,11 @@
     };
   });
 
-  const round1 = (n: number) => Math.round(n * 10) / 10;
-
+  /** w is a saved weight, in pounds. */
   function setWeight(i: number, w: number) {
     const sets = d.sets;
     if (!sets || !Number.isFinite(w)) return;
-    w = Math.max(0, round1(w));
+    w = Math.max(0, w);
     sets[i].weight = w;
     if (i > 0) sets[i].manual = true;
     for (let j = i + 1; j < sets.length && !sets[j].manual; j++) sets[j].weight = w;
@@ -148,9 +148,9 @@
     persist();
   }
 
-  function onNumber(e: Event & { currentTarget: HTMLInputElement }, old: number, apply: (v: number) => void) {
+  function onNumber(e: Event & { currentTarget: HTMLInputElement }, old: string, apply: (v: number) => void) {
     const v = parseFloat(e.currentTarget.value);
-    if (!Number.isFinite(v)) e.currentTarget.value = fmtNum(old);
+    if (!Number.isFinite(v)) e.currentTarget.value = old;
     else apply(v);
   }
 
@@ -275,7 +275,7 @@
     {/if}
 
     <div class="sets-head" class:no-weight={!weighted} bind:this={setsEl}>
-      <span>Set</span>{#if weighted}<span>Weight (lb)</span>{/if}<span>{current.measure === 'seconds' ? 'Seconds' : 'Reps'}</span>
+      <span>Set</span>{#if weighted}<span>Weight ({prefs.weightUnit})</span>{/if}<span>{current.measure === 'seconds' ? 'Seconds' : 'Reps'}</span>
     </div>
     {#if d.sets}
       {#each d.sets as s, i (i)}
@@ -283,20 +283,20 @@
           <span class="dot" style="background:{setColor(i, colors)}; color:{textOn(setColor(i, colors))}">{i + 1}</span>
           {#if weighted}
           <div class="ctl">
-            <button aria-label="Less weight, set {i + 1}" onclick={() => setWeight(i, s.weight - prefs.weightStep)}>−</button>
+            <button aria-label="Less weight, set {i + 1}" onclick={() => setWeight(i, stepWeight(s.weight, -1))}>−</button>
             <input
               type="number"
               inputmode="decimal"
               step={prefs.weightStep}
               min="0"
-              value={fmtNum(s.weight)}
+              value={fmtWeight(s.weight)}
               aria-label="Set {i + 1} weight"
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, s.weight, (v) => setWeight(i, v))}
+              onchange={(e) => onNumber(e, fmtWeight(s.weight), (v) => setWeight(i, savedWeight(v)))}
             />
-            <button aria-label="More weight, set {i + 1}" onclick={() => setWeight(i, s.weight + prefs.weightStep)}>+</button>
+            <button aria-label="More weight, set {i + 1}" onclick={() => setWeight(i, stepWeight(s.weight, 1))}>+</button>
           </div>
           {/if}
           <div class="ctl">
@@ -311,7 +311,7 @@
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, s.reps, (v) => setReps(i, v))}
+              onchange={(e) => onNumber(e, fmtNum(s.reps), (v) => setReps(i, v))}
             />
             <button aria-label="More, set {i + 1}" onclick={() => setReps(i, s.reps + repStep)}>+</button>
           </div>

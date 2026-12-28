@@ -7,6 +7,8 @@
   import { fmtDateTime, fmtNum } from '../lib/format.ts';
   import type { Session } from '../lib/history.ts';
   import { setLeaveGuard } from '../lib/nav.svelte.ts';
+  import { prefs } from '../lib/prefs.svelte.ts';
+  import { fmtWeight, savedWeight } from '../lib/weight.ts';
   import type { Exercise, SetValues } from '../lib/types.ts';
 
   let { exercise, session, onClose }: { exercise: Exercise; session: Session; onClose: (changed: boolean) => void } = $props();
@@ -25,10 +27,10 @@
   function setValue(e: Event & { currentTarget: HTMLInputElement }, i: number, key: 'weight' | 'reps') {
     const v = parseFloat(e.currentTarget.value);
     if (!Number.isFinite(v) || v < 0) {
-      e.currentTarget.value = fmtNum(sets[i][key]);
+      e.currentTarget.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
       return;
     }
-    sets[i][key] = key === 'reps' ? Math.round(v) : Math.round(v * 10) / 10;
+    sets[i][key] = key === 'reps' ? Math.round(v) : savedWeight(v);
   }
 
   function addSet() {
@@ -66,7 +68,7 @@
   <div class="when">{fmtDateTime(session.at)}</div>
 
   <section class="entry">
-    <div class="row head" class:no-weight={!weighted}><span>Set</span>{#if weighted}<span>Weight (lb)</span>{/if}<span>{unit}</span></div>
+    <div class="row head" class:no-weight={!weighted}><span>Set</span>{#if weighted}<span>Weight ({prefs.weightUnit})</span>{/if}<span>{unit}</span></div>
     {#each sets as s, i (i)}
       <div class="row" class:no-weight={!weighted}>
         <span class="num">{i + 1}</span>
@@ -78,7 +80,7 @@
           enterkeyhint="done"
           step="0.5"
           min="0"
-          value={fmtNum(s.weight)}
+          value={fmtWeight(s.weight)}
           aria-label="Set {i + 1} weight"
           onkeydown={closeOnEnter}
           onchange={(e) => setValue(e, i, 'weight')}

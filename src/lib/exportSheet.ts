@@ -2,6 +2,8 @@ import * as XLSX from 'xlsx';
 import { db } from './db.ts';
 import { routineStatuses } from './history.ts';
 import { musclesText } from './muscles.ts';
+import { prefs } from './prefs.svelte.ts';
+import { weightToFile } from './weight.ts';
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -56,14 +58,14 @@ export async function exportWorkbook(): Promise<Blob> {
   wsRt['!cols'] = [{ wch: 15 }, ...routines.map(() => ({ wch: 22 }))];
 
   const sorted = [...sets].sort((a, b) => a.at - b.at || a.workoutId - b.workoutId || a.exerciseId - b.exerciseId || a.setNumber - b.setNumber);
-  const logRows: unknown[][] = [['Date', 'Routine', 'Exercise', 'Set', 'Weight', 'Reps']];
+  const logRows: unknown[][] = [['Date', 'Routine', 'Exercise', 'Set', `Weight (${prefs.weightUnit})`, 'Reps']];
   for (const s of sorted) {
     const rid = workoutById.get(s.workoutId)?.routineId;
-    logRows.push([toSerial(s.at), rid != null ? (routineById.get(rid)?.name ?? '') : '', exById.get(s.exerciseId)?.name ?? '', s.setNumber, s.weight, s.reps]);
+    logRows.push([toSerial(s.at), rid != null ? (routineById.get(rid)?.name ?? '') : '', exById.get(s.exerciseId)?.name ?? '', s.setNumber, weightToFile(s.weight), s.reps]);
   }
   const wsLog = XLSX.utils.aoa_to_sheet(logRows);
   formatDates(wsLog, sorted.map((_, i) => [i + 1, 0]));
-  wsLog['!cols'] = [{ wch: 17 }, { wch: 22 }, { wch: 26 }, { wch: 5 }, { wch: 8 }, { wch: 6 }];
+  wsLog['!cols'] = [{ wch: 17 }, { wch: 22 }, { wch: 26 }, { wch: 5 }, { wch: 11 }, { wch: 6 }];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, wsEx, 'Exercises');

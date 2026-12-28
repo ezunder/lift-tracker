@@ -53,6 +53,7 @@ export interface SetRow {
   workoutId: number;
   exerciseId: number;
   setNumber: number;
+  /** In pounds, whichever unit is shown. */
   weight: number;
   reps: number;
   at: number;
@@ -78,6 +79,7 @@ export interface KV {
 }
 
 export interface SetValues {
+  /** In pounds, whichever unit is shown. */
   weight: number;
   reps: number;
 }

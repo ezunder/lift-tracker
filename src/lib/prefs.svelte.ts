@@ -1,5 +1,5 @@
 import { getKV, setKV } from './db.ts';
-import { DEFAULT_SET_COLORS, DEFAULT_WEIGHT_STEP } from './settings.ts';
+import { DEFAULT_SET_COLORS, DEFAULT_WEIGHT_STEP, WEIGHT_STEPS } from './settings.ts';
 import type { BodyType } from './bodyShapes.ts';
 import type { ExerciseSort } from './organize.ts';
 
@@ -8,6 +8,11 @@ export const THEMES: { id: Theme; label: string }[] = [
   { id: 'dark', label: 'Dark' },
   { id: 'light', label: 'Light' },
   { id: 'system', label: 'Match phone' },
+];
+export type WeightUnit = 'lb' | 'kg';
+export const WEIGHT_UNITS: { id: WeightUnit; label: string }[] = [
+  { id: 'lb', label: 'Pounds (lb)' },
+  { id: 'kg', label: 'Kilograms (kg)' },
 ];
 export const BODY_TYPES: { id: BodyType; label: string }[] = [
   { id: 'male', label: 'Male' },
@@ -19,6 +24,8 @@ export const THEME_STORAGE_KEY = 'lift-tracker-theme';
 /** Settings the whole app reads. Stored on the phone and included in backups. */
 export const prefs = $state({
   setColors: [...DEFAULT_SET_COLORS],
+  /** The unit weights are shown and typed in. They're saved in pounds either way; see weight.ts. */
+  weightUnit: 'lb' as WeightUnit,
   weightStep: DEFAULT_WEIGHT_STEP,
   theme: 'dark' as Theme,
   /** Keep the screen from turning off while a workout is open. */
@@ -53,6 +60,7 @@ export async function loadPrefs(): Promise<void> {
   prefs.singleSort = asSort(await getKV('singleSort'));
   prefs.exercisesSort = asSort(await getKV('exercisesSort'));
   prefs.setColors = Array.isArray(colors) && colors.length > 0 ? colors : [...DEFAULT_SET_COLORS];
+  prefs.weightUnit = (await getKV('weightUnit')) === 'kg' ? 'kg' : 'lb';
   prefs.weightStep = typeof step === 'number' && step > 0 ? step : DEFAULT_WEIGHT_STEP;
   prefs.theme = theme && THEMES.some((t) => t.id === theme) ? theme : 'dark';
   localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
@@ -67,6 +75,12 @@ export async function saveSetColors(colors: string[]): Promise<void> {
 export async function saveWeightStep(step: number): Promise<void> {
   prefs.weightStep = step;
   await setKV('weightStep', step);
+}
+
+export async function saveWeightUnit(unit: WeightUnit): Promise<void> {
+  prefs.weightUnit = unit;
+  await setKV('weightUnit', unit);
+  if (!WEIGHT_STEPS[unit].includes(prefs.weightStep)) await saveWeightStep(DEFAULT_WEIGHT_STEP);
 }
 
 export async function saveTheme(theme: Theme): Promise<void> {

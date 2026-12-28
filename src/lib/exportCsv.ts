@@ -1,6 +1,8 @@
 // The workout log as a CSV file: one self-contained row per set, for Google Sheets, charts and
 // other tools. CSV can go to the share sheet on Android, unlike .xlsx.
 import { db } from './db.ts';
+import { prefs } from './prefs.svelte.ts';
+import { weightToFile } from './weight.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -28,7 +30,7 @@ export async function exportLogCsv(): Promise<Blob> {
   const workoutById = new Map(workouts.map((w) => [w.id!, w]));
 
   const rows: (string | number)[][] = [
-    ['date', 'workout_start', 'routine', 'exercise', 'muscle_group', 'set', 'weight', 'reps_or_seconds', 'measure', 'volume', 'workout_finished'],
+    ['date', 'workout_start', 'routine', 'exercise', 'muscle_group', 'set', 'weight', 'reps_or_seconds', 'measure', 'volume', 'workout_finished', 'weight_unit'],
   ];
   const sorted = [...sets].sort((a, b) => a.at - b.at || a.workoutId - b.workoutId || a.exerciseId - b.exerciseId || a.setNumber - b.setNumber);
   for (const s of sorted) {
@@ -43,11 +45,12 @@ export async function exportLogCsv(): Promise<Blob> {
       ex?.name ?? '',
       ex?.muscleGroup ?? '',
       s.setNumber,
-      weighted ? s.weight : '',
+      weighted ? weightToFile(s.weight) : '',
       s.reps,
       ex?.measure ?? 'reps',
-      weighted && ex?.measure !== 'seconds' ? s.weight * s.reps : '',
+      weighted && ex?.measure !== 'seconds' ? Math.round(weightToFile(s.weight) * s.reps * 100) / 100 : '',
       w?.finished ? 'yes' : 'no',
+      weighted ? prefs.weightUnit : '',
     ]);
   }
   // The byte-order mark lets Excel read names with accents correctly; Google Sheets ignores it.

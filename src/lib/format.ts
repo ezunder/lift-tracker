@@ -1,4 +1,6 @@
+import { prefs } from './prefs.svelte.ts';
 import type { Measure, SetValues } from './types.ts';
+import { fmtWeight } from './weight.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -31,11 +33,11 @@ export function parseReps(v: unknown): number[] {
     .filter((n) => Number.isFinite(n));
 }
 
-/** "30 lb × 12, 12, 12", "30 / 25 lb × 12, 10", "12, 12 reps" or "30, 30 s". */
+/** "30 lb × 12, 12, 12", "30 / 25 lb × 12, 10", "12, 12 reps" or "30, 30 s", with weights in the chosen unit. */
 export function describeSets(sets: SetValues[], measure: Measure): string {
   const reps = sets.map((s) => fmtNum(s.reps)).join(', ') + (measure === 'seconds' ? ' s' : '');
   const weights = sets.map((s) => s.weight);
   if (weights.every((w) => w === 0)) return measure === 'seconds' ? reps : `${reps} reps`;
-  const w = weights.every((x) => x === weights[0]) ? fmtNum(weights[0]) : weights.map(fmtNum).join(' / ');
-  return `${w} lb × ${reps}`;
+  const w = weights.every((x) => x === weights[0]) ? fmtWeight(weights[0]) : weights.map(fmtWeight).join(' / ');
+  return `${w} ${prefs.weightUnit} × ${reps}`;
 }
