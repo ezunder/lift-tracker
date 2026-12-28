@@ -55,6 +55,8 @@
   const reminders = $derived(sessionsFor === current?.id ? sessions.flatMap((s) => (s.note?.remind ? [{ ...s.note, at: s.at }] : [])).reverse() : []);
   /** The chart also marks today's note. */
   const charted = $derived(today ? [...sessions, { workoutId: today.workoutId, at: today.at, sets: [], note: today }] : sessions);
+  /** One exercise started on its own, so there's no progress to show. Adding another changes that. */
+  const single = $derived(d.routineId === null && d.queue.length === 1);
   const isLast = $derived(d.index === d.queue.length - 1);
   const repStep = $derived(current?.measure === 'seconds' ? 5 : 1);
   const weighted = $derived(current?.usesWeight !== false);
@@ -307,20 +309,24 @@
 </script>
 
 <div class="screen">
-  <div class="pills">
-    {#each d.queue as _, i (i)}
-      <div class="pill" class:complete={i < d.index} class:active={i === d.index}></div>
-    {/each}
-  </div>
+  {#if !single}
+    <div class="pills">
+      {#each d.queue as _, i (i)}
+        <div class="pill" class:complete={i < d.index} class:active={i === d.index}></div>
+      {/each}
+    </div>
+  {/if}
 
   {#if current}
-    <div class="top-row">
-      {#if d.index > 0}
-        <button class="prev" onclick={previous} disabled={busy}>‹ Previous</button>
-      {:else}<span></span>{/if}
-      <div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>
-      <span></span>
-    </div>
+    {#if !single}
+      <div class="top-row">
+        {#if d.index > 0}
+          <button class="prev" onclick={previous} disabled={busy}>‹ Previous</button>
+        {:else}<span></span>{/if}
+        <div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>
+        <span></span>
+      </div>
+    {/if}
     <h1 class="ex-name">{current.name}</h1>
     {#if current.notes}<div class="note">📝 {current.notes}</div>{/if}
     {#each reminders as n (n.id)}

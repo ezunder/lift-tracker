@@ -69,8 +69,9 @@
   function closeNote(e: MouseEvent) {
     if (reading.length && !(e.target as Element).closest?.('.strip, .pop')) reading = [];
   }
-  const maxSets = $derived(Math.max(1, ...sessions.map((s) => s.sets.length)));
-  const allLabels = $derived(
+  /** The most sets on any day in the range. The key names them all, even when equal values hide each other. */
+  const maxSets = $derived(Math.max(0, ...visible.map((s) => s.sets.length)));
+  const legend = $derived(
     colors.slice(0, Math.min(maxSets, colors.length)).map((c, i) => ({
       color: c,
       label: i === colors.length - 1 && maxSets > colors.length ? `Set ${i + 1}+` : `Set ${i + 1}`,
@@ -78,25 +79,6 @@
   );
 
   const val = (s: SetValues) => (metric === 'weight' ? shownWeight(s.weight) : s.reps);
-
-  /**
-   * Which set colors show somewhere in the range. A set with the same value as an earlier set on
-   * the same day is drawn behind it, so a color that is always covered is left out of the legend.
-   */
-  const seen = $derived.by(() => {
-    const k = colors.length;
-    const shown = new Set<number>();
-    let covered = false;
-    for (const s of visible) {
-      s.sets.forEach((st, j) => {
-        const hidden = s.sets.slice(0, j).some((e) => val(e) === val(st));
-        if (hidden) covered = true;
-        else shown.add(Math.min(j, k - 1));
-      });
-    }
-    return { shown, covered };
-  });
-  const legend = $derived(allLabels.filter((_, i) => seen.shown.has(i)));
 
   function setText(s: SetValues): string {
     if (metric === 'weight') return `${fmtWeight(s.weight)} ${prefs.weightUnit} × ${fmtNum(s.reps)}`;
@@ -133,7 +115,7 @@
       for (const s of visible) s.sets.forEach((st, j) => Math.min(j, k - 1) === i && data.push({ x: s.at, y: val(st), s }));
       datasets.push({
         type: 'scatter',
-        label: allLabels[i]?.label ?? `Set ${i + 1}`,
+        label: legend[i]?.label ?? `Set ${i + 1}`,
         order: i + 1,
         data,
         backgroundColor: colors[i],
@@ -266,9 +248,6 @@
     {#if visible.length}<span><i class="line"></i>Average</span>{/if}
     {#if noted.length}<span><i class="diamond"></i>Note</span>{/if}
   </div>
-  {#if seen.covered}
-    <p class="legend-note">Sets with the same value as an earlier set that day are behind it.</p>
-  {/if}
 {/if}
 
 <style>
@@ -371,12 +350,6 @@
     padding: 0 20px;
     color: var(--muted);
     font-size: 0.9rem;
-  }
-  .legend-note {
-    margin: 2px 0 0;
-    text-align: center;
-    font-size: 0.72rem;
-    color: var(--muted);
   }
   .legend {
     display: flex;
