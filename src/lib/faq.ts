@@ -65,7 +65,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
 <p>To skip, reorder or add exercises, tap <b>Up next · edit</b>. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
 <h4>Notes</h4>
-<p>Tap <b>Add note</b> to write something down about an exercise. It’s saved right away, even if you then skip the exercise. Next time you do it, the note shows at the top:</p><ul>
+<p>Tap <b>+ Note</b> to write something down about an exercise. It’s saved right away, even if you then skip the exercise. Next time you do it, the note shows at the top:</p><ul>
 <li><b>Keep</b> shows it again next time.</li>
 <li><b>Dismiss</b> stops showing it. The note stays in your history.</li></ul>
 <p>Each note is a pink diamond on the chart. Tap one to read it.</p>

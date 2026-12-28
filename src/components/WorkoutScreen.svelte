@@ -412,6 +412,9 @@
       <button class="btn" onclick={addSet}>+ Set</button>
       <button class="btn" onclick={removeSet} disabled={(d.sets?.length ?? 0) <= 1}>− Set</button>
       {#if weighted}<button class="btn" onclick={sameWeight}>Same weight</button>{/if}
+      {#if !(sessionsFor === current.id && today)}
+        <button class="btn add-note" onclick={writeNote} disabled={busy || sessionsFor !== current.id}>+ Note <span aria-hidden="true">◆</span></button>
+      {/if}
     </div>
 
     {#if sessionsFor === current.id && today}
@@ -419,8 +422,6 @@
         <span class="today-text"><b>Today's note:</b> {today.text}</span>
         <button onclick={writeNote} disabled={busy}>Edit</button>
       </div>
-    {:else}
-      <button class="btn btn-wide add-note" onclick={writeNote} disabled={busy || sessionsFor !== current.id}><span aria-hidden="true">◆</span> Add note</button>
     {/if}
 
     <button class="btn btn-green btn-wide done" bind:this={doneEl} onclick={done} disabled={busy || !d.sets}>
@@ -580,9 +581,6 @@
     font-size: 0.9rem;
   }
   .add-note {
-    margin-top: 8px;
-    padding: 9px;
-    font-size: 0.9rem;
     color: var(--note);
     border-color: var(--note-line);
   }
@@ -724,12 +722,14 @@
     margin-top: 12px;
   }
   .set-actions .btn {
-    flex: 1;
+    /* Widths follow the text, so all four fit on one line. */
+    flex: 1 1 auto;
     font-size: 0.9rem;
     padding: 9px 4px;
+    white-space: nowrap;
   }
   .done {
-    margin-top: 18px;
+    margin-top: 12px;
     padding: 15px;
     font-size: 1.35rem;
     font-weight: 900;
