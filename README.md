@@ -12,7 +12,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - A front and back body diagram for each exercise, with primary muscles in red and secondary muscles in amber, shown during the workout and chosen in the exercise editor. The figure can be male or female.
 - Pounds or kilograms, light and dark themes, and optional victory pictures shown after a finished routine.
 - Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, picture packs, and exercise update files that change many exercises at once.
-- A built-in FAQ, a blank spreadsheet template, and instructions to copy into an AI tool so it can turn a web page into an exercise.
+- Built-in help, a blank spreadsheet template, and instructions to copy into an AI tool so it can turn a web page into an exercise.
 - Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
 
 Nothing is sent to a server; each phone keeps its own data in the browser's storage (IndexedDB). Exercise videos and their preview pictures load from YouTube.

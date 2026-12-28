@@ -170,7 +170,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
-    title: `Help`,
+    title: `Troubleshooting`,
     questions: [
       {
         id: 'update',

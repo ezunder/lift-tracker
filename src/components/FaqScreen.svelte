@@ -14,7 +14,7 @@
 </script>
 
 <div class="screen">
-  <ScreenHeader title="FAQ" />
+  <ScreenHeader title="Help" />
 
   {#each FAQ as group (group.title)}
     <h2>{group.title}</h2>

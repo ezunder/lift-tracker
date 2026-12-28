@@ -71,7 +71,7 @@
     <h2>Import your spreadsheet</h2>
     <p class="muted">
       Choose an Excel file (.xlsx) with Exercises, Routines and Logs tabs, or fill in the blank template. Your data stays on this device.
-      New here? Tap FAQ above.
+      New here? Tap Help above.
     </p>
     <label class="btn btn-primary btn-wide file">
       {busy ? 'Importing…' : 'Choose file'}

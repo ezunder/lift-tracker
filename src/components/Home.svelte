@@ -44,7 +44,7 @@
   <header class="home-header">
     <h1>🏋️ LIFT TRACKER</h1>
     <nav class="corner" aria-label="More">
-      <button onclick={onFaq}><span class="icon" aria-hidden="true">❓</span>FAQ</button>
+      <button onclick={onFaq}><span class="icon" aria-hidden="true">❓</span>Help</button>
       <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
       <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
     </nav>
