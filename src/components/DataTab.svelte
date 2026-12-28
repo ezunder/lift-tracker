@@ -142,7 +142,7 @@
       const r = await applyUpdate(update, { replacePictures });
       update = null;
       await onChanged();
-      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.pictures && plural(r.pictures, 'new picture')].filter(Boolean);
+      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture')].filter(Boolean);
       return `Done: ${parts.join(', ')}.`;
     });
 
@@ -211,7 +211,7 @@
   {#if update}
     <section class="settings-card preview">
       <h2>Exercise update</h2>
-      {#if update.add.length + update.update.length === 0}
+      {#if update.add.length + update.update.length + update.remove.length === 0}
         <p>None of the exercises in this file are in the app.</p>
       {:else}
         <ul>
@@ -219,6 +219,7 @@
             <b>Exercises:</b>
             {update.update.length} updated, {update.add.length} new
             {#if update.add.length}<div class="names">New: {update.add.map((c) => c.name).join(', ')}</div>{/if}
+            {#if update.remove.length}<div class="names">Will be removed: {update.remove.map((e) => e.name).join(', ')}</div>{/if}
             {#if update.hide.length}<div class="names">Will be hidden, keeping any history: {update.hide.join(', ')}</div>{/if}
             {#if update.missing.length}<div class="names">Skipped, not in the app: {update.missing.join(', ')}</div>{/if}
           </li>
@@ -231,7 +232,7 @@
       {/if}
       <div class="actions">
         <button class="btn" onclick={() => (update = null)}>Cancel</button>
-        {#if update.add.length + update.update.length}<button class="btn btn-primary" onclick={applyExerciseUpdate} disabled={busy}>Update</button>{/if}
+        {#if update.add.length + update.update.length + update.remove.length}<button class="btn btn-primary" onclick={applyExerciseUpdate} disabled={busy}>Update</button>{/if}
       </div>
     </section>
   {/if}

@@ -2,6 +2,7 @@
 // backup, everything else in the app stays: history, routines, and any detail the file doesn't mention.
 import { base64ToBlob, picturesChanged } from './backup.ts';
 import { db } from './db.ts';
+import { countHistory, deleteExercise } from './edit.ts';
 import type { PackPicture } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
 
@@ -12,6 +13,8 @@ export interface ExerciseChange {
   set: Partial<Omit<Exercise, 'id' | 'name'>>;
   /** Add it if the app has no exercise with this name. Without this, a missing one is skipped. */
   create?: boolean;
+  /** Delete it. One with history is hidden instead, so the history stays. */
+  remove?: boolean;
   /** The exercise's new pictures. Missing means its pictures don't change. */
   photos?: PackPicture[];
 }
@@ -28,6 +31,8 @@ export interface UpdatePlan {
   update: { id: number; change: ExerciseChange }[];
   /** Exercises the file hides that aren't hidden now. */
   hide: string[];
+  /** Exercises the file deletes. */
+  remove: { id: number; name: string }[];
   missing: string[];
   /** Pictures now in the app that the file has new ones for. */
   oldPictures: number;
@@ -37,6 +42,7 @@ export interface UpdatePlan {
 export interface UpdateResult {
   added: number;
   updated: number;
+  removed: number;
   pictures: number;
 }
 
@@ -62,9 +68,18 @@ export function parseExerciseUpdate(text: string): ExerciseUpdate {
 
 export async function planUpdate(u: ExerciseUpdate): Promise<UpdatePlan> {
   const byName = new Map((await db.exercises.toArray()).map((e) => [lower(e.name), e]));
-  const plan: UpdatePlan = { add: [], update: [], hide: [], missing: [], oldPictures: 0, newPictures: 0 };
+  const plan: UpdatePlan = { add: [], update: [], hide: [], remove: [], missing: [], oldPictures: 0, newPictures: 0 };
   for (const change of u.exercises) {
     const cur = byName.get(lower(change.name));
+    if (change.remove) {
+      if (!cur) continue;
+      if ((await countHistory(cur.id!)) === 0) plan.remove.push({ id: cur.id!, name: cur.name });
+      else if (!cur.hidden) {
+        plan.hide.push(cur.name);
+        plan.update.push({ id: cur.id!, change: { name: cur.name, set: { hidden: true } } });
+      }
+      continue;
+    }
     if (!cur && !change.create) {
       plan.missing.push(change.name);
       continue;
@@ -100,6 +115,7 @@ export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { repla
       await addPhotos(id, photos, 0);
     }
   });
+  for (const { id } of plan.remove) await deleteExercise(id);
   if (plan.newPictures) await picturesChanged();
-  return { added: plan.add.length, updated: plan.update.length, pictures: plan.newPictures };
+  return { added: plan.add.length, updated: plan.update.length, removed: plan.remove.length, pictures: plan.newPictures };
 }
