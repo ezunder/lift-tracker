@@ -44,7 +44,16 @@
   <header class="home-header">
     <h1>🏋️ LIFT TRACKER</h1>
     <nav class="corner" aria-label="More">
-      <button onclick={onFaq}><span class="icon" aria-hidden="true">❓</span>Help</button>
+      <button onclick={onFaq}>
+        <span class="icon" aria-hidden="true">
+          <!-- Drawn, because the question mark emoji is bright red. -->
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#b9bdc7" stroke="#7f8491" stroke-width="2" />
+            <path d="M9.2 9.6a2.8 2.8 0 1 1 4.4 2.3c-1 .7-1.6 1.2-1.6 2.3" fill="none" stroke="#343842" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="17.3" r="1.25" fill="#343842" />
+          </svg>
+        </span>Help
+      </button>
       <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
       <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
     </nav>
@@ -131,6 +140,12 @@
   }
   .corner .icon {
     font-size: 1.3rem;
+  }
+  .corner svg {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
   }
   /* Lines up with the routine buttons, which leave room on the left for the date. */
   .other-row {
