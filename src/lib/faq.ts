@@ -31,12 +31,12 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'what-not',
         question: `What doesn’t this app do?`,
         answer: `<h4>Left out on purpose</h4><ul>
-<li><b>No coaching or set progressions.</b> You decide when to add weight, change reps or take a break.</li>
+<li><b>No coaching or set progressions.</b> You decide when to add weight, change reps or take a break. For general tips, see <b>Workout advice</b> on this page.</li>
 <li><b>No notifications or reminders on your phone.</b> You are in charge of when you exercise.</li>
 <li><b>No ads, tracking or social features.</b></li>
 <li><b>No calories, meals or body measurements.</b> It tracks exercise only.</li></ul>
 <h4>Not there now, but could be added</h4><ul>
-<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with other exercises like running, swimming, sports, etc.</li>
+<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with other exercises like running, swimming, and other activities.</li>
 <li><b>No account and no cloud.</b> Your data stays on your phone, so you make your own backups, and phones don’t sync with each other. Implementing account login for syncing would have added additional complexity and potential security issues. Automatically synced backups would be nice, so this may be added as an option in the future.</li>
 <li>A link to Apple Health, Health Connect or a watch</li>
 <li>A rest timer</li></ul>
@@ -64,17 +64,46 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
 <p>To skip, reorder or add exercises, tap <b>Up next · edit</b>. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
-<h4>Notes</h4>
-<p>Tap <b>+ Note</b> to write something down about an exercise. It’s saved right away, even if you then skip the exercise. Next time you do it, the note shows at the top:</p><ul>
+<p>To write something down about an exercise, tap <b>+ Note</b>. See <button type="button" data-question="notes">How do notes work?</button></p>
+<p class="tip">Didn’t do an exercise? Skip it, or enter 0 reps for every set. With zeros, it stays in your history, but the chart leaves it out.</p>`,
+      },
+      {
+        id: 'notes',
+        question: `How do notes work?`,
+        answer: `<p>A note is a message to yourself about one exercise. You see it again the next time you do that exercise.</p>
+<h4>Good things to write down</h4><ul>
+<li>Aches and pains: "Left shoulder pain on the last set."</li>
+<li>Plans: "Ready to try 15 lb."</li>
+<li>Setup: "Bench two notches up."</li></ul>
+<h4>Write a note</h4>
+<p>During a workout, tap <b>+ Note</b> under your sets, then choose:</p><ul>
+<li><b>Save note</b> to stay on the exercise and log your sets as usual.</li>
+<li><b>Save and skip exercise</b> to keep the note and move on.</li></ul>
+<p>The note is saved right away, even if you end the workout early. To change it, tap <b>Edit</b> next to it.</p>
+<h4>Next time you do the exercise</h4>
+<p>Your note shows at the top, with its date:</p><ul>
 <li><b>Keep</b> shows it again next time.</li>
-<li><b>Dismiss</b> stops showing it. The note stays in your history.</li></ul>
-<p>Each note is a pink diamond on the chart. Tap one to read it.</p>
-<p class="tip">If you enter 0 reps for every set, the exercise counts as not done. It stays in your history, but the chart leaves it out.</p>`,
+<li><b>Dismiss</b> stops showing it. If you tap it by accident, tap <b>Undo</b>.</li></ul>
+<p>Dismissing a note doesn’t delete it. It stays in your history and on the chart.</p>
+<h4>Find or change old notes</h4><ul>
+<li><b>On the chart:</b> each note is a pink diamond along the bottom. Tap one to read it.</li>
+<li><b>In History:</b> choose the exercise, then tap a workout to add, change or erase its note. <b>Remind me next time</b> turns its reminder on or off.</li></ul>
+<p class="tip">Notes are included in backups and in exported history. Keep that in mind before sharing those files.</p>`,
+      },
+      {
+        id: 'chart',
+        question: `How do I read the chart?`,
+        answer: `<ul><li><b>Each dot is one set.</b> Its color shows which set it was, using the key under the chart.</li>
+<li><b>The line</b> follows your average for each workout.</li>
+<li><b>Pink diamonds</b> are notes.</li>
+<li><b>Tap the chart</b> to see the numbers for that day.</li>
+<li><b>1M, 3M, 1Y and All</b> change how far back it goes.</li></ul>
+<p class="tip">Only seeing one color? Sets with the same weight land on the same spot, so the first set covers the others.</p>`,
       },
       {
         id: 'fix',
         question: `How do I fix a mistake in my history?`,
-        answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers, change or add a note, or delete the entry. To bring back a note you dismissed, tick <b>Remind me next time</b>.</p>
+        answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers, change its note, or delete the entry.</p>
 <p>Still in the workout? Tap <b>‹ Previous</b> to go back an exercise.</p>`,
       },
       {
@@ -91,6 +120,99 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li>
 <li>Victory pictures, shown when you finish a routine</li></ul>`,
+      },
+    ],
+  },
+  {
+    title: `Workout advice`,
+    questions: [
+      {
+        id: 'weight-start',
+        question: `How much weight should I start with?`,
+        answer: `<p><b>Start lighter than you think you need to.</b> Then work up slowly.</p><ul>
+<li>Pick a weight you can lift with good form for every rep.</li>
+<li>Finish each set feeling like you could do two or three more.</li>
+<li>For a new exercise, spend the first few workouts learning the movement. The weight can wait.</li></ul>
+<p>Your muscles can get stronger faster than your tendons and joints do. A weight that feels easy to your muscles can still be too much for a shoulder or elbow, so give them time to catch up.</p>
+<p class="tip">Too light costs you a workout or two. Too heavy can cost you weeks.</p>`,
+      },
+      {
+        id: 'weight-add',
+        question: `When and how should I add weight?`,
+        answer: `<p>Add weight when you can do all your sets and reps with good form, two workouts in a row, without pain. Change one thing at a time.</p>
+<h4>1. Add reps first</h4>
+<p>Stay at the same weight and add a rep or two to each set. For example, work up from 8 reps to 12. Then add weight and go back to 8.</p>
+<h4>2. Change individual sets for the big jumps</h4>
+<p>Going from one dumbbell to the next can be a big step. From 10 to 15 lb is 50% more weight. So don’t move every set up on the same day. Do your first set with the heavier dumbbell, then drop back to the lighter one. For three sets, the weights would be:</p><ul>
+<li><b>To begin:</b> 15, 10, 10</li>
+<li><b>When that feels solid:</b> 15, 15, 10</li>
+<li><b>Then:</b> 15, 15, 15</li></ul>
+<p>Take as many workouts as you need at each step. Warm up with a light set before the heavy one, and rest between sets as usual.</p>
+<p><b>In the app:</b> change the weight for set 1, then for set 2. The sets below follow along. The chart shows each set in its own color, so you can watch them move up one by one.</p>`,
+      },
+      {
+        id: 'pain',
+        question: `Should a workout hurt?`,
+        answer: `<p><b>No.</b> Working hard should feel like effort, not pain. Pain usually means you’re doing too much: too much weight, too many sets or too little rest.</p>
+<h4>Normal</h4><ul>
+<li>Muscles that feel tired or warm during a set</li>
+<li>Dull, mild soreness that starts a day or two later and fades within a few days</li></ul>
+<h4>Not normal</h4><ul>
+<li>Sharp or sudden pain</li>
+<li>Pain in a joint, such as a shoulder, elbow or knee</li>
+<li>Pain that gets worse as you go, or changes how you move</li>
+<li>Soreness that’s still there a week later</li></ul>
+<h4>What to do</h4><ul>
+<li><b>Stop the exercise.</b> Don’t push through it.</li>
+<li>Next time, try less weight, a smaller movement or an easier exercise for the same muscles.</li>
+<li>If it still hurts, leave that exercise out until it doesn’t.</li>
+<li>Write a note, so you remember next time.</li></ul>
+<p class="tip">Sprains and strains slow you down far more than caution does. Skipping one exercise today costs you almost nothing. An injury can cost you weeks.</p>`,
+      },
+      {
+        id: 'form',
+        question: `How do I lift with good form?`,
+        answer: `<ul><li><b>Move with control.</b> Don’t swing or bounce the weight.</li>
+<li><b>Get two workouts from every rep.</b> Lifting the weight is the first. Lowering it slowly is the second, and it’s almost free, because the weight is already up there. Take two or three seconds on the way down.</li>
+<li><b>Keep breathing.</b> Breathe out as you lift and in as you lower.</li>
+<li><b>Use the range that feels comfortable.</b> Go as far as you can without pain or losing your position.</li>
+<li><b>Keep both sides even.</b> With one-arm or one-leg exercises, start with your weaker side and match it with the other.</li>
+<li><b>End the set when your form slips,</b> even if you have reps left.</li></ul>
+<p>For the steps and tips for an exercise, scroll down during your workout.</p>`,
+      },
+      {
+        id: 'routine-good',
+        question: `What makes a good routine?`,
+        answer: `<p>The best routine is one you’ll keep doing. Regular, simple workouts beat a perfect plan you give up on.</p><ul>
+<li><b>Warm up.</b> Move around for a few minutes, then do a light set of your first exercise.</li>
+<li><b>Work your whole body.</b> Try to train each major muscle group about twice a week, including your legs and back.</li>
+<li><b>Balance pushing and pulling.</b> For every press, do a row or something similar. It helps keep your shoulders happy.</li>
+<li><b>Do the hardest exercises first,</b> while you’re fresh.</li>
+<li><b>Two or three sets of 8 to 12 reps</b> is a good place to start for most exercises.</li>
+<li><b>Rest between sets.</b> One to two minutes is usually enough. Take longer for heavy sets.</li>
+<li><b>Take a day off</b> before working the same muscles hard again.</li></ul>
+<p class="tip">You don’t have to lift until you can’t do another rep. Stopping a little short works well for most people, and it’s easier on your body.</p>`,
+      },
+      {
+        id: 'stuck',
+        question: `What if I miss some time or stop improving?`,
+        answer: `<h4>After a break</h4>
+<p>Start with less weight or fewer sets than last time, and take a week or two to build back up. The app fills in your old numbers, so remember to lower them.</p>
+<h4>When you’re stuck</h4><ul>
+<li><b>Check the basics.</b> Sleep, food (including enough protein) and rest days matter as much as the workout.</li>
+<li><b>Take an easy week.</b> Use lighter weights or do fewer sets, then try again.</li>
+<li><b>Change something small.</b> Add a rep, add a set or try a similar exercise.</li>
+<li><b>Look at the long view.</b> Set the chart to <b>1Y</b> or <b>All</b>. Progress is slow and uneven, and that’s normal.</li></ul>`,
+      },
+      {
+        id: 'goals',
+        question: `Should I train differently for size, strength or healthy aging?`,
+        answer: `<p><b>Mostly, no.</b> A regular routine that works your whole body helps with all three. If one matters most to you, make small changes once you’re comfortable with your exercises:</p><ul>
+<li><b>Bigger muscles:</b> do more sets each week, and finish each one with only a rep or two left. Anything from about 6 to 30 reps can work, as long as the set is hard.</li>
+<li><b>Strength:</b> use heavier weights for about 5 to 8 reps, and rest longer between sets. Build up to this slowly.</li>
+<li><b>Aging well:</b> keep it regular and pain-free. Include your legs, back and grip, practice your balance, and add walking or other cardio.</li></ul>
+<p class="tip">No heavier dumbbells? Do more reps, or lower the weight more slowly.</p>
+<p>Everything in this section is general advice for healthy adults, not medical advice. You know your body best.</p>`,
       },
     ],
   },
@@ -121,7 +243,9 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So the app comes without them, and you add pictures yourself.</p><ul>
 <li><b>One exercise:</b> go to <b>Settings › Exercises</b>, open it and tap <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
-<p>Your pictures stay on your phone. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>`,
+<h4>Save your pictures to a file</h4>
+<p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and victory pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
+<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>`,
       },
     ],
   },
@@ -131,7 +255,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
       {
         id: 'private',
         question: `Where is my data, and is it private?`,
-        answer: `<p>Your exercises, workouts and pictures are stored only on your phone. The app never sends them anywhere.</p>
+        answer: `<p>Your exercises, workouts, notes and pictures are stored only on your phone. The app never sends them anywhere.</p>
 <p>The app itself is downloaded from GitHub, and videos play from YouTube, so those companies can see those requests, as with any website. They can’t see your workouts.</p>
 <p>Because your phone has the only copy, <b>deleting the app or clearing your browser’s data can erase everything</b>. Save backups.</p>`,
       },
@@ -139,7 +263,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'backup',
         question: `How do I back up, or move to a new phone?`,
         answer: `<p>Go to <b>Settings › Data</b>.</p><ul>
-<li><b>Save backup file</b> covers your exercises, routines, history and settings, but not pictures.</li>
+<li><b>Save backup file</b> covers your exercises, routines, history, notes and settings, but not pictures.</li>
 <li><b>Full backup (with pictures)</b> includes everything. Use this one to change phones.</li></ul>
 <p>Keep the file somewhere other than your phone, such as iCloud or Google Drive.</p>
 <p><b>On the new phone:</b> install the app, then tap <b>Restore a backup file instead</b> on its first screen. This works between iPhone and Android too.</p>
@@ -191,7 +315,14 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         answer: `<ul><li><b>A video won’t play:</b> check your connection, or tap <b>Open in YouTube</b>.</li>
 <li><b>A routine skips an exercise:</b> it may be hidden. Check it in <b>Settings › Exercises</b>.</li>
 <li><b>I can’t delete an exercise:</b> ones with history can only be hidden, so your history isn’t lost.</li>
-<li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>`,
+<li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>
+<h4>Fix it with an AI coding tool</h4>
+<p>Tools like Claude Code can find a problem in the app’s code and fix it, even if you don’t know how to code. You’ll need your own copy of the app first. See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>
+<ol><li><b>Describe the problem.</b> Say what you did, what you expected and what happened instead. A screenshot helps.</li>
+<li><b>Ask what’s causing it.</b> Have the tool explain the problem and its plan before it changes anything.</li>
+<li><b>Let it make the fix,</b> then try the app on your computer. If it’s still not right, describe what you see and go again.</li>
+<li><b>Update the app.</b> Ask the tool to push the fix to GitHub, and your phone gets it as an update.</li></ol>
+<p class="tip">Save a backup before you install a fix, in case something goes wrong.</p>`,
       },
     ],
   },
