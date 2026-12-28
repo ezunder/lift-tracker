@@ -23,8 +23,8 @@
   const figures = $derived(FIGURES[prefs.bodyType]);
 </script>
 
-{#snippet figure({ outline, parts }: Figure, dx: number)}
-  <g transform="translate({dx} 0)">
+{#snippet figure({ outline, parts, mirror }: Figure, dx: number)}
+  <g transform={mirror ? `translate(${dx + 1000} 0) scale(-1 1)` : `translate(${dx} 0)`}>
     <path d={outline} class="outline" />
     {#each parts as [id, ...paths] (id)}
       {#if onTap && isMuscle(id)}
