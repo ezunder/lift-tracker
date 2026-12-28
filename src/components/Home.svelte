@@ -112,7 +112,8 @@
     border-bottom: 1px solid var(--line);
   }
   h1 {
-    font-size: clamp(0.85rem, 4.8vw, 1.35rem);
+    /* Fills the room beside the buttons, which stay the same width on every phone. */
+    font-size: clamp(0.85rem, 11.1vw - 19.5px, 1.6rem);
     font-weight: 800;
     letter-spacing: 0.5px;
     margin: 0;
@@ -126,7 +127,7 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    min-width: 50px;
+    min-width: 44px;
     padding: 4px 2px 2px;
     background: none;
     border: none;
