@@ -12,15 +12,16 @@ export const FAQ: { title: string; questions: Question[] }[] = [
       {
         id: 'what',
         question: `What does this app do?`,
-        answer: `<p>Lift Tracker is a workout log for your phone. You pick a routine, and it walks you through each exercise while you record your sets.</p>
+        answer: `<p>Lift Tracker is an exercise database and workout logger for your phone. It walks you through each exercise while you record your sets.</p>
 <h4>During a workout</h4><ul>
-<li>Log weight, in pounds or kilograms, and reps, or seconds for holds like a plank.</li>
-<li>See what you did last time, a chart of your progress, and a trophy when you set a new best.</li>
+<li>See a chart of your previous work for each exercise.</li>
+<li>Log weight and reps for each set. Some exercises will log seconds instead of reps for holds like a plank.</li>
 <li>Skip, reorder or add exercises as you go.</li>
-<li>Scroll down for each exercise’s muscles, pictures, video, instructions, tips and links.</li></ul>
+<li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips and links.</li></ul>
 <h4>Between workouts</h4><ul>
-<li>Look back through your history and fix mistakes.</li>
 <li>Browse your exercises and see which muscles each one works.</li>
+<li>Look back through your history for each exercise.</li>
+<li>Edit your history to fix mistakes.</li>
 <li>Create and edit your own exercises and routines.</li>
 <li>Save backups, and import or export spreadsheets.</li></ul>
 <p>Once installed, it works without an internet connection. Only videos and web links need one.</p>`,
@@ -29,12 +30,15 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'what-not',
         question: `What doesn’t this app do?`,
         answer: `<h4>Left out on purpose</h4><ul>
-<li><b>No coaching or set progressions.</b> It shows what you did last time. You decide when to add weight, change reps or take a break.</li>
-<li><b>No account and no cloud.</b> Your data stays on your phone, so you make your own backups, and phones don’t sync with each other.</li>
+<li><b>No coaching or set progressions.</b> You decide when to add weight, change reps or take a break.</li>
+<li><b>No notifications or reminders on your phone.</b> You are in charge of when you exercise.</li>
 <li><b>No ads, tracking or social features.</b></li>
-<li><b>No calories, meals or body measurements.</b> It tracks lifting only.</li></ul>
+<li><b>No calories, meals or body measurements.</b> It tracks exercise only.</li></ul>
 <h4>Not there now, but could be added</h4><ul>
-<li>A rest timer</li><li>Workout reminders</li><li>A link to Apple Health, Health Connect or a watch</li></ul>
+<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with other exercises like running, swimming, sports, etc.</li>
+<li><b>No account and no cloud.</b> Your data stays on your phone, so you make your own backups, and phones don’t sync with each other. Implementing account login for syncing would have added additional complexity and potential security issues. Automatically synced backups would be nice, so this may be added as an option in the future.</li>
+<li>A link to Apple Health, Health Connect or a watch</li>
+<li>A rest timer</li></ul>
 <p>Missing something you want? See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>`,
       },
       {
@@ -75,9 +79,9 @@ export const FAQ: { title: string; questions: Question[] }[] = [
       },
       {
         id: 'look',
-        question: `Can I switch to kilograms, or change how the app looks?`,
+        question: `Can I change how the app looks?`,
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
-<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set</li>
+<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li>
 <li>Victory pictures, shown when you finish a routine</li></ul>`,
       },
