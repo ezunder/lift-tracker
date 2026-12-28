@@ -55,6 +55,7 @@
     gap: 10px;
     align-items: center;
     padding: 14px;
+    color: var(--gold);
     font-weight: 700;
     line-height: 1.35;
     cursor: pointer;
@@ -80,7 +81,7 @@
   }
   .answer :global(h4) {
     margin: 14px 0 4px;
-    color: var(--gold);
+    color: var(--green-text);
     font-size: 0.95rem;
   }
   .answer :global(p) {
