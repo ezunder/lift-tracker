@@ -4,6 +4,11 @@
 
   let { text, label }: { text: string; /** What the text is, for screen readers: "instructions". */ label: string } = $props();
 
+  /** The band exercises' instructions start their lines with these. They're underlined, to stand out. */
+  const HEADERS = /^(Anchor|Bands|Body Positioning|Movement)(?=:)/gim;
+  /** The text in pieces: every second one is a header. */
+  const parts = $derived(text.split(HEADERS));
+
   const LINES = 8;
   let el = $state<HTMLElement>();
   let long = $state(false);
@@ -24,7 +29,7 @@
   }
 </script>
 
-<div class="text" class:closed={long && !open} style:--lines={LINES} bind:this={el}>{text}</div>
+<div class="text" class:closed={long && !open} style:--lines={LINES} bind:this={el}>{#each parts as part, i}{#if i % 2}<u>{part}</u>{:else}{part}{/if}{/each}</div>
 {#if long}
   <button class="more" aria-expanded={open} aria-label="{open ? 'Show less' : 'Show more'} of the {label}" onclick={toggle}>
     {open ? 'Show less ▴' : 'Show more ▾'}
@@ -38,6 +43,9 @@
     line-height: 1.55;
     color: var(--text-2);
     scroll-margin-top: 48px;
+  }
+  u {
+    text-underline-offset: 3px;
   }
   .closed {
     max-height: calc(var(--lines) * 1.55em);
