@@ -11,6 +11,7 @@
   import type { Exercise } from '../lib/types.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import BodyDiagram from './BodyDiagram.svelte';
+  import Dropdown from './Dropdown.svelte';
   import ExerciseGuide from './ExerciseGuide.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
 
@@ -228,9 +229,7 @@
         }}
         onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
-      <select class="input" aria-label="Order" value={sort} onchange={(e) => sortBy(e.currentTarget.value as ExerciseSort)}>
-        {#each SORTS as s (s.id)}<option value={s.id}>{s.label}</option>{/each}
-      </select>
+      <Dropdown label="Order" value={sort} options={SORTS} onPick={sortBy} />
     </div>
     {#if onEdit && hiddenCount > 0}
       <label class="show-hidden"><input type="checkbox" bind:checked={showHidden} /> Show {hiddenCount} hidden</label>

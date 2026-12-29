@@ -9,6 +9,8 @@ import { answer } from './dialog.svelte.ts';
 
 interface Layer {
   close: () => void;
+  /** A small menu over the screen, rather than a screen of its own. */
+  menu: boolean;
 }
 
 const stack: Layer[] = [];
@@ -23,12 +25,13 @@ let skipGuard = false;
 let closed: (() => void) | null = null;
 let closing: Promise<void> | null = null;
 
-/** How many layers are open; 0 is the start screen. */
+/** How many layers are open, leaving out small menus; 0 is the start screen. */
 export const nav = $state({ depth: 0 });
+const countLayers = () => (nav.depth = stack.filter((l) => !l.menu).length);
 
-export function openLayer(close: () => void): void {
-  stack.push({ close });
-  nav.depth = stack.length;
+export function openLayer(close: () => void, menu = false): void {
+  stack.push({ close, menu });
+  countLayers();
   history.pushState({ layer: stack.length }, '');
 }
 
@@ -79,7 +82,7 @@ addEventListener('popstate', async () => {
   }
   skipGuard = false;
   stack.pop();
-  nav.depth = stack.length;
+  countLayers();
   top.close();
   closed?.();
 });

@@ -2,6 +2,9 @@
   import { defaultChartViews, kindInfo, MAX_CHART_VIEWS, VIEW_KINDS, viewKey, viewLabel, type ChartView, type ChartViewKind } from '../lib/chartViews.ts';
   import { ask } from '../lib/dialog.svelte.ts';
   import { prefs, saveChartViews } from '../lib/prefs.svelte.ts';
+  import Dropdown from './Dropdown.svelte';
+
+  const KINDS = VIEW_KINDS.map((k) => ({ id: k.kind, label: k.label }));
 
   const views = $derived(prefs.chartViews.views);
   const first = $derived(prefs.chartViews.first);
@@ -34,9 +37,7 @@
     {@const k = kindInfo(v.kind)}
     <div class="view">
       <button class="star" class:on={i === first} aria-pressed={i === first} aria-label="Open {viewLabel(v)} first" onclick={() => saveChartViews({ views, first: i })}>{i === first ? '★' : '☆'}</button>
-      <select aria-label="View {i + 1}" value={v.kind} onchange={(e) => setKind(i, e.currentTarget.value as ChartViewKind)}>
-        {#each VIEW_KINDS as o (o.kind)}<option value={o.kind}>{o.label}</option>{/each}
-      </select>
+      <div class="kind"><Dropdown label="View {i + 1}" value={v.kind} options={KINDS} onPick={(kind) => setKind(i, kind)} /></div>
       <div class="stepper">
         {#if v.kind !== 'all'}
           <button aria-label="Fewer, {viewLabel(v)}" onclick={() => change(i, { ...v, n: v.n - 1 })} disabled={v.n <= k.min}>−</button>
@@ -82,15 +83,9 @@
     color: var(--red);
     font-size: 1rem;
   }
-  select {
+  .kind {
     flex: 1;
     min-width: 0;
-    height: 40px;
-    padding: 0 6px;
-    border-radius: 10px;
-    border: 1px solid var(--line-2);
-    background: var(--panel-2);
-    color: var(--text);
   }
   .stepper {
     flex: none;
