@@ -41,6 +41,25 @@ export function parseLinks(text: string): Link[] {
 /** Back to text, one link per line. */
 export const linksText = (links: Link[]) => links.map((l) => [l.label, l.url].filter(Boolean).join(' ')).join('\n');
 
+export type LinkKind = 'video' | 'web' | 'journal';
+
+const VIDEO_LABEL = /^video:\s*/i;
+
+function linkKind({ url, label }: Link): LinkKind {
+  return VIDEO_LABEL.test(label) || /^(youtu\.be|((m|music)\.)?youtube(-nocookie)?\.com|(player\.)?vimeo\.com)$/.test(siteName(url)) ? 'video' : 'web';
+}
+
+/**
+ * Links in the order they're shown: articles, then videos, each from A to Z. The icon says which ones
+ * are videos, so a title's "Video:" is left out.
+ */
+export function sortedLinks(text: string, journals = false): (Link & { kind: LinkKind })[] {
+  const shown = (l: Link) => l.label || siteName(l.url);
+  return parseLinks(text)
+    .map((l) => ({ ...l, kind: journals ? ('journal' as const) : linkKind(l), label: l.url ? l.label.replace(VIDEO_LABEL, '') : l.label }))
+    .sort((a, b) => Number(a.kind === 'video') - Number(b.kind === 'video') || shown(a).localeCompare(shown(b), undefined, { numeric: true, sensitivity: 'base', ignorePunctuation: true }));
+}
+
 /** "muscleandstrength.com" for showing a link. */
 export function siteName(url: string): string {
   try {

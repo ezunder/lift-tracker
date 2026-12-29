@@ -7,6 +7,7 @@
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
   import type { Exercise } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
+  import LinkList from './LinkList.svelte';
   import LongText from './LongText.svelte';
 
   /** Show it inside {#key exercise.id}, so each exercise starts fresh. */
@@ -129,32 +130,14 @@
 {#if links.length > 0}
   <section>
     <h3>{links.length > 1 ? 'Links' : 'Link'}</h3>
-    {#each links as l, i (i)}
-      {#if l.url}
-        <a class="list-row site" href={l.url} target="_blank" rel="noopener noreferrer">
-          <span class="grow">{l.label || siteName(l.url)}</span><span aria-hidden="true">↗</span>
-        </a>
-      {:else}
-        <p class="plain">{l.label}</p>
-      {/if}
-    {/each}
+    <LinkList text={exercise.url} />
   </section>
 {/if}
 
 {#if reading.length > 0}
   <section>
     <h3>Further Reading</h3>
-    <ul class="reading">
-      {#each reading as l, i (i)}
-        <li>
-          {#if l.url}
-            <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label || siteName(l.url)}</a>
-          {:else}
-            {l.label}
-          {/if}
-        </li>
-      {/each}
-    </ul>
+    <LinkList text={exercise.furtherReading ?? ''} journals />
   </section>
 {/if}
 
@@ -262,23 +245,6 @@
     color: var(--blue);
     display: inline-block;
     padding: 6px;
-  }
-  .plain {
-    margin: 6px 0;
-    color: var(--text-2);
-  }
-  .reading {
-    margin: 0;
-    padding-left: 20px;
-    color: var(--text-2);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-  .reading a {
-    display: block;
-    padding: 6px 0;
-    color: var(--blue);
-    overflow-wrap: anywhere;
   }
   .site {
     color: var(--text);
