@@ -111,6 +111,13 @@
     reading = ex;
     openLayer(() => (reading = null));
   }
+  let pageEl = $state<HTMLElement>();
+  /** To the next or previous exercise in the list, in its current order. The list follows, for going back to it. */
+  function readStep(delta: 1 | -1) {
+    reading = order[(index + delta + order.length) % order.length];
+    choose(reading);
+    pageEl?.scrollTo(0, 0);
+  }
   async function startRead(ex: Exercise) {
     await goBack();
     onStart?.(ex);
@@ -350,11 +357,11 @@
 {#if reading}
   {@const ex = reading}
   <div class="reading" role="dialog" aria-modal="true" aria-label="How to do {ex.name}">
-    <div class="page">
+    <div class="page" bind:this={pageEl}>
       <div class="screen">
-        <ScreenHeader title="HOW TO DO IT" backLabel="Back" />
-        <h2>{ex.name}</h2>
-        <ExerciseGuide exercise={ex} />
+        <ScreenHeader title="HOW TO DO IT" backLabel="Back" onStep={order.length > 1 ? readStep : undefined} />
+        <h2 aria-live="polite">{ex.name}</h2>
+        {#key ex.id}<ExerciseGuide exercise={ex} />{/key}
       </div>
     </div>
     <div class="start">{@render startButton(() => startRead(ex))}</div>
