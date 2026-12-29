@@ -1,11 +1,12 @@
 <script lang="ts">
   import ScreenHeader from './ScreenHeader.svelte';
-  import { ask, askDiscard, tell } from '../lib/dialog.svelte.ts';
+  import { confirmBig } from '../lib/bigNumber.ts';
+  import { ask, askDiscard, dialog, tell } from '../lib/dialog.svelte.ts';
   import { onMount, untrack } from 'svelte';
   import { closeOnEnter } from '../lib/dom.ts';
   import { saveEntry } from '../lib/edit.ts';
   import { fmtDateTime, fmtNum } from '../lib/format.ts';
-  import type { Session } from '../lib/history.ts';
+  import { getSessions, type Session } from '../lib/history.ts';
   import { NOTE_MAX } from '../lib/notes.ts';
   import { setLeaveGuard } from '../lib/nav.svelte.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
@@ -27,13 +28,23 @@
   const weighted = $derived(exercise.usesWeight !== false);
   const unit = $derived(exercise.measure === 'seconds' ? 'Seconds' : 'Reps');
 
+  /** Sets from other days, to notice an unusually big number. */
+  let otherSets: SetValues[] = [];
+  onMount(() => {
+    getSessions(exercise.id!).then((all) => (otherSets = all.filter((s) => s.at !== session.at).flatMap((s) => s.sets)));
+  });
+
   onMount(() => setLeaveGuard(() => !dirty || askDiscard()));
 
-  function setValue(e: Event & { currentTarget: HTMLInputElement }, i: number, key: 'weight' | 'reps') {
-    const v = parseFloat(e.currentTarget.value);
-    if (Number.isFinite(v) && v >= 0) sets[i][key] = key === 'reps' ? Math.round(v) : savedWeight(v);
-    // Show what will be saved, which may be rounded, or unchanged if the number made no sense.
-    e.currentTarget.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
+  async function setValue(e: Event & { currentTarget: HTMLInputElement }, i: number, key: 'weight' | 'reps') {
+    const input = e.currentTarget;
+    const typed = parseFloat(input.value);
+    if (Number.isFinite(typed) && typed >= 0) {
+      const v = key === 'reps' ? Math.round(typed) : savedWeight(typed);
+      if (await confirmBig(v, key, exercise, [...otherSets, ...session.sets], sets)) sets[i][key] = v;
+    }
+    // Show what will be saved, which may be rounded, or unchanged if the number wasn't used.
+    input.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
   }
 
   function addSet() {
@@ -42,6 +53,8 @@
   }
 
   async function save() {
+    // Not while a number is being asked about: it isn't in the sets yet.
+    if (dialog.open) return;
     // Nothing left of a day that only had a note.
     if (sets.length === 0 && !text.trim()) return remove();
     busy = true;

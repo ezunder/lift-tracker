@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { ask, tell } from '../lib/dialog.svelte.ts';
+  import { confirmBig } from '../lib/bigNumber.ts';
+  import { ask, dialog, tell } from '../lib/dialog.svelte.ts';
   import { untrack } from 'svelte';
   import { closeOnEnter } from '../lib/dom.ts';
   import { describeSets, fmtDate, fmtNum } from '../lib/format.ts';
@@ -169,11 +170,17 @@
     persist();
   }
 
-  function onNumber(e: Event & { currentTarget: HTMLInputElement }, saved: () => string, apply: (v: number) => void) {
-    const v = parseFloat(e.currentTarget.value);
-    if (Number.isFinite(v) && v >= 0) apply(v);
-    // Show what was saved, which may be rounded, or unchanged if the number made no sense.
-    e.currentTarget.value = saved();
+  async function onNumber(e: Event & { currentTarget: HTMLInputElement }, i: number, key: 'weight' | 'reps') {
+    const input = e.currentTarget;
+    const typed = parseFloat(input.value);
+    if (current && d.sets && Number.isFinite(typed) && typed >= 0) {
+      const v = key === 'weight' ? savedWeight(typed) : Math.round(typed);
+      const before = sessions.flatMap((s) => s.sets);
+      if (await confirmBig(v, key, current, before, d.sets)) key === 'weight' ? setWeight(i, v) : setReps(i, v);
+    }
+    // Show what was saved, which may be rounded, or unchanged if the number wasn't used.
+    const s = d.sets?.[i];
+    if (s) input.value = key === 'weight' ? fmtWeight(s.weight) : fmtNum(s.reps);
   }
 
   async function finishOrEnd() {
@@ -189,7 +196,8 @@
   }
 
   async function done() {
-    if (busy || !current || !d.sets) return;
+    // Not while a number is being asked about: it isn't in the sets yet.
+    if (busy || dialog.open || !current || !d.sets) return;
     busy = true;
     try {
       const sets = onScreen(d.sets);
@@ -398,7 +406,7 @@
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, () => fmtWeight(s.weight), (v) => setWeight(i, savedWeight(v)))}
+              onchange={(e) => onNumber(e, i, 'weight')}
             />
             <button aria-label="More weight, set {i + 1}" onclick={() => setWeight(i, stepWeight(s.weight, 1))}>+</button>
           </div>
@@ -415,7 +423,7 @@
               enterkeyhint="done"
               onfocus={(e) => e.currentTarget.select()}
               onkeydown={closeOnEnter}
-              onchange={(e) => onNumber(e, () => fmtNum(s.reps), (v) => setReps(i, v))}
+              onchange={(e) => onNumber(e, i, 'reps')}
             />
             <button aria-label="More, set {i + 1}" onclick={() => setReps(i, s.reps + repStep)}>+</button>
           </div>
