@@ -1,12 +1,13 @@
 export interface Question {
   id: string;
   question: string;
-  /** HTML written here, never user text. A button with data-question opens another question. */
+  /** HTML written here, never user text. A button with data-question goes to another question, or a group of them. */
   answer: string;
 }
 
-export const FAQ: { title: string; questions: Question[] }[] = [
+export const FAQ: { id: string; title: string; questions: Question[] }[] = [
   {
+    id: 'start-here',
     title: `Start here`,
     questions: [
       {
@@ -15,10 +16,10 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         answer: `<p>Lift Tracker is an exercise database and workout logger for your phone. It walks you through each exercise while you record your sets.</p>
 <h4>During a workout</h4><ul>
 <li>See a chart of your previous work for each exercise.</li>
-<li>Log weight and reps for each set. Some exercises will log seconds instead of reps for holds like a plank.</li>
+<li>Log weight and reps for each set. Some exercises will use seconds instead of reps if they have holds, like a plank for example.</li>
 <li>Write a note, such as "left shoulder pain", and see it the next time you do that exercise.</li>
 <li>Skip, reorder or add exercises as you go.</li>
-<li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips and links.</li></ul>
+<li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips and further reading.</li></ul>
 <h4>Between workouts</h4><ul>
 <li>Browse your exercises and see which muscles each one works.</li>
 <li>Look back through your history for each exercise.</li>
@@ -31,12 +32,12 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         id: 'what-not',
         question: `What doesn’t this app do?`,
         answer: `<h4>Left out on purpose</h4><ul>
-<li><b>No coaching or set progressions.</b> You decide when to add weight, change reps or take a break. For general tips, see <b>Workout advice</b> on this page.</li>
+<li><b>No coaching or set progressions.</b> You decide when to add weight, change reps or take a break. For general tips, see <button type="button" data-question="workout-advice">Workout advice</button> on this page.</li>
 <li><b>No notifications or reminders on your phone.</b> You are in charge of when you exercise.</li>
 <li><b>No ads, tracking or social features.</b></li>
 <li><b>No calories, meals or body measurements.</b> It tracks exercise only.</li></ul>
 <h4>Not there now, but could be added</h4><ul>
-<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with other exercises like running, swimming, and other activities.</li>
+<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with exercises like running, swimming, and other activities.</li>
 <li><b>No account and no cloud.</b> Your data stays on your phone, so you make your own backups, and phones don’t sync with each other. Implementing account login for syncing would have added additional complexity and potential security issues. Automatically synced backups would be nice, so this may be added as an option in the future.</li>
 <li>A link to Apple Health, Health Connect or a watch</li>
 <li>A rest timer</li></ul>
@@ -49,11 +50,12 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li><b>iPhone:</b> open the app’s web page in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
 <li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p><b>2. Add your exercises.</b> The app starts empty. Import a spreadsheet, restore a backup file, or make your own in <b>Settings › Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
-<p><b>3. Make a routine</b> in <b>Settings › Routines</b>, if your file didn’t include any. Then tap it on the home screen to start.</p>`,
+<p><b>3. Make a routine</b> in <b>Settings › Routines</b>, if your file didn’t include any. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
       },
     ],
   },
   {
+    id: 'using-the-app',
     title: `Using the app`,
     questions: [
       {
@@ -129,6 +131,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
+    id: 'workout-advice',
     title: `Workout advice`,
     questions: [
       {
@@ -139,7 +142,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Finish each set feeling like you could do two or three more.</li>
 <li>For a new exercise, spend the first few workouts learning the movement. The weight can wait.</li></ul>
 <p>Your muscles can get stronger faster than your tendons and joints do. A weight that feels easy to your muscles can still be too much for a shoulder or elbow, so give them time to catch up.</p>
-<p class="tip">Too light costs you a workout or two. Too heavy can cost you weeks.</p>`,
+<p class="tip">Too light costs you a workout or two. Too heavy can cost you weeks or even months.</p>`,
       },
       {
         id: 'weight-add',
@@ -172,7 +175,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
 <li>Next time, try less weight, a smaller movement or an easier exercise for the same muscles.</li>
 <li>If it still hurts, leave that exercise out until it doesn’t.</li>
 <li>Write a note, so you remember next time.</li></ul>
-<p class="tip">Sprains and strains slow you down far more than caution does. Skipping one exercise today costs you almost nothing. An injury can cost you weeks.</p>`,
+<p class="tip">Sprains and strains slow you down far more than caution does. Skipping one exercise today costs you almost nothing. An injury can cost you weeks or even months.</p>`,
       },
       {
         id: 'form',
@@ -191,7 +194,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
         answer: `<p>The best routine is one you’ll keep doing. Regular, simple workouts beat a perfect plan you give up on.</p><ul>
 <li><b>Warm up.</b> Move around for a few minutes, then do a light set of your first exercise.</li>
 <li><b>Work your whole body.</b> Try to train each major muscle group about twice a week, including your legs and back.</li>
-<li><b>Balance pushing and pulling.</b> For every press, do a row or something similar. It helps keep your shoulders happy.</li>
+<li><b>Balance pushing and pulling.</b> For every press, do a row or something similar. This can help prevent shoulder pain.</li>
 <li><b>Do the hardest exercises first,</b> while you’re fresh.</li>
 <li><b>Two or three sets of 8 to 12 reps</b> is a good place to start for most exercises.</li>
 <li><b>Rest between sets.</b> One to two minutes is usually enough. Take longer for heavy sets.</li>
@@ -222,6 +225,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
+    id: 'exercises-and-pictures',
     title: `Exercises and pictures`,
     questions: [
       {
@@ -255,6 +259,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
+    id: 'your-data',
     title: `Your data`,
     questions: [
       {
@@ -277,6 +282,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
+    id: 'behind-the-app',
     title: `Behind the app`,
     questions: [
       {
@@ -306,6 +312,7 @@ export const FAQ: { title: string; questions: Question[] }[] = [
     ],
   },
   {
+    id: 'troubleshooting',
     title: `Troubleshooting`,
     questions: [
       {

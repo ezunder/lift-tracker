@@ -2,14 +2,14 @@
   import { FAQ } from '../lib/faq.ts';
   import ScreenHeader from './ScreenHeader.svelte';
 
-  /** A link inside an answer to another question opens that one. */
+  /** A link inside an answer opens another question, or goes to the heading of a group of them. */
   function follow(e: MouseEvent) {
     const id = (e.target as HTMLElement).closest<HTMLElement>('[data-question]')?.dataset.question;
     const el = id && document.getElementById(`faq-${id}`);
     if (!el) return;
-    (el as HTMLDetailsElement).open = true;
+    if (el instanceof HTMLDetailsElement) el.open = true;
     el.scrollIntoView({ block: 'start' });
-    el.querySelector('summary')?.focus({ preventScroll: true });
+    (el.querySelector('summary') ?? el).focus({ preventScroll: true });
   }
 </script>
 
@@ -17,7 +17,7 @@
   <ScreenHeader title="Help" />
 
   {#each FAQ as group (group.title)}
-    <h2>{group.title}</h2>
+    <h2 id="faq-{group.id}" tabindex="-1">{group.title}</h2>
     <div class="group">
       {#each group.questions as q (q.id)}
         <details id="faq-{q.id}">
@@ -37,6 +37,8 @@
     letter-spacing: 0.6px;
     color: var(--cyan);
     margin: 22px 0 8px;
+    scroll-margin-top: 12px;
+    outline: none;
   }
   .group {
     background: var(--panel);

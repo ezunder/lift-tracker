@@ -102,13 +102,18 @@
 </div>
 
 <style>
+  /* Stays at the top while the routines scroll. It also covers the gap above it, beside the phone's status bar. */
   .home-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin: 4px 0 18px;
-    padding-bottom: 10px;
+    margin: calc(-12px - env(safe-area-inset-top)) -14px 18px;
+    padding: calc(16px + env(safe-area-inset-top)) 14px 10px;
     border-bottom: 1px solid var(--line);
   }
   h1 {

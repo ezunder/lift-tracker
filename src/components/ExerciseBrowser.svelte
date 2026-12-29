@@ -264,7 +264,7 @@
 
     {#if onStart && current && !typing}
       <div class="start">
-        <button class="btn" onclick={() => read(current)}>How to do it</button>
+        <button class="btn btn-primary" onclick={() => read(current)}>How to do it</button>
         {@render startButton(() => onStart(current))}
       </div>
     {/if}
