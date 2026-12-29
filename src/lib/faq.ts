@@ -19,7 +19,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li>Log weight and reps for each set. Some exercises will use seconds instead of reps if they have holds, like a plank for example.</li>
 <li>Write a note, such as "left shoulder pain", and see it the next time you do that exercise.</li>
 <li>Skip, reorder or add exercises as you go.</li>
-<li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips and further reading.</li></ul>
+<li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips, links and further reading.</li></ul>
 <h4>Between workouts</h4><ul>
 <li>Browse your exercises and see which muscles each one works.</li>
 <li>Look back through your history for each exercise.</li>
@@ -233,7 +233,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I add or change exercises?`,
         answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
 <h4>1. Edit in the app</h4>
-<p>Go to <b>Settings › Exercises</b>. Tap an exercise to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video and links.</p>
+<p>Go to <b>Settings › Exercises</b>. Tap an exercise to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
 <h4>2. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>

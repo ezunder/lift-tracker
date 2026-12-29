@@ -279,8 +279,8 @@
   </label>
 
   <label class="field">
-    <span>Web links (one per line, with a title first if you like)</span>
-    <textarea class="input links" rows="2" bind:value={f.url} placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <span>Links: web articles and more videos (one per line: title, then link)</span>
+    <textarea class="input links" rows="3" bind:value={f.url} placeholder="Article title https://" autocomplete="off" spellcheck="false"></textarea>
   </label>
 
   <label class="field">
@@ -289,8 +289,8 @@
   </label>
 
   <label class="field">
-    <span>Further reading (one per line: title, then link)</span>
-    <textarea class="input links" rows="3" bind:value={f.furtherReading} placeholder="Article title https://" autocomplete="off" spellcheck="false"></textarea>
+    <span>Further reading: journal articles (one per line: title, then link)</span>
+    <textarea class="input links" rows="3" bind:value={f.furtherReading} placeholder="Study title https://" autocomplete="off" spellcheck="false"></textarea>
   </label>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}

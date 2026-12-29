@@ -8,11 +8,13 @@ export interface Exercise {
   defaultReps: number[];
   instructions: string;
   tips: string;
+  /** Web articles and more videos, one per line: a title, then its link. */
   url: string;
+  /** The main video. */
   youtubeUrl: string;
   /** An always-shown note from before workout notes. No longer offered once it's empty. */
   notes: string;
-  /** Sources and articles, one per line: a title, then its link. Missing in older data. */
+  /** Journal articles, one per line: a title, then its link. Missing in older data. */
   furtherReading?: string;
   hidden: boolean;
   /**

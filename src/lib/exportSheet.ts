@@ -54,13 +54,13 @@ export function templateWorkbook(): Blob {
     ['default_reps', 'One number per set, separated by commas: 12, 10, 8'],
     ['instructions', 'The steps. For a new line in a cell, press Alt+Enter (Option+Return on a Mac).'],
     ['tips', 'Extra advice.'],
-    ['url', 'Web links, one per line. You can put a title before each link.'],
+    ['url', 'Web articles and more videos, one per line: title, then link.'],
     ['youtube_url', 'One YouTube link.'],
     ['hidden', 'yes to hide the exercise. Otherwise leave it empty.'],
     ['uses_weight', 'no for bodyweight exercises. Otherwise yes.'],
     ['primary_muscles', `Shown in red on the diagram, separated by commas. Choose from: ${musclesText(MUSCLES.map((m) => m.id))}`],
     ['secondary_muscles', 'Shown in amber. Same choices.'],
-    ['further_reading', 'Articles, one per line: title, then link.'],
+    ['further_reading', 'Journal articles, one per line: title, then link.'],
   ]);
   wsHelp['!cols'] = [{ wch: 20 }, { wch: 100 }];
   const wb = XLSX.utils.book_new();
