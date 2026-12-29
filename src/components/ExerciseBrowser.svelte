@@ -61,6 +61,7 @@
   const current = $derived(order[index]);
 
   async function showCurrent() {
+    stopList();
     await tick();
     listEl?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   }
@@ -73,7 +74,14 @@
   }
 
   /** Previous or next exercise, going round from the last to the first. */
-  const step = (delta: number) => choose(order[(index + delta + order.length) % order.length], delta);
+  function step(delta: 1 | -1) {
+    const to = (index + delta + order.length) % order.length;
+    if (to === index) return;
+    const move = planListMove(to, delta);
+    direction = delta;
+    chosen = order[to].id;
+    move();
+  }
 
   /** A tap on a row picks it. In Settings, a tap on the picked row (the one with Edit) opens it. */
   function tapRow(ex: Exercise) {
@@ -109,13 +117,14 @@
   }
 
   // Arrows, swipes and taps on the list slide the old figure out and the new one in.
+  const SLIDE_MS = 240;
   /** 1: the next figure comes in from the right. -1: the previous one, from the left. 0: no slide. */
   let direction = 0;
   /** How far a finger has dragged the figure sideways. */
   let drag = $state(0);
   let dragging = $state(false);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = () => (direction && !calm.matches ? 240 : 0);
+  const duration = () => (direction && !calm.matches ? SLIDE_MS : 0);
 
   function slideIn(_: Element) {
     const from = direction * 100;
@@ -125,6 +134,71 @@
     const to = -direction * 100;
     const start = released;
     return { duration: duration(), easing: cubicOut, css: (t: number, u: number) => `transform: translateX(calc(${start * t}px + ${to * u}%))` };
+  }
+
+  // The other way round: arrows and swipes on the figure move the list to the new exercise.
+  /** The highlight while it glides from one row to the next. */
+  let glide = $state<{ y: number; h: number } | null>(null);
+  let frame = 0;
+  /** The old view of the list, sliding away. */
+  let leaving: HTMLElement | null = null;
+
+  /** Ends any movement at once. */
+  function stopList() {
+    cancelAnimationFrame(frame);
+    glide = null;
+    leaving?.remove();
+    leaving = null;
+    listEl?.getAnimations().forEach((a) => a.cancel());
+  }
+  $effect(() => stopList);
+
+  /**
+   * Measures the list before the exercise changes. Returns what to do just after. The list scrolls to put
+   * the new row in the middle, and the highlight glides to it. A move too far for that, or going round
+   * from one end to the other, slides the whole list instead, up or down to match the figure.
+   */
+  function planListMove(to: number, delta: 1 | -1): () => void {
+    const list = listEl;
+    const rows = list?.querySelectorAll<HTMLElement>('.list-row');
+    if (!list || !rows?.[to] || calm.matches) return showCurrent;
+    const row = { y: rows[to].offsetTop, h: rows[to].offsetHeight };
+    const start = glide ?? { y: rows[index].offsetTop, h: rows[index].offsetHeight };
+    stopList();
+    const top = list.scrollTop;
+    const goal = Math.max(0, Math.min(row.y + row.h / 2 - list.clientHeight / 2, list.scrollHeight - list.clientHeight));
+    const around = Math.sign(to - index) !== delta;
+
+    if (around || Math.abs(goal - top) > list.clientHeight) {
+      const way = around ? delta : Math.sign(goal - top);
+      const old = list.cloneNode(true) as HTMLElement;
+      old.inert = true;
+      old.classList.add('leaving');
+      list.after(old);
+      old.scrollTop = top;
+      leaving = old;
+      return async () => {
+        await tick();
+        if (leaving !== old) return;
+        list.scrollTop = goal;
+        const timing = { duration: SLIDE_MS, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'both' } as const;
+        old.animate({ transform: ['none', `translateY(${-way * 100}%)`] }, timing);
+        const arrive = list.animate({ transform: [`translateY(${way * 100}%)`, 'none'] }, timing);
+        arrive.onfinish = stopList;
+      };
+    }
+
+    return () => {
+      glide = start;
+      const began = performance.now();
+      const next = (now: number) => {
+        const t = cubicOut(Math.max(0, Math.min(1, (now - began) / SLIDE_MS)));
+        list.scrollTop = top + (goal - top) * t;
+        glide = t < 1 ? { y: start.y + (row.y - start.y) * t, h: start.h + (row.h - start.h) * t } : null;
+        if (glide) frame = requestAnimationFrame(next);
+      };
+      frame = requestAnimationFrame(next);
+    };
   }
 
   // A sideways swipe on the figure or the names changes the exercise.
@@ -155,7 +229,7 @@
     dragging = false;
     drag = 0;
   }
-  function arrow(delta: number) {
+  function arrow(delta: 1 | -1) {
     released = 0;
     step(delta);
   }
@@ -236,7 +310,8 @@
     {/if}
 
     <!-- Keeps the search box focused until a tap lands, so the row doesn't move out from under it. -->
-    <div class="list" role="presentation" bind:this={listEl} onmousedown={(e) => typing && e.preventDefault()}>
+    <div class="list-box">
+    <div class="list" class:gliding={glide} role="presentation" bind:this={listEl} onmousedown={(e) => typing && e.preventDefault()} ontouchstart={stopList} onwheel={stopList}>
       {#each sections as sec (sec.name)}
         {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
         {#each sec.list as ex (ex.id)}
@@ -259,6 +334,8 @@
       {:else}
         <p class="muted none">{search.trim() ? `No exercises match "${search.trim()}".` : 'All your exercises are hidden.'}</p>
       {/each}
+      {#if glide}<div class="glider" style:transform="translateY({glide.y}px)" style:height="{glide.h}px"></div>{/if}
+    </div>
     </div>
 
     {#if onStart && current && !typing}
@@ -395,10 +472,20 @@
   .swatch.secondary {
     background: var(--muscle-secondary);
   }
-  .list {
+  .list-box {
+    position: relative;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
+  }
+  .list {
+    position: relative;
+    height: 100%;
     overflow-y: auto;
+  }
+  .list:global(.leaving) {
+    position: absolute;
+    inset: 0;
   }
   .find {
     display: grid;
@@ -493,5 +580,21 @@
   .list-row.on {
     border-color: var(--blue);
     background: var(--info-bg);
+  }
+  /* While the highlight glides, it stands in for the picked row's own. See-through, so names show under it. */
+  .gliding .list-row.on {
+    border-color: var(--line);
+    background: var(--panel);
+  }
+  .glider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    border: 1px solid var(--blue);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+    pointer-events: none;
   }
 </style>
