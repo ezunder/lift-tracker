@@ -81,7 +81,12 @@
     <UpdateNote />
     <BackupReminder />
 
-    <p class="prompt">Select your workout:</p>
+    <!-- Above the routines, so it's in view however many there are. -->
+    <div class="other-row">
+      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
+    </div>
+
+    <p class="prompt">Workout routines:</p>
     <RoutineList routines={homeRoutines} disabled={!!draft} onStart={onStartRoutine} />
 
     {#if hasOthers}
@@ -92,9 +97,6 @@
       <p class="muted center">No routines yet. Make one in Settings, under Routines.</p>
     {/if}
 
-    <div class="other-row">
-      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
-    </div>
     {#if draft}
       <p class="muted small center">Finish or discard the workout in progress to start another.</p>
     {/if}
@@ -175,6 +177,8 @@
     margin: 20px 0 20px;
   }
   .exercises {
+    display: block;
+    margin-top: 14px;
     padding: 14px 12px;
     font-size: 1.15rem;
   }
