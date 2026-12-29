@@ -114,10 +114,39 @@
   let pageEl = $state<HTMLElement>();
   /** To the next or previous exercise in the list, in its current order. The list follows, for going back to it. */
   function readStep(delta: 1 | -1) {
-    reading = order[(index + delta + order.length) % order.length];
+    const to = (index + delta + order.length) % order.length;
+    if (to === index) return;
+    readDirection = delta;
+    readTop = pageEl?.scrollTop ?? 0;
+    reading = order[to];
     choose(reading);
     pageEl?.scrollTo(0, 0);
   }
+  /** Which way the page slides, like direction below. */
+  let readDirection: 1 | -1 = 1;
+  /** How far down the old page was, so it stays at that height while it slides away. */
+  let readTop = 0;
+  const readDuration = () => (calm.matches ? 0 : SLIDE_MS);
+  function pageIn(_: Element) {
+    const from = readDirection * 100;
+    return { duration: readDuration(), easing: cubicOut, css: (_t: number, u: number) => `transform: translateX(${from * u}%)` };
+  }
+  function pageOut(_: Element) {
+    const to = -readDirection * 100;
+    const start = released;
+    const top = readTop;
+    return { duration: readDuration(), easing: cubicOut, css: (t: number, u: number) => `transform: translate(calc(${start * t}px + ${to * u}%), ${-top}px)` };
+  }
+  /** Zoomed in with two fingers: moving sideways looks around the page, so it doesn't swipe. */
+  let zoomed = $state(false);
+  $effect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const check = () => (zoomed = view.scale > 1.01);
+    check();
+    view.addEventListener('resize', check);
+    return () => view.removeEventListener('resize', check);
+  });
   async function startRead(ex: Exercise) {
     await goBack();
     onStart?.(ex);
@@ -208,7 +237,7 @@
     };
   }
 
-  // A sideways swipe on the figure or the names changes the exercise.
+  // A sideways swipe on the figure, the names or the "How to do it" page changes the exercise.
   let from: { x: number; y: number } | null = null;
   /** Where the finger let go, so the old figure slides on from there. */
   let released = 0;
@@ -229,16 +258,20 @@
     stopDrag();
     if (Math.abs(dx) > 40) {
       released = dx;
-      step(dx < 0 ? 1 : -1);
+      (reading ? readStep : step)(dx < 0 ? 1 : -1);
     }
   }
   function stopDrag() {
     dragging = false;
     drag = 0;
   }
+  function touchCancel() {
+    from = null;
+    stopDrag();
+  }
   function arrow(delta: 1 | -1) {
     released = 0;
-    step(delta);
+    (reading ? readStep : step)(delta);
   }
 </script>
 
@@ -275,7 +308,7 @@
         <button class="btn arrow" aria-label="Next exercise" onclick={() => arrow(1)}>›</button>
       </div>
 
-      <div class="body-row" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={() => ((from = null), stopDrag())}>
+      <div class="body-row" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={touchCancel}>
         {#key current}
           <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
             <div class="muscles">
@@ -357,11 +390,27 @@
 {#if reading}
   {@const ex = reading}
   <div class="reading" role="dialog" aria-modal="true" aria-label="How to do {ex.name}">
-    <div class="page" bind:this={pageEl}>
+    <div
+      class="page"
+      class:zoomed
+      role="presentation"
+      bind:this={pageEl}
+      ontouchstart={(e) => !zoomed && touchStart(e)}
+      ontouchmove={touchMove}
+      ontouchend={touchEnd}
+      ontouchcancel={touchCancel}
+    >
       <div class="screen">
-        <ScreenHeader title="HOW TO DO IT" backLabel="Back" onStep={order.length > 1 ? readStep : undefined} />
-        <h2 aria-live="polite">{ex.name}</h2>
-        {#key ex.id}<ExerciseGuide exercise={ex} />{/key}
+        <ScreenHeader title="HOW TO DO IT" backLabel="Back" onStep={order.length > 1 ? arrow : undefined} />
+        <p class="sr-only" aria-live="polite">{ex.name}</p>
+        <div class="sheets">
+          {#key ex.id}
+            <div class="sheet" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:pageIn out:pageOut>
+              <h2>{ex.name}</h2>
+              <ExerciseGuide exercise={ex} />
+            </div>
+          {/key}
+        </div>
       </div>
     </div>
     <div class="start">{@render startButton(() => startRead(ex))}</div>
@@ -563,6 +612,25 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+  .page.zoomed {
+    touch-action: auto;
+  }
+  /* Out to both edges of the screen. The old and new page share one spot while they slide. */
+  .sheets {
+    display: grid;
+    margin-inline: -14px;
+    overflow: clip;
+  }
+  .sheet {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding-inline: 14px;
+    transition: transform 0.2s ease-out;
+  }
+  .sheet.dragging {
+    transition: none;
   }
   .reading h2 {
     margin: 0 0 8px;
