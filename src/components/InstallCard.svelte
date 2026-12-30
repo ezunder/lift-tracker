@@ -43,6 +43,7 @@
       <p class="address big">{address}</p>
     {/if}
 
+    {#if phone}<p class="muted trouble">Trouble installing? Tap Help above.</p>{/if}
     <button class="skip" onclick={useInBrowser}>Use it in this browser instead</button>
   {/if}
 </div>
@@ -101,9 +102,14 @@
     font-size: 1.1rem;
     font-weight: 700;
   }
+  .trouble {
+    margin: 16px 0 0;
+    font-size: 0.88rem;
+    text-align: center;
+  }
   .skip {
     display: block;
-    margin: 14px auto 0;
+    margin: 8px auto 0;
     padding: 8px;
     background: none;
     border: none;

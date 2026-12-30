@@ -49,8 +49,24 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
 <li><b>iPhone:</b> open the app’s web page in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
 <li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
+<p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
 <p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Settings › Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
 <p><b>3. Make your own routines</b> in <b>Settings › Routines</b>. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
+      },
+      {
+        id: 'install-trouble',
+        question: `The app won’t install. What can I try?`,
+        answer: `<h4>Android: you tap Install and nothing happens</h4>
+<p>Give it a minute, then look for Lift Tracker with your other apps, not just on the home screen. If it isn’t there, try these in order:</p>
+<ol><li><b>Use a different browser.</b> Open the app’s web page in Samsung Internet, for example, and install it from that browser’s menu. This is the easiest fix.</li>
+<li><b>Update Chrome and restart your phone,</b> then try again.</li>
+<li><b>Last resort: clear Chrome’s storage.</b> In your phone’s settings, go to <b>Apps › Chrome › Storage</b> and clear its data. This has fixed Chrome when it wouldn’t install any web app.</li></ol>
+<p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
+<h4>iPhone: there’s no Add to Home Screen</h4><ul>
+<li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
+<li>In the Share menu, scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
+<h4>Still stuck?</h4>
+<p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
       },
     ],
   },

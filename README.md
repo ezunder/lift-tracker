@@ -26,7 +26,25 @@ Now open **Lift Tracker** from your home screen and tap **Start with basic exerc
 
 - **Install it before you add anything.** On an iPhone, the installed app keeps its data separate from Safari.
 - **Save a backup now and then.** Your workouts are stored only on your phone. Go to **Settings › Data**.
-- **Won't install in Chrome?** On Android, try the same steps in another browser, such as Samsung Internet.
+
+### If it won't install
+
+**Android: you tap Install and nothing happens**
+
+Give it a minute, then look for Lift Tracker with your other apps, not just on the home screen. If it isn't there, try these in order:
+
+1. **Use a different browser.** Open the link in Samsung Internet, for example, and install it from that browser's menu. This is the easiest fix.
+2. **Update Chrome and restart your phone,** then try again.
+3. **Last resort: clear Chrome's storage.** In your phone's settings, go to **Apps › Chrome › Storage** and clear its data. This has fixed Chrome when it wouldn't install any web app.
+
+> **Before you clear Chrome's storage:** it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you've been using Lift Tracker in Chrome, save a backup first.
+
+**iPhone: there's no Add to Home Screen**
+
+- Make sure you're in **Safari**. A page opened inside another app, such as Instagram or Facebook, may not offer it.
+- In the Share menu, scroll down past the row of apps. If it's still missing, tap **Edit Actions** at the bottom and add it.
+
+**Still stuck?** You can use the app without installing it: tap **Use it in this browser instead**, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.
 
 For everything else, tap **Help** in the app.
 
