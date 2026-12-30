@@ -6,7 +6,7 @@
   import { lastDoneByExercise } from '../lib/history.ts';
   import { hasMuscles, muscleLabel } from '../lib/muscles.ts';
   import { organize, SORTS, type ExerciseSort } from '../lib/organize.ts';
-  import { prefs, saveSort } from '../lib/prefs.svelte.ts';
+  import { prefs, saveSort, saveSwiped } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import BodyDiagram from './BodyDiagram.svelte';
@@ -194,6 +194,7 @@
   /** How far a finger has dragged the figure sideways. */
   let drag = $state(0);
   let dragging = $state(false);
+  const touchScreen = matchMedia('(any-pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = () => (direction && !calm.matches ? SLIDE_MS : 0);
 
@@ -293,6 +294,7 @@
     stopDrag();
     if (Math.abs(dx) > 40) {
       released = dx;
+      if (reading) saveSwiped();
       (reading ? readStep : step)(dx < 0 ? 1 : -1);
     }
   }
@@ -447,6 +449,7 @@
           {#key ex.id}
             <div class="sheet" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:pageIn out:pageOut>
               <h2><button class="name" aria-haspopup="dialog" onclick={openPicker}>{ex.name} <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" /></svg></button></h2>
+              {#if touchScreen && !prefs.swiped && order.length > 1}<p class="swipe-hint">‹ Swipe for more exercises ›</p>{/if}
               <!-- Starts fresh after an edit, to show new pictures. -->
               {#key ex}<ExerciseGuide exercise={ex} />{/key}
             </div>
@@ -754,6 +757,12 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .swipe-hint {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
   }
   .scrim {
     position: absolute;

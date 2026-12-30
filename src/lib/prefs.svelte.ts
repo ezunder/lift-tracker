@@ -38,6 +38,8 @@ export const prefs = $state({
   /** Remembered order of the History list, the exercise browser and Settings > Exercises. */
   historySort: 'group' as ExerciseSort,
   singleSort: 'group' as ExerciseSort,
+  /** Has swiped between exercises, so the hint about it isn't needed. */
+  swiped: false,
   /** The theme actually showing: "system" resolved to dark or light. */
   shown: 'dark' as 'dark' | 'light',
 });
@@ -60,6 +62,7 @@ export async function loadPrefs(): Promise<void> {
   prefs.bodyType = (await getKV('bodyType')) === 'female' ? 'female' : 'male';
   prefs.historySort = asSort(await getKV('historySort'));
   prefs.singleSort = asSort(await getKV('singleSort'));
+  prefs.swiped = (await getKV<boolean>('swiped')) === true;
   prefs.setColors = Array.isArray(colors) && colors.length > 0 ? colors : [...DEFAULT_SET_COLORS];
   prefs.chartViews = readChartViews(await getKV('chartViews'));
   prefs.weightUnit = (await getKV('weightUnit')) === 'kg' ? 'kg' : 'lb';
@@ -110,6 +113,12 @@ const asSort = (v: unknown): ExerciseSort => (v === 'name' || v === 'recent' ? v
 export async function saveSort(which: 'historySort' | 'singleSort', sort: ExerciseSort): Promise<void> {
   prefs[which] = sort;
   await setKV(which, sort);
+}
+
+export async function saveSwiped(): Promise<void> {
+  if (prefs.swiped) return;
+  prefs.swiped = true;
+  await setKV('swiped', true);
 }
 
 export async function saveKeepScreenOn(on: boolean): Promise<void> {
