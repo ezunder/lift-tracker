@@ -5,7 +5,9 @@
   import type { Draft } from '../lib/workout.ts';
   import BackupReminder from './BackupReminder.svelte';
   import UpdateNote from './UpdateNote.svelte';
+  import { install } from '../lib/install.svelte.ts';
   import ImportCard from './ImportCard.svelte';
+  import InstallCard from './InstallCard.svelte';
   import RoutineList from './RoutineList.svelte';
 
   let {
@@ -36,6 +38,8 @@
     onSettings: () => void;
   } = $props();
 
+  /** Only for a new user: anyone with exercises here already uses it in the browser. */
+  const askInstall = $derived(exercises.length === 0 && install.ask);
   const homeRoutines = $derived(routines.filter(isOnHome));
   const hasOthers = $derived(homeRoutines.length < routines.length);
 </script>
@@ -54,12 +58,16 @@
           </svg>
         </span>Help
       </button>
-      <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
-      <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
+      {#if !askInstall}
+        <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
+        <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
+      {/if}
     </nav>
   </header>
 
-  {#if exercises.length === 0}
+  {#if askInstall}
+    <InstallCard />
+  {:else if exercises.length === 0}
     <ImportCard {onImported} />
   {:else}
     {#if draft}

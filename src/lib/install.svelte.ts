@@ -1,0 +1,73 @@
+// The app is also a web page, so a new user first sees it in a browser. There it asks to be installed,
+// instead of letting them start: on an iPhone, the installed app doesn't get what was added in Safari.
+
+/** Chrome's offer to install the page, which it makes on Android and computers. Not in TypeScript's own types. */
+interface InstallPrompt extends Event {
+  prompt(): Promise<unknown>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const SKIP_KEY = 'useInBrowser';
+const ua = navigator.userAgent;
+
+const standalone =
+  matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+function skipped(): boolean {
+  try {
+    return sessionStorage.getItem(SKIP_KEY) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+/** iPads say they are Macs, but Macs have no touch screen. */
+const iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+export const phone: 'android' | 'iphone' | null = iphone ? 'iphone' : /Android/.test(ua) ? 'android' : null;
+
+/** The browser to open the page in first, when it's showing inside another app that can't install it. */
+export const openIn: 'Safari' | 'Chrome' | null =
+  phone === 'iphone' && (!/Safari\//.test(ua) || /FBAN|FBAV|Instagram|GSA\//.test(ua)) ? 'Safari' : phone === 'android' && /; wv\)|FBAN|FBAV|Instagram/.test(ua) ? 'Chrome' : null;
+
+export const install = $state({
+  /** Ask to install before anything else. */
+  ask: !standalone && !skipped(),
+  /** The browser can install it with one tap. */
+  oneTap: false,
+  done: false,
+});
+
+let offer: InstallPrompt | null = null;
+
+addEventListener('beforeinstallprompt', (e) => {
+  // Keeps Chrome's own banner away: the page has a button for it.
+  e.preventDefault();
+  offer = e as InstallPrompt;
+  install.oneTap = true;
+});
+
+addEventListener('appinstalled', () => {
+  install.done = true;
+});
+
+export async function installNow(): Promise<void> {
+  const o = offer;
+  if (!o) return;
+  // An offer works only once. If it's turned down, the steps by hand still work.
+  offer = null;
+  install.oneTap = false;
+  await o.prompt();
+  await o.userChoice;
+}
+
+/** For this visit only, so the next one asks again. */
+export function useInBrowser(): void {
+  install.ask = false;
+  try {
+    sessionStorage.setItem(SKIP_KEY, 'yes');
+  } catch {
+    // Private browsing: it asks again after a reload.
+  }
+}
