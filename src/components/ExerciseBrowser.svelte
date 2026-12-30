@@ -6,7 +6,7 @@
   import { lastDoneByExercise } from '../lib/history.ts';
   import { hasMuscles, muscleLabel } from '../lib/muscles.ts';
   import { organize, SORTS, type ExerciseSort } from '../lib/organize.ts';
-  import { prefs, saveSort, saveSwiped } from '../lib/prefs.svelte.ts';
+  import { prefs, saveSort, countSwipeVisit } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import BodyDiagram from './BodyDiagram.svelte';
@@ -102,7 +102,10 @@
   /** The exercise whose "How to do it" page is open, over the list. */
   let readingId = $state<number | null>(null);
   const reading = $derived(exercises.find((ex) => ex.id === readingId));
+  /** Shows the hint about swiping, until the first swipe of each visit and for good after three visits with one. */
+  let swipeHint = $state(false);
   function read(ex: Exercise) {
+    swipeHint = touchScreen && prefs.swipeVisits < 3;
     readingId = ex.id!;
     openLayer(() => (readingId = null));
   }
@@ -294,7 +297,10 @@
     stopDrag();
     if (Math.abs(dx) > 40) {
       released = dx;
-      if (reading) saveSwiped();
+      if (reading && swipeHint) {
+        swipeHint = false;
+        countSwipeVisit();
+      }
       (reading ? readStep : step)(dx < 0 ? 1 : -1);
     }
   }
@@ -449,7 +455,7 @@
           {#key ex.id}
             <div class="sheet" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:pageIn out:pageOut>
               <h2><button class="name" aria-haspopup="dialog" onclick={openPicker}>{ex.name} <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" /></svg></button></h2>
-              {#if touchScreen && !prefs.swiped && order.length > 1}<p class="swipe-hint">‹ Swipe for more exercises ›</p>{/if}
+              {#if swipeHint && order.length > 1}<p class="swipe-hint">‹ Swipe for more exercises ›</p>{/if}
               <!-- Starts fresh after an edit, to show new pictures. -->
               {#key ex}<ExerciseGuide exercise={ex} />{/key}
             </div>
