@@ -2,6 +2,34 @@
 
 An offline workout tracker that runs on the phone as a home-screen web app. All data stays on the device; spreadsheets are used only for import, export and backups.
 
+## Install it on your phone
+
+It's free, and there's no account or app store. On your phone, open:
+
+### **https://ezunder.github.io/lift-tracker/**
+
+Then add it to your home screen:
+
+**Android (Chrome)**
+
+1. Tap the **⋮** menu.
+2. Tap **Add to Home screen** or **Install app**. The wording varies a little between phones.
+3. Tap **Install**.
+
+**iPhone (Safari)**
+
+1. Tap the **Share** button (a square with an arrow pointing up). You may need to tap **⋯** first.
+2. Scroll down and tap **Add to Home Screen**.
+3. Tap **Add**.
+
+Now open **Lift Tracker** from your home screen and tap **Start with basic exercises**. After that it works without an internet connection, apart from videos and web links.
+
+- **Install it before you add anything.** On an iPhone, the installed app keeps its data separate from Safari.
+- **Save a backup now and then.** Your workouts are stored only on your phone. Go to **Settings › Data**.
+- **Won't install in Chrome?** On Android, try the same steps in another browser, such as Samsung Internet.
+
+For everything else, tap **Help** in the app.
+
 ## Features
 
 - Start a routine or a single exercise from the start screen, log weight and reps (or seconds) set by set, and see the previous session and new personal records as you go.
@@ -15,7 +43,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, picture packs, and exercise update files that change many exercises at once.
 - Six basic exercises and a Full Body routine to start with on a new phone, or open exercises from a friend, a backup or a spreadsheet.
 - Built-in help, a blank spreadsheet template, and instructions to copy into an AI tool so it can turn a web page into an exercise.
-- Works fully offline once installed: open it in Chrome on Android or Safari on iPhone, then add it to the Home Screen.
+- Works fully offline once installed.
 
 Nothing is sent to a server; each phone keeps its own data in the browser's storage (IndexedDB). Exercise videos and their preview pictures load from YouTube.
 
