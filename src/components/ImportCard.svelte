@@ -45,7 +45,7 @@
       if (!r.added) throw new Error('No exercises were found in this file.');
       // The file itself is a saved copy of its pictures, so there's no need for a reminder to save them.
       await picturesSaved();
-      result = { lines: [plural(r.added, 'exercise'), plural(r.pictures, 'exercise picture'), ...(r.victory ? [plural(r.victory, 'victory picture')] : [])], warnings: [] };
+      result = { lines: [plural(r.added, 'exercise'), plural(r.pictures, 'exercise picture'), ...(r.victory ? [plural(r.victory, 'end-of-workout picture')] : [])], warnings: [] };
     });
 
   const restore = () =>

@@ -25,7 +25,7 @@ export interface ExerciseUpdate {
   kind: 'exercise-update';
   version: 1;
   exercises: ExerciseChange[];
-  /** Victory pictures to add to the ones in the app. */
+  /** End-of-workout pictures to add to the ones in the app. */
   victory?: PackPicture[];
 }
 

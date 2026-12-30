@@ -3,7 +3,7 @@ import { db, getKV, setKV } from './db.ts';
 import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
 import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout, WorkoutNote } from './types.ts';
 
-/** 2 added victory pictures. 3 made pictures optional (withPictures). 4 added workout notes. */
+/** 2 added end-of-workout pictures. 3 made pictures optional (withPictures). 4 added workout notes. */
 export const BACKUP_VERSION = 4;
 
 export interface BackupVictory {
@@ -24,7 +24,7 @@ export interface BackupPhoto {
 
 /**
  * A copy of the app's data, saved as one file of JSON (named .txt; see files.ts). Ordinary backups leave out exercise photos and
- * victory pictures to stay small; a full backup includes them. Pictures are also kept in picture packs.
+ * end-of-workout pictures to stay small; a full backup includes them. Pictures are also kept in picture packs.
  */
 export interface BackupFile {
   app: 'lift-tracker';
@@ -220,7 +220,7 @@ export async function saveBackupCopy(b?: BackupFile, { pictures = false } = {}):
 
 // ---------- Keeping track of whether pictures are saved somewhere ----------
 
-/** Call when exercise photos or victory pictures are added or removed. */
+/** Call when exercise photos or end-of-workout pictures are added or removed. */
 export const picturesChanged = () => setKV('picturesChangedAt', Date.now());
 /** Call when a picture pack or full backup has been saved. */
 export const picturesSaved = () => setKV('picturesSavedAt', Date.now());

@@ -70,7 +70,7 @@
   const counts = (b: BackupFile) => {
     const c = countBackup(b);
     const data = `${c.exercises} exercises, ${c.routines} routines and ${c.workouts} workouts`;
-    return hasPictures(b) ? `${data}, plus ${c.photos} exercise photos and ${c.victory} victory pictures` : `${data}, without pictures`;
+    return hasPictures(b) ? `${data}, plus ${c.photos} exercise photos and ${c.victory} end-of-workout pictures` : `${data}, without pictures`;
   };
 
   async function confirmAndRestore(b: BackupFile) {
@@ -176,7 +176,7 @@
       update = null;
       pasted = '';
       await onChanged();
-      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture'), r.victory && plural(r.victory, 'new victory picture')].filter(Boolean);
+      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture'), r.victory && plural(r.victory, 'new end-of-workout picture')].filter(Boolean);
       return `Done: ${parts.join(', ')}.`;
     });
 
@@ -259,7 +259,7 @@
             {#if update.missing.length}<div class="names">Skipped, not in the app: {update.missing.join(', ')}</div>{/if}
           </li>
           <li><b>Pictures:</b> {update.newPictures} new</li>
-          {#if update.victory.length}<li><b>Victory pictures:</b> {update.victory.length}. Any already in the app are skipped.</li>{/if}
+          {#if update.victory.length}<li><b>End-of-workout pictures:</b> {update.victory.length}. Any already in the app are skipped.</li>{/if}
         </ul>
         {#if update.oldPictures}
           <label class="check"><input type="checkbox" bind:checked={replacePictures} /> <span>Replace the {plural(update.oldPictures, 'picture')} these exercises have now</span></label>
@@ -279,7 +279,7 @@
     <button class="btn btn-primary btn-wide" onclick={saveCopy} disabled={busy}>Save backup file</button>
     <p class="hint">{lastSaved ? `Last saved ${fmtDate(lastSaved, true)}.` : 'No backup file saved yet.'}</p>
     <button class="btn btn-wide" onclick={saveFull} disabled={busy}>Full backup (with pictures)</button>
-    <p class="hint">Also includes exercise photos and victory pictures, so it's much larger. Handy before moving to a new phone. Pictures are otherwise kept in picture packs (Settings › Appearance).</p>
+    <p class="hint">Also includes exercise photos and end-of-workout pictures, so it's much larger. Handy before moving to a new phone. Pictures are otherwise kept in picture packs (Settings › Appearance).</p>
     <button class="btn btn-wide restore" onclick={restoreFromFile} disabled={busy}>Restore from backup file</button>
     <p class="hint">Restoring a backup without pictures keeps the pictures already on this phone.</p>
   </section>

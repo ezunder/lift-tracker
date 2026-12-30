@@ -56,7 +56,7 @@
       if (!file) return;
       const r = await addPicturePack(parsePicturePack(await file.text()));
       onChanged();
-      const parts = [`${r.victoryAdded} victory picture${r.victoryAdded === 1 ? '' : 's'}`, `${r.photosAdded} exercise photo${r.photosAdded === 1 ? '' : 's'}`];
+      const parts = [`${r.victoryAdded} end-of-workout picture${r.victoryAdded === 1 ? '' : 's'}`, `${r.photosAdded} exercise photo${r.photosAdded === 1 ? '' : 's'}`];
       let msg = `Added ${parts.join(' and ')}.`;
       if (r.skipped) msg += ` ${r.skipped} already in the app ${r.skipped === 1 ? 'was' : 'were'} skipped.`;
       if (r.unmatched.length) msg += ` No exercise is named ${r.unmatched.map((n) => `"${n}"`).join(', ')}, so ${r.unmatched.length === 1 ? 'its photos were' : 'their photos were'} left out.`;
@@ -67,14 +67,14 @@
 </script>
 
 <section class="settings-card">
-  <h2>Victory pictures</h2>
+  <h2>End-of-workout pictures</h2>
   <p class="muted">One is shown at random when you finish a routine. They stay on this phone and in picture packs and full backups.</p>
 
   {#if pics.length}
     <div class="grid">
       {#each pics as p, i (p.id)}
         <div class="pic">
-          <img src={p.url} alt="Victory {i + 1}" />
+          <img src={p.url} alt="End-of-workout picture {i + 1}" />
           <button class="remove" aria-label="Remove this picture" onclick={() => remove(p.id)} disabled={busy}>×</button>
         </div>
       {/each}
@@ -89,7 +89,7 @@
   </label>
 
   <h3>Picture packs</h3>
-  <p class="muted small">A file of victory pictures and exercise photos: the way to back up pictures, since ordinary backup files leave them out. Also for moving them to another phone. Opening one adds its pictures to what's here; nothing is removed.</p>
+  <p class="muted small">A file of end-of-workout pictures and exercise photos: the way to back up pictures, since ordinary backup files leave them out. Also for moving them to another phone. Opening one adds its pictures to what's here; nothing is removed.</p>
   <div class="row">
     <button class="btn" onclick={openPack} disabled={busy}>Open a pack</button>
     <button class="btn" onclick={savePack} disabled={busy}>Save a pack</button>

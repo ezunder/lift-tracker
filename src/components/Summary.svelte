@@ -18,7 +18,7 @@
   let victoryUrl = $state<string | null>(null);
 
   onMount(() => {
-    // A victory picture is for finishing a whole routine.
+    // An end-of-workout picture is for finishing a whole routine.
     if (!complete || !routine) return;
     let url: string | null = null;
     randomVictory().then((blob) => {
@@ -37,7 +37,7 @@
   {#if records}
     <p class="records">🏆 {records === 1 ? 'A new personal best!' : `${records} new personal bests!`}</p>
   {/if}
-  {#if victoryUrl}<img class="victory" src={victoryUrl} alt="Victory" />{/if}
+  {#if victoryUrl}<img class="victory" src={victoryUrl} alt="" />{/if}
   <div class="stats">
     {#each log as entry, i (i)}
       <div class="line">

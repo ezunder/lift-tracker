@@ -11,7 +11,7 @@ An offline workout tracker that runs on the phone as a home-screen web app. All 
 - Browse, search and sort your exercises, watch the highlighted muscles change as you flip through them, and start any one of them.
 - Edit exercises (with photos), routines and which routines appear on the start screen.
 - A front and back body diagram for each exercise, with primary muscles in red and secondary muscles in amber, shown during the workout and chosen in the exercise editor. The figure can be male or female.
-- Pounds or kilograms, light and dark themes, and optional victory pictures shown after a finished routine.
+- Pounds or kilograms, light and dark themes, and optional end-of-workout pictures shown after a finished routine.
 - Export the workout log as CSV for Google Sheets and other tools; import and export Excel spreadsheets (Exercises, Routines and Logs tabs), backup files, automatic backups inside the app, picture packs, and exercise update files that change many exercises at once.
 - Six basic exercises and a Full Body routine to start with on a new phone, or open exercises from a friend, a backup or a spreadsheet.
 - Built-in help, a blank spreadsheet template, and instructions to copy into an AI tool so it can turn a web page into an exercise.

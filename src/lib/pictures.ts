@@ -1,4 +1,4 @@
-// Victory pictures, and "picture packs": a file of pictures that is added to what's
+// End-of-workout pictures, and "picture packs": a file of pictures that is added to what's
 // already in the app, unlike a backup, which replaces everything.
 import { base64ToBlob, blobToBase64, fileStamp, picturesChanged, picturesSaved } from './backup.ts';
 import { db } from './db.ts';
@@ -89,7 +89,7 @@ export function parsePicturePack(text: string): PicturePack {
   return p;
 }
 
-/** Adds victory pictures from a file, leaving out any already in the app. Returns how many were added. */
+/** Adds end-of-workout pictures from a file, leaving out any already in the app. Returns how many were added. */
 export async function addNewVictory(pictures: PackPicture[]): Promise<number> {
   const seen = new Set(await Promise.all((await db.victory.toArray()).map((v) => fingerprint(v.blob))));
   let added = 0;

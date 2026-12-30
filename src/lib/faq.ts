@@ -126,7 +126,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
 <li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li><li>The views above each history chart</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li>
-<li>Victory pictures, shown when you finish a routine</li></ul>`,
+<li>End-of-workout pictures, shown when you finish a routine</li></ul>`,
       },
     ],
   },
@@ -253,7 +253,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>One exercise:</b> go to <b>Settings › Exercises</b>, open it and tap <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <h4>Save your pictures to a file</h4>
-<p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and victory pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
+<p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
 <p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>
 <h4>Credits for the basic exercises</h4><ul>
 <li><a href="https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png" target="_blank" rel="noopener noreferrer">Bench Press</a>, <a href="https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png" target="_blank" rel="noopener noreferrer">Lateral Raise</a>, <a href="https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Standing Curl</a>, <a href="https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Tricep Kickback</a> and <a href="https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg" target="_blank" rel="noopener noreferrer">Squat</a>: drawings by Everkinetic, from Wikimedia Commons, trimmed and put side by side. License: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</li>
