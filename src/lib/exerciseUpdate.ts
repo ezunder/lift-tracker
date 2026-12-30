@@ -4,7 +4,7 @@ import { base64ToBlob, picturesChanged } from './backup.ts';
 import { db } from './db.ts';
 import { parseMuscles } from './muscles.ts';
 import { countHistory, deleteExercise } from './edit.ts';
-import type { PackPicture } from './pictures.ts';
+import { addNewVictory, type PackPicture } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
 
 export interface ExerciseChange {
@@ -25,6 +25,8 @@ export interface ExerciseUpdate {
   kind: 'exercise-update';
   version: 1;
   exercises: ExerciseChange[];
+  /** Victory pictures to add to the ones in the app. */
+  victory?: PackPicture[];
 }
 
 export interface UpdatePlan {
@@ -38,6 +40,7 @@ export interface UpdatePlan {
   /** Pictures now in the app that the file has new ones for. */
   oldPictures: number;
   newPictures: number;
+  victory: PackPicture[];
 }
 
 export interface UpdateResult {
@@ -45,6 +48,7 @@ export interface UpdateResult {
   updated: number;
   removed: number;
   pictures: number;
+  victory: number;
 }
 
 const FIELDS = new Set(['muscleGroup', 'measure', 'defaultReps', 'instructions', 'tips', 'url', 'youtubeUrl', 'notes', 'furtherReading', 'hidden', 'usesWeight', 'primaryMuscles', 'secondaryMuscles']);
@@ -61,7 +65,8 @@ export function parseExerciseUpdate(text: string): ExerciseUpdate {
     u?.app === 'lift-tracker' &&
     u.kind === 'exercise-update' &&
     Array.isArray(u.exercises) &&
-    u.exercises.every((e) => typeof e?.name === 'string' && e.name.trim() && e.set && Object.keys(e.set).every((k) => FIELDS.has(k)));
+    u.exercises.every((e) => typeof e?.name === 'string' && e.name.trim() && e.set && Object.keys(e.set).every((k) => FIELDS.has(k))) &&
+    (u.victory === undefined || (Array.isArray(u.victory) && u.victory.every((p) => typeof p?.type === 'string' && typeof p.data === 'string')));
   if (!ok) throw new Error("This file isn't a Lift Tracker exercise update.");
   if (u!.version > 1) throw new Error('This file was made for a newer version of the app. Update the app first.');
   return u!;
@@ -127,7 +132,7 @@ export function parsePasted(text: string): ExerciseUpdate {
 
 export async function planUpdate(u: ExerciseUpdate): Promise<UpdatePlan> {
   const byName = new Map((await db.exercises.toArray()).map((e) => [lower(e.name), e]));
-  const plan: UpdatePlan = { add: [], update: [], hide: [], remove: [], missing: [], oldPictures: 0, newPictures: 0 };
+  const plan: UpdatePlan = { add: [], update: [], hide: [], remove: [], missing: [], oldPictures: 0, newPictures: 0, victory: u.victory ?? [] };
   for (const change of u.exercises) {
     const cur = byName.get(lower(change.name));
     if (change.remove) {
@@ -175,6 +180,7 @@ export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { repla
     }
   });
   for (const { id } of plan.remove) await deleteExercise(id);
-  if (plan.newPictures) await picturesChanged();
-  return { added: plan.add.length, updated: plan.update.length, removed: plan.remove.length, pictures: plan.newPictures };
+  const victory = await addNewVictory(plan.victory);
+  if (plan.newPictures || victory) await picturesChanged();
+  return { added: plan.add.length, updated: plan.update.length, removed: plan.remove.length, pictures: plan.newPictures, victory };
 }

@@ -5,13 +5,21 @@
   import { wasDone } from '../lib/history.ts';
   import type { LogEntry } from '../lib/workout.ts';
 
-  let { title, log, complete, onDone }: { title: string; log: LogEntry[]; complete: boolean; onDone: () => void } = $props();
+  let {
+    title,
+    log,
+    complete,
+    routine,
+    onDone,
+  }: { title: string; log: LogEntry[]; complete: boolean; /** Not just a single exercise. */ routine: boolean; onDone: () => void } = $props();
 
   const records = $derived(log.filter((e) => e.record).length);
 
   let victoryUrl = $state<string | null>(null);
 
   onMount(() => {
+    // A victory picture is for finishing a whole routine.
+    if (!complete || !routine) return;
     let url: string | null = null;
     randomVictory().then((blob) => {
       if (blob) victoryUrl = url = URL.createObjectURL(blob);
@@ -29,7 +37,7 @@
   {#if records}
     <p class="records">🏆 {records === 1 ? 'A new personal best!' : `${records} new personal bests!`}</p>
   {/if}
-  {#if victoryUrl && complete}<img class="victory" src={victoryUrl} alt="Victory" />{/if}
+  {#if victoryUrl}<img class="victory" src={victoryUrl} alt="Victory" />{/if}
   <div class="stats">
     {#each log as entry, i (i)}
       <div class="line">

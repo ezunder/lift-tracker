@@ -89,26 +89,32 @@ export function parsePicturePack(text: string): PicturePack {
   return p;
 }
 
+/** Adds victory pictures from a file, leaving out any already in the app. Returns how many were added. */
+export async function addNewVictory(pictures: PackPicture[]): Promise<number> {
+  const seen = new Set(await Promise.all((await db.victory.toArray()).map((v) => fingerprint(v.blob))));
+  let added = 0;
+  for (const p of pictures) {
+    const blob = await prepare(base64ToBlob(p.data, p.type));
+    const fp = await fingerprint(blob);
+    if (seen.has(fp)) continue;
+    seen.add(fp);
+    await db.victory.add({ addedAt: Date.now(), blob });
+    added++;
+  }
+  return added;
+}
+
 /** Adds the pack's pictures, skipping any already in the app. Exercise photos go to exercises with the same name. */
 export async function addPicturePack(pack: PicturePack): Promise<PackResult> {
   const result: PackResult = { victoryAdded: 0, photosAdded: 0, skipped: 0, unmatched: [] };
   // If the phone had no pictures, the pack itself is the saved copy; otherwise the mix is new.
   const hadPictures = (await db.photos.count()) + (await db.victory.count()) > 0;
+  const added = await addNewVictory(pack.victory);
+  result.victoryAdded = added;
+  result.skipped = pack.victory.length - added;
+
   const exercises = await db.exercises.toArray();
   const idByName = new Map(exercises.map((e) => [e.name.trim().toLowerCase(), e.id!]));
-
-  const victoryPrints = new Set(await Promise.all((await db.victory.toArray()).map((v) => fingerprint(v.blob))));
-  for (const v of pack.victory) {
-    const blob = await prepare(base64ToBlob(v.data, v.type));
-    const fp = await fingerprint(blob);
-    if (victoryPrints.has(fp)) {
-      result.skipped++;
-      continue;
-    }
-    victoryPrints.add(fp);
-    await db.victory.add({ addedAt: Date.now(), blob });
-    result.victoryAdded++;
-  }
 
   const photos = await db.photos.toArray();
   const photoPrints = new Set(await Promise.all(photos.map(async (p) => `${p.exerciseId}|${await fingerprint(p.blob)}`)));

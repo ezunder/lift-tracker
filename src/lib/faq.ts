@@ -49,8 +49,8 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
 <li><b>iPhone:</b> open the app’s web page in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
 <li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
-<p><b>2. Add your exercises.</b> The app starts empty. Import a spreadsheet, restore a backup file, or make your own in <b>Settings › Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
-<p><b>3. Make a routine</b> in <b>Settings › Routines</b>, if your file didn’t include any. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Settings › Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>3. Make your own routines</b> in <b>Settings › Routines</b>. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
       },
     ],
   },
@@ -248,13 +248,16 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       },
       {
         id: 'pictures',
-        question: `Why are there no exercise pictures?`,
-        answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So the app comes without them, and you add pictures yourself.</p><ul>
+        question: `Where do exercise pictures come from?`,
+        answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
 <li><b>One exercise:</b> go to <b>Settings › Exercises</b>, open it and tap <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and victory pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
-<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>`,
+<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>
+<h4>Credits for the basic exercises</h4><ul>
+<li><a href="https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png" target="_blank" rel="noopener noreferrer">Bench Press</a>, <a href="https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png" target="_blank" rel="noopener noreferrer">Lateral Raise</a>, <a href="https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Standing Curl</a>, <a href="https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Tricep Kickback</a> and <a href="https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg" target="_blank" rel="noopener noreferrer">Squat</a>: drawings by Everkinetic, from Wikimedia Commons, trimmed and put side by side. License: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Woman_performing_plank_exercise_at_home_gym.jpg" target="_blank" rel="noopener noreferrer">Plank</a>: photo by Shixart1985, from Wikimedia Commons, made smaller. License: <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>.</li></ul>`,
       },
     ],
   },
@@ -276,7 +279,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>Save backup file</b> covers your exercises, routines, history, notes and settings, but not pictures.</li>
 <li><b>Full backup (with pictures)</b> includes everything. Use this one to change phones.</li></ul>
 <p>Keep the file somewhere other than your phone, such as iCloud or Google Drive.</p>
-<p><b>On the new phone:</b> install the app, then tap <b>Restore a backup file instead</b> on its first screen. This works between iPhone and Android too.</p>
+<p><b>On the new phone:</b> install the app, then tap <b>Backup from another phone</b> on its first screen. This works between iPhone and Android too.</p>
 <p class="tip">The app also makes automatic backups after workouts. They’re handy for undoing a mistake, but they’re on the same phone, so they won’t help if you lose it.</p>`,
       },
     ],

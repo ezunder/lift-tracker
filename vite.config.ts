@@ -27,7 +27,7 @@ export default defineConfig(({ command, isPreview }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Video preview pictures are kept once seen, so they show offline too.
         runtimeCaching: [

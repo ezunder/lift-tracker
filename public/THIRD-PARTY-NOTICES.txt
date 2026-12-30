@@ -24,3 +24,43 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------------
+
+Pictures of the basic exercises (src/assets/starter), from Wikimedia Commons.
+These are not under this project's MIT License. Each keeps the license named below.
+
+Bench Press
+  By Everkinetic. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Changes: trimmed and put side by side.
+  https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png
+  https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-2.png
+
+Lateral Raise
+  By Everkinetic. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Changes: trimmed and put side by side.
+  https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-1.png
+  https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png
+
+Standing Curl
+  By Everkinetic. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Changes: trimmed and put side by side.
+  https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg
+  https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_2.svg
+
+Tricep Kickback
+  By Everkinetic. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Changes: trimmed and put side by side.
+  https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg
+  https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_2.svg
+
+Squat
+  By Everkinetic. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Changes: trimmed and put side by side.
+  https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg
+  https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_2.svg
+
+Plank
+  By Shixart1985. License: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/)
+  Changes: made smaller.
+  https://commons.wikimedia.org/wiki/File:Woman_performing_plank_exercise_at_home_gym.jpg

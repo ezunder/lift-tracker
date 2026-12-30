@@ -1,28 +1,28 @@
 <script lang="ts">
-  import { applyMerge, planMerge, type ImportResult } from '../lib/importMerge.ts';
-  import { parseBackup, restoreBackup } from '../lib/backup.ts';
+  // The start screen of an empty app: start with the basic exercises, or bring in a file.
+  import { parseBackup, picturesSaved, restoreBackup } from '../lib/backup.ts';
+  import { applyUpdate, parseExerciseUpdate, planUpdate } from '../lib/exerciseUpdate.ts';
   import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
+  import { applyMerge, planMerge } from '../lib/importMerge.ts';
+  import { goBack, openLayer } from '../lib/nav.svelte.ts';
 
   let { onImported }: { onImported: () => void } = $props();
 
   let busy = $state(false);
   let error = $state('');
-  let result = $state<ImportResult | null>(null);
-  let warnings = $state<string[]>([]);
+  /** The step for spreadsheets: get the template, or choose a file. */
+  let excel = $state(false);
+  let templateSaved = $state(false);
+  let result = $state<{ lines: string[]; warnings: string[] } | null>(null);
 
-  async function getTemplate() {
-    const { templateWorkbook } = await import('../lib/exportSheet.ts');
-    await saveFile(templateWorkbook(), 'lift-tracker-template.xlsx');
-  }
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-  async function restore() {
-    const file = await pickFile(DATA_FILE_ACCEPT);
-    if (!file) return;
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
     busy = true;
     error = '';
     try {
-      await restoreBackup(parseBackup(await file.text()));
-      onImported();
+      await action();
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     } finally {
@@ -30,56 +30,102 @@
     }
   }
 
-  async function pick(e: Event) {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    busy = true;
+  const start = () =>
+    run(async () => {
+      const { addStarter } = await import('../lib/starter.ts');
+      await addStarter();
+      onImported();
+    });
+
+  const openShared = () =>
+    run(async () => {
+      const file = await pickFile(DATA_FILE_ACCEPT);
+      if (!file) return;
+      const r = await applyUpdate(await planUpdate(parseExerciseUpdate(await file.text())), { replacePictures: true });
+      if (!r.added) throw new Error('No exercises were found in this file.');
+      // The file itself is a saved copy of its pictures, so there's no need for a reminder to save them.
+      await picturesSaved();
+      result = { lines: [plural(r.added, 'exercise'), plural(r.pictures, 'exercise picture'), ...(r.victory ? [plural(r.victory, 'victory picture')] : [])], warnings: [] };
+    });
+
+  const restore = () =>
+    run(async () => {
+      const file = await pickFile(DATA_FILE_ACCEPT);
+      if (!file) return;
+      await restoreBackup(parseBackup(await file.text()));
+      onImported();
+    });
+
+  function openExcel() {
     error = '';
-    try {
+    templateSaved = false;
+    excel = true;
+    openLayer(() => {
+      excel = false;
+      error = '';
+    });
+  }
+
+  const getTemplate = () =>
+    run(async () => {
+      const { templateWorkbook } = await import('../lib/exportSheet.ts');
+      templateSaved = (await saveFile(templateWorkbook(), 'lift-tracker-template.xlsx')) !== 'cancelled';
+    });
+
+  const openSpreadsheet = () =>
+    run(async () => {
+      const file = await pickFile('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (!file) return;
       // The spreadsheet library is large, so it's loaded only when needed.
       const { parseWorkbook } = await import('../lib/importSheet.ts');
       const parsed = parseWorkbook(await file.arrayBuffer());
       if (parsed.exercises.length === 0) throw new Error('No exercises were found in this file.');
-      result = await applyMerge(await planMerge(parsed));
-      warnings = parsed.warnings;
-    } catch (err) {
-      error = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
+      const r = await applyMerge(await planMerge(parsed));
+      result = {
+        lines: [plural(r.exercisesAdded, 'exercise'), plural(r.routinesAdded, 'routine'), ...(r.workouts ? [`${plural(r.workouts, 'past workout')}, with ${plural(r.sets, 'set')}`] : [])],
+        warnings: parsed.warnings,
+      };
+      await goBack();
+    });
 </script>
 
 <div class="card">
   {#if result}
     <h2>Import complete</h2>
     <ul>
-      <li>{result.exercisesAdded} exercises</li>
-      <li>{result.routinesAdded} routines</li>
-      <li>{result.workouts} past workouts, with {result.sets} sets</li>
+      {#each result.lines as line (line)}<li>{line}</li>{/each}
     </ul>
-    {#if warnings.length}
+    {#if result.warnings.length}
       <h3>Worth checking</h3>
       <ul class="warnings">
-        {#each warnings as w, i (i)}<li>{w}</li>{/each}
+        {#each result.warnings as w, i (i)}<li>{w}</li>{/each}
       </ul>
     {/if}
     <button class="btn btn-primary btn-wide" onclick={onImported}>Continue</button>
-  {:else}
-    <h2>Import your spreadsheet</h2>
-    <p class="muted">
-      Choose an Excel file (.xlsx) with Exercises, Routines and Logs tabs, or fill in the blank template. Your data stays on this device.
-      New here? Tap Help above.
-    </p>
-    <label class="btn btn-primary btn-wide file">
-      {busy ? 'Importing…' : 'Choose file'}
-      <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange={pick} disabled={busy} />
-    </label>
-    <button class="btn btn-wide restore" onclick={getTemplate} disabled={busy}>Get a blank template</button>
-    <button class="btn btn-wide restore" onclick={restore} disabled={busy}>Restore a backup file instead</button>
+  {:else if excel}
+    <button class="back" onclick={goBack}><span aria-hidden="true">‹</span> Back</button>
+    <h2>Excel spreadsheet</h2>
+    <p class="muted">Add your own exercises, routines and past workouts from an Excel file (.xlsx).</p>
+    <h3>1. Get the template</h3>
+    <p class="muted">Fill it in with Excel or Google Sheets. It explains each column.</p>
+    <button class="btn btn-wide" onclick={getTemplate} disabled={busy}>Download template</button>
+    {#if templateSaved}<p class="saved" role="status">Template saved ✓</p>{/if}
+    <h3>2. Open your filled-in file</h3>
+    <button class="btn btn-primary btn-wide" onclick={openSpreadsheet} disabled={busy}>Choose file</button>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {:else}
+    <h2>Welcome!</h2>
+    <p class="muted">Keep track of your workouts on this phone.</p>
+    <button class="btn btn-primary btn-wide start" onclick={start} disabled={busy}>Start with basic exercises</button>
+    <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
+    <div class="files">
+      <h3>Already have a file?</h3>
+      <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercises from a friend</button>
+      <button class="btn btn-wide" onclick={restore} disabled={busy}>Backup from another phone</button>
+      <button class="btn btn-wide" onclick={openExcel} disabled={busy}>Excel spreadsheet</button>
+    </div>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <p class="muted small">New here? Tap Help above.</p>
   {/if}
 </div>
 
@@ -92,12 +138,11 @@
   }
   h2 {
     margin: 0 0 8px;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
   }
   h3 {
-    margin: 14px 0 6px;
+    margin: 22px 0 6px;
     font-size: 1rem;
-    color: var(--gold);
   }
   ul {
     margin: 6px 0 16px;
@@ -108,16 +153,41 @@
     font-size: 0.9rem;
     color: var(--text-2);
   }
-  .file {
-    display: block;
+  .start {
+    margin-top: 4px;
+    padding: 16px 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .small {
+    margin: 10px 0 0;
+    font-size: 0.88rem;
     text-align: center;
-    margin-top: 12px;
   }
-  .file input {
-    display: none;
+  .files {
+    margin: 22px 0 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
   }
-  .restore {
-    margin-top: 10px;
+  .files h3 {
+    margin-top: 0;
+  }
+  .files .btn {
+    margin-top: 8px;
+  }
+  .back {
+    margin: -8px 0 4px;
+    padding: 8px 8px 8px 0;
+    background: none;
+    border: none;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .saved {
+    margin: 8px 0 0;
+    color: var(--ok-text);
+    font-size: 0.9rem;
+    text-align: center;
   }
   .error {
     color: var(--red);

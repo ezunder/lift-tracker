@@ -176,7 +176,7 @@
       update = null;
       pasted = '';
       await onChanged();
-      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture')].filter(Boolean);
+      const parts = [r.updated && plural(r.updated, 'updated exercise'), r.added && plural(r.added, 'new exercise'), r.removed && plural(r.removed, 'removed exercise'), r.pictures && plural(r.pictures, 'new picture'), r.victory && plural(r.victory, 'new victory picture')].filter(Boolean);
       return `Done: ${parts.join(', ')}.`;
     });
 
@@ -259,6 +259,7 @@
             {#if update.missing.length}<div class="names">Skipped, not in the app: {update.missing.join(', ')}</div>{/if}
           </li>
           <li><b>Pictures:</b> {update.newPictures} new</li>
+          {#if update.victory.length}<li><b>Victory pictures:</b> {update.victory.length}. Any already in the app are skipped.</li>{/if}
         </ul>
         {#if update.oldPictures}
           <label class="check"><input type="checkbox" bind:checked={replacePictures} /> <span>Replace the {plural(update.oldPictures, 'picture')} these exercises have now</span></label>

@@ -31,7 +31,7 @@
   let exercises = $state<Exercise[]>([]);
   let routines = $state<Routine[]>([]);
   let draft = $state<Draft | null>(null);
-  let summary = $state<{ title: string; log: LogEntry[]; complete: boolean } | null>(null);
+  let summary = $state<{ title: string; log: LogEntry[]; complete: boolean; routine: boolean } | null>(null);
 
   const exById = $derived(new Map(exercises.map((e) => [e.id!, e])));
 
@@ -87,10 +87,11 @@
   }
 
   function finished(title: string, log: LogEntry[], complete: boolean) {
+    const routine = draft?.routineId != null;
     draft = null;
     autoBackup(complete ? `After ${title}` : 'After a workout ended early');
     if (log.length > 0) {
-      summary = { title, log, complete };
+      summary = { title, log, complete, routine };
       show('summary');
     } else {
       goBack();
@@ -109,7 +110,7 @@
 {:else if view === 'workout' && draft}
   <WorkoutScreen initial={draft} {exercises} onChange={(d) => (draft = d)} onFinished={finished} onEnded={ended} />
 {:else if view === 'summary' && summary}
-  <Summary title={summary.title} log={summary.log} complete={summary.complete} onDone={goBack} />
+  <Summary title={summary.title} log={summary.log} complete={summary.complete} routine={summary.routine} onDone={goBack} />
 {:else if view === 'browse'}
   <ExerciseBrowser {exercises} sortKey="singleSort" busy={!!draft} onStart={startSingle} />
 {:else if view === 'other'}
