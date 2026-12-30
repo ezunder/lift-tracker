@@ -1,6 +1,6 @@
 // "Exercise update" files: changes to some exercises, and new ones, with their pictures. Unlike a
 // backup, everything else in the app stays: history, routines, and any detail the file doesn't mention.
-import { base64ToBlob, picturesChanged } from './backup.ts';
+import { base64ToBlob } from './backup.ts';
 import { db } from './db.ts';
 import { parseMuscles } from './muscles.ts';
 import { countHistory, deleteExercise } from './edit.ts';
@@ -181,6 +181,6 @@ export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { repla
   });
   for (const { id } of plan.remove) await deleteExercise(id);
   const victory = await addNewVictory(plan.victory);
-  if (plan.newPictures || victory) await picturesChanged();
+  // No picturesChanged() here: the file itself is a saved copy of its pictures, so there's no need for a reminder.
   return { added: plan.add.length, updated: plan.update.length, removed: plan.remove.length, pictures: plan.newPictures, victory };
 }

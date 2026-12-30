@@ -9,10 +9,11 @@
   import { goBack, openLayer } from './lib/nav.svelte.ts';
   import { loadPrefs } from './lib/prefs.svelte.ts';
   import Dialog from './components/Dialog.svelte';
-  import ExerciseBrowser from './components/ExerciseBrowser.svelte';
+  import ExercisesScreen from './components/ExercisesScreen.svelte';
   import FaqScreen from './components/FaqScreen.svelte';
   import Home from './components/Home.svelte';
   import OtherRoutines from './components/OtherRoutines.svelte';
+  import RoutineEditor from './components/RoutineEditor.svelte';
   import WorkoutScreen from './components/WorkoutScreen.svelte';
   import Summary from './components/Summary.svelte';
   import HistoryScreen from './components/HistoryScreen.svelte';
@@ -23,7 +24,7 @@
    * one browser-history layer, so the back gesture returns to the start screen. Moving
    * between them (Other -> workout -> summary) reuses that layer.
    */
-  type View = 'home' | 'other' | 'browse' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
+  type View = 'home' | 'other' | 'browse' | 'newRoutine' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
 
   let view = $state<View>('home');
   let settingsTab = $state<SettingsTab>('home');
@@ -74,6 +75,11 @@
     start(newDraft(r.id!, r.name, queue));
   }
 
+  async function closeNewRoutine(changed: boolean) {
+    if (changed) await load();
+    goBack();
+  }
+
   function startSingle(ex: Exercise) {
     start(newDraft(null, ex.name, [ex.id!]));
   }
@@ -112,7 +118,9 @@
 {:else if view === 'summary' && summary}
   <Summary title={summary.title} log={summary.log} complete={summary.complete} routine={summary.routine} onDone={goBack} />
 {:else if view === 'browse'}
-  <ExerciseBrowser {exercises} sortKey="singleSort" busy={!!draft} onStart={startSingle} />
+  <ExercisesScreen {exercises} busy={!!draft} onStart={startSingle} onChanged={load} />
+{:else if view === 'newRoutine'}
+  <RoutineEditor routine={null} {exercises} otherNames={routines.map((r) => r.name)} templates={routines} backLabel="Home" onClose={closeNewRoutine} />
 {:else if view === 'other'}
   <OtherRoutines {routines} onStart={startRoutine} />
 {:else if view === 'history'}
@@ -129,6 +137,7 @@
     onStartRoutine={startRoutine}
     onOther={() => show('other')}
     onBrowse={() => show('browse')}
+    onNewRoutine={() => show('newRoutine')}
     onResume={() => show('workout')}
     onDiscard={discardDraft}
     onImported={load}

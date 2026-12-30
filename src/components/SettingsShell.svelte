@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type SettingsTab = 'home' | 'exercises' | 'routines' | 'appearance' | 'data';
+  export type SettingsTab = 'home' | 'routines' | 'appearance' | 'data';
 </script>
 
 <script lang="ts">
@@ -7,7 +7,6 @@
   import type { Exercise, Routine } from '../lib/types.ts';
   import AppearanceTab from './AppearanceTab.svelte';
   import DataTab from './DataTab.svelte';
-  import ExercisesScreen from './ExercisesScreen.svelte';
   import HomeScreenTab from './HomeScreenTab.svelte';
   import RoutinesScreen from './RoutinesScreen.svelte';
 
@@ -27,7 +26,6 @@
 
   const TABS: { id: SettingsTab; label: string; icon: string }[] = [
     { id: 'home', label: 'Home Screen', icon: '🏠' },
-    { id: 'exercises', label: 'Exercises', icon: '📋' },
     { id: 'routines', label: 'Routines', icon: '🔁' },
     { id: 'appearance', label: 'Appearance', icon: '🎨' },
     { id: 'data', label: 'Data', icon: '💾' },
@@ -39,8 +37,6 @@
 
 {#if tab === 'home'}
   <HomeScreenTab {routines} {onChanged} />
-{:else if tab === 'exercises'}
-  <ExercisesScreen {exercises} {onChanged} />
 {:else if tab === 'routines'}
   <RoutinesScreen {routines} {exercises} {onChanged} />
 {:else if tab === 'appearance'}

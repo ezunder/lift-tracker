@@ -5,6 +5,7 @@ import { db } from './db.ts';
 import { dropIfEmpty, putNote } from './notes.ts';
 import type { Exercise, Photo, Routine, SetRow, SetValues, Workout } from './types.ts';
 import { suggestMuscles } from './muscles.ts';
+import { loadDraft } from './workout.ts';
 
 // ---------- Exercises and photos ----------
 
@@ -51,6 +52,7 @@ export async function saveExercise(ex: Exercise, photos: PhotoItem[]): Promise<n
 
 /** Only for exercises with no history; ones with history are hidden instead. */
 export async function deleteExercise(id: number): Promise<void> {
+  if ((await loadDraft())?.queue.includes(id)) throw new Error("This exercise is in the workout in progress. Finish or discard that first.");
   await db.transaction('rw', [db.exercises, db.photos, db.routines, db.sets, db.notes], async () => {
     if ((await countHistory(id)) > 0) {
       throw new Error('This exercise has history, so it can only be hidden.');

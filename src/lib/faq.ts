@@ -50,8 +50,8 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>iPhone:</b> open the app’s web page in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
 <li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
-<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Settings › Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
-<p><b>3. Make your own routines</b> in <b>Settings › Routines</b>. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>3. Make your own routines.</b> Tap <b>+ New routine</b> on the home screen (<b>Make a routine</b> if you have none yet). Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
       },
       {
         id: 'install-trouble',
@@ -77,7 +77,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       {
         id: 'log',
         question: `How do I log a workout?`,
-        answer: `<ol><li>Tap a routine on the home screen. For a single exercise, tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>.</li>
+        answer: `<ol><li>Tap a routine on the home screen. For a single exercise, tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>. Under <b>How to do it</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</li>
 <li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
@@ -132,7 +132,8 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       {
         id: 'routines',
         question: `How do I change my routines?`,
-        answer: `<ul><li><b>Create or edit:</b> go to <b>Settings › Routines</b>. A new routine can start as a copy of another one.</li>
+        answer: `<ul><li><b>Create:</b> tap <b>+ New routine</b> on the home screen. It can start as a copy of another one.</li>
+<li><b>Edit:</b> go to <b>Settings › Routines</b>.</li>
 <li><b>Choose what’s on the home screen:</b> go to <b>Settings › Home Screen</b>. The rest stay under <b>Other Routines</b>.</li>
 <li><b>Change only today’s workout:</b> tap <b>Up next · edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
       },
@@ -249,7 +250,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I add or change exercises?`,
         answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
 <h4>1. Edit in the app</h4>
-<p>Go to <b>Settings › Exercises</b>. Tap an exercise to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
+<p>On the home screen, tap <b>Browse Exercises</b>. Choose an exercise and tap <b>Edit</b> to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
 <h4>2. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
@@ -266,7 +267,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'pictures',
         question: `Where do exercise pictures come from?`,
         answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
-<li><b>One exercise:</b> go to <b>Settings › Exercises</b>, open it and tap <b>+ Add photos</b>.</li>
+<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>Edit</b>, then <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
@@ -344,7 +345,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'trouble',
         question: `Something isn’t working. What can I try?`,
         answer: `<ul><li><b>A video won’t play:</b> check your connection, or tap <b>Open in YouTube</b>.</li>
-<li><b>A routine skips an exercise:</b> it may be hidden. Check it in <b>Settings › Exercises</b>.</li>
+<li><b>A routine skips an exercise:</b> it may be hidden. Check it in <b>Browse Exercises</b>, with <b>Show hidden</b> ticked.</li>
 <li><b>I can’t delete an exercise:</b> ones with history can only be hidden, so your history isn’t lost.</li>
 <li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>
 <h4>Fix it with an AI coding tool</h4>

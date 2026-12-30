@@ -173,7 +173,7 @@
 </script>
 
 <div class="screen">
-  <ScreenHeader title={exercise ? 'EDIT EXERCISE' : 'NEW EXERCISE'} backLabel="Exercises" onBack={cancel} />
+  <ScreenHeader title={exercise ? 'EDIT EXERCISE' : 'NEW EXERCISE'} backLabel="Back" onBack={cancel} />
 
   <label class="field">
     <span>Name</span>

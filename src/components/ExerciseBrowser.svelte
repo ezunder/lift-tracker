@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Flip through the exercises and see the muscles each one works. Opened from the start screen to
-  // read about one or start it, and in Settings (with onEdit) to edit them.
+  // Flip through the exercises and see the muscles each one works, read how to do one, start it or edit it.
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
@@ -17,7 +16,6 @@
 
   let {
     exercises,
-    sortKey,
     busy = false,
     onStart,
     onEdit,
@@ -27,13 +25,11 @@
     showHidden = $bindable(false),
   }: {
     exercises: Exercise[];
-    /** Which remembered order to use. */
-    sortKey: 'singleSort' | 'exercisesSort';
     /** A workout is in progress, so another can't be started. */
     busy?: boolean;
-    onStart?: (ex: Exercise) => void;
-    onEdit?: (ex: Exercise) => void;
-    onNew?: () => void;
+    onStart: (ex: Exercise) => void;
+    onEdit: (ex: Exercise) => void;
+    onNew: () => void;
     search?: string;
     /** The id of the exercise last picked. */
     chosen?: number;
@@ -51,7 +47,7 @@
     last = await lastDoneByExercise();
   });
 
-  const sort = $derived(prefs[sortKey]);
+  const sort = $derived(prefs.singleSort);
   const hiddenCount = $derived(exercises.filter((ex) => ex.hidden).length);
   const visible = $derived(exercises.filter((ex) => showHidden || !ex.hidden));
   const sections = $derived(organize(visible, sort, search, last));
@@ -83,9 +79,7 @@
     move();
   }
 
-  /** A tap on a row picks it. In Settings, a tap on the picked row (the one with Edit) opens it. */
   function tapRow(ex: Exercise) {
-    if (onEdit && ex === current && !typing) return onEdit(ex);
     released = 0;
     // Further down the list slides forward, further up slides back. A search result just appears.
     choose(ex, typing ? 0 : Math.sign(order.indexOf(ex) - index));
@@ -94,7 +88,7 @@
   async function sortBy(to: ExerciseSort) {
     direction = 0;
     chosen = current?.id;
-    await saveSort(sortKey, to);
+    await saveSort('singleSort', to);
     showCurrent();
   }
 
@@ -106,21 +100,62 @@
   }
 
   /** The exercise whose "How to do it" page is open, over the list. */
-  let reading = $state<Exercise | null>(null);
+  let readingId = $state<number | null>(null);
+  const reading = $derived(exercises.find((ex) => ex.id === readingId));
   function read(ex: Exercise) {
-    reading = ex;
-    openLayer(() => (reading = null));
+    readingId = ex.id!;
+    openLayer(() => (readingId = null));
   }
   let pageEl = $state<HTMLElement>();
   /** To the next or previous exercise in the list, in its current order. The list follows, for going back to it. */
   function readStep(delta: 1 | -1) {
     const to = (index + delta + order.length) % order.length;
     if (to === index) return;
+    showPage(order[to], delta);
+  }
+  function showPage(ex: Exercise, delta: 1 | -1) {
     readDirection = delta;
     readTop = pageEl?.scrollTop ?? 0;
-    reading = order[to];
-    choose(reading);
+    readingId = ex.id!;
+    choose(ex);
     pageEl?.scrollTo(0, 0);
+  }
+
+  // The name on that page opens a list of all the exercises, to jump to another one.
+  let picking = $state(false);
+  /** Separate from the search on the main list, so swiping isn't left going through a few results. */
+  let pickSearch = $state('');
+  let pickEl = $state<HTMLElement>();
+  const pickSections = $derived(picking ? organize(visible, sort, pickSearch, last) : []);
+  async function openPicker() {
+    pickSearch = '';
+    picking = true;
+    openLayer(() => (picking = false));
+    await tick();
+    pickEl?.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+  }
+  async function pick(ex: Exercise) {
+    await goBack();
+    if (ex.id === readingId) return;
+    if (!order.includes(ex)) search = '';
+    released = 0;
+    showPage(ex, order.indexOf(ex) < index ? -1 : 1);
+  }
+
+  /** After the editor closes: shows a new exercise, or goes back to the list if the open one was deleted or hidden. */
+  export async function edited(addedId?: number) {
+    if (addedId != null) {
+      search = '';
+      chosen = addedId;
+      if (picking) await goBack();
+      if (readingId != null) {
+        readingId = addedId;
+        pageEl?.scrollTo(0, 0);
+      }
+    } else if (readingId != null && !visible.some((ex) => ex.id === readingId)) {
+      await goBack();
+    }
+    showCurrent();
   }
   /** Which way the page slides, like direction below. */
   let readDirection: 1 | -1 = 1;
@@ -149,7 +184,7 @@
   });
   async function startRead(ex: Exercise) {
     await goBack();
-    onStart?.(ex);
+    onStart(ex);
   }
 
   // Arrows, swipes and taps on the list slide the old figure out and the new one in.
@@ -273,7 +308,15 @@
     released = 0;
     (reading ? readStep : step)(delta);
   }
+  /** For a computer's keyboard: the page itself has no arrows. */
+  function onKey(e: KeyboardEvent) {
+    if (!reading || picking || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') arrow(-1);
+    else if (e.key === 'ArrowRight') arrow(1);
+  }
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 {#snippet muscleList(kind: 'primary' | 'secondary', title: string, ids: string[] = [])}
   {#if ids.length}
@@ -292,11 +335,15 @@
   <button class="btn btn-primary new" aria-label="New exercise" onclick={onNew}>+ New</button>
 {/snippet}
 
-<div class="screen browser" class:tabs={onEdit}>
-  <ScreenHeader title="EXERCISES" action={onNew ? newButton : undefined} />
+{#snippet editButton()}
+  <button class="btn btn-primary new" onclick={() => reading && onEdit(reading)}>Edit</button>
+{/snippet}
 
-  {#if onEdit ? exercises.length === 0 : visible.length === 0}
-    <p class="muted">{onEdit ? 'No exercises yet. Tap "+ New" to add one.' : 'No exercises to show. Add some in Settings, under Exercises.'}</p>
+<div class="screen browser">
+  <ScreenHeader title="EXERCISES" action={newButton} />
+
+  {#if exercises.length === 0}
+    <p class="muted">No exercises yet. Tap "+ New" to add one.</p>
   {:else}
     {#if current && !typing}
       <div class="switcher">
@@ -309,14 +356,14 @@
       </div>
 
       <div class="body-row" role="presentation" ontouchstart={touchStart} ontouchmove={touchMove} ontouchend={touchEnd} ontouchcancel={touchCancel}>
-        {#key current}
+        {#key current.id}
           <div class="slide" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:slideIn out:slideOut>
             <div class="muscles">
               {#if hasMuscles(current)}
                 {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
                 {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
               {:else}
-                <p class="muted">No muscles chosen yet. {onEdit ? 'Tap Edit to pick them.' : 'Pick them in Settings, under Exercises.'}</p>
+                <p class="muted">No muscles chosen yet. Tap Edit to pick them.</p>
               {/if}
             </div>
             <div class="figure">
@@ -345,7 +392,7 @@
       />
       <Dropdown label="Order" value={sort} options={SORTS} onPick={sortBy} />
     </div>
-    {#if onEdit && hiddenCount > 0}
+    {#if hiddenCount > 0}
       <label class="show-hidden"><input type="checkbox" bind:checked={showHidden} /> Show {hiddenCount} hidden</label>
     {/if}
 
@@ -355,21 +402,14 @@
       {#each sections as sec (sec.name)}
         {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
         {#each sec.list as ex (ex.id)}
-          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => tapRow(ex)}>
-            {#if onEdit}
-              <span class="grow">
-                {ex.name}
-                {#if sort !== 'group'}<span class="meta sub">{detail(ex)}</span>{/if}
-              </span>
-              {#if ex.usesWeight === false}<span class="badge">no weight</span>{/if}
-              {#if ex.measure === 'seconds'}<span class="badge">seconds</span>{/if}
-              {#if ex.hidden}<span class="badge">hidden</span>{/if}
-              {#if ex === current && !typing}<span class="edit">Edit</span>{/if}
-            {:else}
+          <div class="list-row" class:on={ex === current}>
+            <button class="pick" aria-current={ex === current ? 'true' : undefined} onclick={() => tapRow(ex)}>
               <span class="grow">{ex.name}</span>
+              {#if ex.hidden}<span class="badge">hidden</span>{/if}
               <span class="meta">{detail(ex)}</span>
-            {/if}
-          </button>
+            </button>
+            {#if ex === current && !typing}<button class="edit" aria-label="Edit {ex.name}" onclick={() => onEdit(ex)}>Edit</button>{/if}
+          </div>
         {/each}
       {:else}
         <p class="muted none">{search.trim() ? `No exercises match "${search.trim()}".` : 'All your exercises are hidden.'}</p>
@@ -378,7 +418,7 @@
     </div>
     </div>
 
-    {#if onStart && current && !typing}
+    {#if current && !typing}
       <div class="start">
         <button class="btn btn-primary" onclick={() => read(current)}>How to do it</button>
         {@render startButton(() => onStart(current))}
@@ -401,19 +441,57 @@
       ontouchcancel={touchCancel}
     >
       <div class="screen">
-        <ScreenHeader title="HOW TO DO IT" backLabel="Back" onStep={order.length > 1 ? arrow : undefined} />
+        <ScreenHeader title="HOW TO DO IT" backLabel="Back" action={editButton} />
         <p class="sr-only" aria-live="polite">{ex.name}</p>
         <div class="sheets">
           {#key ex.id}
             <div class="sheet" class:dragging style:transform={drag ? `translateX(${drag}px)` : undefined} in:pageIn out:pageOut>
-              <h2>{ex.name}</h2>
-              <ExerciseGuide exercise={ex} />
+              <h2><button class="name" aria-haspopup="dialog" onclick={openPicker}>{ex.name} <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" /></svg></button></h2>
+              <!-- Starts fresh after an edit, to show new pictures. -->
+              {#key ex}<ExerciseGuide exercise={ex} />{/key}
             </div>
           {/key}
         </div>
       </div>
     </div>
     <div class="start">{@render startButton(() => startRead(ex))}</div>
+
+    {#if picking}
+      <button class="scrim" aria-label="Close the list" tabindex="-1" onclick={goBack}></button>
+      <div class="picker" role="dialog" aria-modal="true" aria-label="Choose an exercise">
+        <div class="picker-head">
+          <h2>Choose an exercise</h2>
+          {@render newButton()}
+          <button class="btn close" aria-label="Close" onclick={goBack}>✕</button>
+        </div>
+        <div class="find">
+          <input
+            class="input"
+            type="search"
+            placeholder="Search"
+            aria-label="Search exercises"
+            enterkeyhint="done"
+            bind:value={pickSearch}
+            onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+          <Dropdown label="Order" value={sort} options={SORTS} onPick={sortBy} />
+        </div>
+        <div class="picker-list" bind:this={pickEl}>
+          {#each pickSections as sec (sec.name)}
+            {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
+            {#each sec.list as e (e.id)}
+              <button class="list-row" class:on={e.id === readingId} aria-current={e.id === readingId ? 'true' : undefined} onclick={() => pick(e)}>
+                <span class="grow">{e.name}</span>
+                {#if e.hidden}<span class="badge">hidden</span>{/if}
+                <span class="meta">{detail(e)}</span>
+              </button>
+            {/each}
+          {:else}
+            <p class="muted none">No exercises match "{pickSearch.trim()}".</p>
+          {/each}
+        </div>
+      </div>
+    {/if}
   </div>
 {/if}
 
@@ -425,10 +503,6 @@
     height: calc(100dvh - env(safe-area-inset-top));
     min-height: 520px;
     padding-bottom: 0;
-  }
-  /* In Settings the tabs sit below the list. */
-  .browser.tabs {
-    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   }
   .new {
     padding: 8px 12px;
@@ -558,17 +632,35 @@
     color: var(--muted);
     white-space: nowrap;
   }
-  .sub {
-    display: block;
-    margin-top: 1px;
+  /* The whole row responds to a tap, apart from Edit. */
+  .pick {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    font: inherit;
+    text-align: left;
   }
   .edit {
-    margin-block: -4px; /* so the picked row is no taller than the rest */
+    position: relative;
+    margin: -4px 10px -4px -4px; /* so the picked row is no taller than the rest */
     padding: 4px 12px;
+    border: none;
     border-radius: 8px;
+    font-weight: 600;
     background: var(--blue);
     color: #fff;
     font-size: 0.85rem;
+  }
+  /* Responds to taps a little outside the button too. */
+  .edit::after {
+    content: '';
+    position: absolute;
+    inset: -8px -10px -8px -4px;
   }
   .show-hidden {
     display: flex;
@@ -639,6 +731,86 @@
     line-height: 1.15;
     color: var(--green-text);
   }
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    padding: 5px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    color: inherit;
+    font: inherit;
+  }
+  .name:active {
+    background: var(--panel-2);
+  }
+  .name svg {
+    flex: none;
+    width: 12px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: none;
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .picker {
+    position: absolute;
+    inset: calc(56px + env(safe-area-inset-top)) 0 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+    background: var(--bg);
+    border-top: 1px solid var(--line-2);
+    border-radius: 18px 18px 0 0;
+    animation: rise 0.2s ease-out;
+  }
+  .picker-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .picker-head h2 {
+    flex: 1;
+    margin: 0;
+    text-align: left;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  .close {
+    padding: 8px 13px;
+  }
+  .picker-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(40%);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .picker {
+      animation: none;
+    }
+  }
   .reading .start {
     width: 100%;
     max-width: 560px;
@@ -651,6 +823,10 @@
   .list-row {
     padding-block: 10px;
     scroll-margin: 44px 0 8px; /* keeps the group heading above it in view */
+  }
+  div.list-row {
+    gap: 0;
+    padding: 0;
   }
   .list-row.on {
     border-color: var(--blue);

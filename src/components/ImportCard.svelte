@@ -1,6 +1,6 @@
 <script lang="ts">
   // The start screen of an empty app: start with the basic exercises, or bring in a file.
-  import { parseBackup, picturesSaved, restoreBackup } from '../lib/backup.ts';
+  import { parseBackup, restoreBackup } from '../lib/backup.ts';
   import { applyUpdate, parseExerciseUpdate, planUpdate } from '../lib/exerciseUpdate.ts';
   import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
   import { applyMerge, planMerge } from '../lib/importMerge.ts';
@@ -43,8 +43,6 @@
       if (!file) return;
       const r = await applyUpdate(await planUpdate(parseExerciseUpdate(await file.text())), { replacePictures: true });
       if (!r.added) throw new Error('No exercises were found in this file.');
-      // The file itself is a saved copy of its pictures, so there's no need for a reminder to save them.
-      await picturesSaved();
       result = { lines: [plural(r.added, 'exercise'), plural(r.pictures, 'exercise picture'), ...(r.victory ? [plural(r.victory, 'end-of-workout picture')] : [])], warnings: [] };
     });
 

@@ -38,7 +38,6 @@ export const prefs = $state({
   /** Remembered order of the History list, the exercise browser and Settings > Exercises. */
   historySort: 'group' as ExerciseSort,
   singleSort: 'group' as ExerciseSort,
-  exercisesSort: 'group' as ExerciseSort,
   /** The theme actually showing: "system" resolved to dark or light. */
   shown: 'dark' as 'dark' | 'light',
 });
@@ -61,7 +60,6 @@ export async function loadPrefs(): Promise<void> {
   prefs.bodyType = (await getKV('bodyType')) === 'female' ? 'female' : 'male';
   prefs.historySort = asSort(await getKV('historySort'));
   prefs.singleSort = asSort(await getKV('singleSort'));
-  prefs.exercisesSort = asSort(await getKV('exercisesSort'));
   prefs.setColors = Array.isArray(colors) && colors.length > 0 ? colors : [...DEFAULT_SET_COLORS];
   prefs.chartViews = readChartViews(await getKV('chartViews'));
   prefs.weightUnit = (await getKV('weightUnit')) === 'kg' ? 'kg' : 'lb';
@@ -109,7 +107,7 @@ export async function saveBodyType(type: BodyType): Promise<void> {
 
 const asSort = (v: unknown): ExerciseSort => (v === 'name' || v === 'recent' ? v : 'group');
 
-export async function saveSort(which: 'historySort' | 'singleSort' | 'exercisesSort', sort: ExerciseSort): Promise<void> {
+export async function saveSort(which: 'historySort' | 'singleSort', sort: ExerciseSort): Promise<void> {
   prefs[which] = sort;
   await setKV(which, sort);
 }

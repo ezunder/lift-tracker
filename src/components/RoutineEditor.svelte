@@ -15,6 +15,7 @@
     otherNames,
     onClose,
     templates,
+    backLabel = 'Routines',
   }: {
     routine: Routine | null;
     exercises: Exercise[];
@@ -22,6 +23,7 @@
     onClose: (changed: boolean) => void;
     /** Routines a new routine can start from. */
     templates: Routine[];
+    backLabel?: string;
   } = $props();
 
   // The editor works on a copy taken when it opens.
@@ -105,7 +107,7 @@
 </script>
 
 <div class="screen">
-  <ScreenHeader title={routine ? 'EDIT ROUTINE' : 'NEW ROUTINE'} backLabel="Routines" onBack={cancel} />
+  <ScreenHeader title={routine ? 'EDIT ROUTINE' : 'NEW ROUTINE'} {backLabel} onBack={cancel} />
 
   {#if !routine && templates.length}
     {#if template}

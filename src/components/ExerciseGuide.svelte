@@ -142,7 +142,7 @@
 {/if}
 
 {#if empty}
-  <p class="muted">Nothing here yet. Add muscles, photos, a video or instructions in Settings, under Exercises.</p>
+  <p class="muted">Nothing here yet. To add muscles, photos, a video or instructions, edit it in Browse Exercises.</p>
 {/if}
 
 <style>

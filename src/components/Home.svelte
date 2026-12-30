@@ -17,6 +17,7 @@
     onStartRoutine,
     onOther,
     onBrowse,
+    onNewRoutine,
     onResume,
     onDiscard,
     onImported,
@@ -30,6 +31,7 @@
     onStartRoutine: (r: Routine) => void;
     onOther: () => void;
     onBrowse: () => void;
+    onNewRoutine: () => void;
     onResume: () => void;
     onDiscard: () => void;
     onImported: () => void;
@@ -43,6 +45,14 @@
   const homeRoutines = $derived(routines.filter(isOnHome));
   const hasOthers = $derived(homeRoutines.length < routines.length);
 </script>
+
+{#snippet choice(icon: string, title: string, text: string, onclick: () => void, main = false)}
+  <button class="choice" class:main {onclick}>
+    <span class="choice-icon" aria-hidden="true">{icon}</span>
+    <span class="choice-text"><b>{title}</b> <span>{text}</span></span>
+    <span class="choice-arrow" aria-hidden="true">›</span>
+  </button>
+{/snippet}
 
 <div class="screen">
   <header class="home-header">
@@ -89,20 +99,27 @@
     <UpdateNote />
     <BackupReminder />
 
-    <!-- Above the routines, so it's in view however many there are. -->
-    <div class="other-row">
-      <button class="btn btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
-    </div>
-
-    <p class="prompt">Workout routines:</p>
-    <RoutineList routines={homeRoutines} disabled={!!draft} onStart={onStartRoutine} />
-
-    {#if hasOthers}
+    {#if routines.length === 0}
+      {@render choice('💪', 'Browse Exercises', 'See how to do each one, or start one now', onBrowse, true)}
+      {@render choice('📋', 'Make a routine', 'Group exercises into a workout', onNewRoutine)}
+      <p class="muted center later">Your routines will show here.</p>
+    {:else}
+      <!-- Above the routines, so it's in view however many there are. -->
       <div class="other-row">
-        <button class="other-btn" onclick={onOther} disabled={!!draft}>Other Routines <span aria-hidden="true">›</span></button>
+        <button class="btn btn-green btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
       </div>
-    {:else if routines.length === 0}
-      <p class="muted center">No routines yet. Make one in Settings, under Routines.</p>
+
+      <p class="prompt">Workout routines:</p>
+      <RoutineList routines={homeRoutines} disabled={!!draft} onStart={onStartRoutine} />
+
+      {#if hasOthers}
+        <div class="other-row">
+          <button class="other-btn" onclick={onOther} disabled={!!draft}>Other Routines <span aria-hidden="true">›</span></button>
+        </div>
+      {/if}
+      <div class="other-row">
+        <button class="new-routine" onclick={onNewRoutine}>+ New routine</button>
+      </div>
     {/if}
 
     {#if draft}
@@ -190,9 +207,52 @@
     padding: 14px 12px;
     font-size: 1.15rem;
   }
-  /* In the light theme the usual faint border disappears; use the Other Routines border. */
-  :global(:root[data-theme='light']) .exercises {
-    border: 2px solid var(--blue);
+  /* Dashed, so it doesn't look like a routine to start. */
+  .new-routine {
+    width: 100%;
+    padding: 12px;
+    background: none;
+    border: 1px dashed var(--muted);
+    border-radius: 12px;
+    font-weight: 700;
+  }
+  .new-routine:active {
+    background: var(--panel-2);
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-top: 14px;
+    padding: 20px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    text-align: left;
+  }
+  .choice.main {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .choice-icon {
+    font-size: 2rem;
+  }
+  .choice-text {
+    flex: 1;
+    line-height: 1.35;
+  }
+  .choice-text b {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 1.2rem;
+  }
+  .choice-arrow {
+    font-size: 1.4rem;
+  }
+  .later {
+    margin-top: 22px;
   }
   .resume {
     display: flex;
