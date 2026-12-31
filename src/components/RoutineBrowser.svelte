@@ -34,8 +34,8 @@
   const index = $derived(Math.max(0, routines.findIndex((r) => r.id === chosen)));
   const current = $derived<Routine | undefined>(routines[index]);
   const listed = (r: Routine) => r.exerciseIds.map((id) => exById.get(id)).filter((ex) => ex !== undefined);
-  /** Two rows of exercises show at once, and half of the third if any routine has one, as a sign to scroll. */
-  const scrolls = $derived(routines.some((r) => listed(r).length > 4));
+  /** Three rows of exercises show at once, and half of the fourth if any routine has one, as a sign to scroll. */
+  const scrolls = $derived(routines.some((r) => listed(r).length > 6));
   const count = (r: Routine) => {
     const n = listed(r).length;
     return `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
@@ -264,14 +264,14 @@
   .stage {
     --tile: clamp(92px, 14.5dvh, 130px);
     flex: none;
-    height: calc(var(--tile) * 2 + 6px);
+    height: calc(var(--tile) * 3 + 12px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     margin-inline: -14px;
     overflow: hidden;
   }
   .stage.scrolls {
-    height: calc(var(--tile) * 2.5 + 12px);
+    height: calc(var(--tile) * 3.5 + 18px);
   }
   .slide {
     grid-area: 1 / 1;
