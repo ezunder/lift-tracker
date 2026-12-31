@@ -29,11 +29,14 @@
     };
   });
 
+
+  const count = $derived(`${log.length} ${log.length === 1 ? 'exercise' : 'exercises'} done`);
+  const subtitle = $derived(complete ? title : title ? `${title} · ended early, ${count}` : `Ended early, ${count}`);
 </script>
 
 <div class="screen">
   <h1 class="done">{complete ? 'Workout complete!' : 'Workout saved'}</h1>
-  <p class="muted center">{title}{complete ? '' : ` · ended early, ${log.length} ${log.length === 1 ? 'exercise' : 'exercises'} done`}</p>
+  {#if subtitle}<p class="muted center">{subtitle}</p>{/if}
   {#if records}
     <p class="records">🏆 {records === 1 ? 'A new personal best!' : `${records} new personal bests!`}</p>
   {/if}

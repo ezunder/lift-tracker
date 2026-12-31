@@ -94,8 +94,10 @@
 
   function finished(title: string, log: LogEntry[], complete: boolean) {
     const routine = draft?.routineId != null;
+    // Without a routine, a workout has a name only if it was one exercise.
+    if (!routine) title = log.length === 1 ? log[0].name : '';
     draft = null;
-    autoBackup(complete ? `After ${title}` : 'After a workout ended early');
+    autoBackup(complete ? `After ${title || 'a workout'}` : 'After a workout ended early');
     if (log.length > 0) {
       summary = { title, log, complete, routine };
       show('summary');

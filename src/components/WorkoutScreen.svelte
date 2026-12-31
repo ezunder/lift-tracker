@@ -352,7 +352,7 @@
     {#if single}
       <button class="link add-exercise" onclick={openQueue}>+ Add exercise</button>
     {:else}
-      <div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>
+      <div class="context muted">{d.routineId === null ? '' : `${d.title} · `}{d.index + 1} of {d.queue.length}</div>
     {/if}
   </header>
 

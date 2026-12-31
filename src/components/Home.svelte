@@ -46,6 +46,13 @@
 
   /** Only for a new user: anyone with exercises here already uses it in the browser. */
   const askInstall = $derived(exercises.length === 0 && install.ask);
+  /** The routine, the one exercise, or how many exercises there are. */
+  const resumeTitle = $derived.by(() => {
+    if (!draft) return '';
+    if (draft.routineId !== null) return draft.title;
+    const { queue } = draft;
+    return queue.length === 1 ? (exercises.find((ex) => ex.id === queue[0])?.name ?? draft.title) : `${queue.length} exercises`;
+  });
   const homeRoutines = $derived(routines.filter(isOnHome));
   const hasOthers = $derived(homeRoutines.length < routines.length);
 </script>
@@ -88,7 +95,7 @@
       <div class="resume">
         <div>
           <div class="resume-label">Workout in progress</div>
-          <div class="resume-title">{draft.title}</div>
+          <div class="resume-title">{resumeTitle}</div>
           <div class="muted small">
             Started {fmtDate(draft.startedAt)} · {draft.index} of {draft.queue.length} done
           </div>
