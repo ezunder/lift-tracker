@@ -339,6 +339,12 @@
 </script>
 
 <div class="screen">
+  <header>
+    <button class="home" onclick={endWorkout}><span aria-hidden="true">‹</span> Home</button>
+    <div class="workout-title">{single ? '' : d.title}</div>
+    <button class="btn up-next" onclick={openQueue}>Up next</button>
+  </header>
+
   {#if !single}
     <div class="pills">
       {#each d.queue as _, i (i)}
@@ -353,7 +359,7 @@
         {#if d.index > 0}
           <button class="prev" onclick={previous} disabled={busy}>‹ Previous</button>
         {:else}<span></span>{/if}
-        <div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>
+        <div class="context muted">{d.index + 1} of {d.queue.length}</div>
         <span></span>
       </div>
     {/if}
@@ -458,11 +464,6 @@
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
 
-    <div class="bottom">
-      <button class="btn" onclick={openQueue}>Up next · edit</button>
-      <button class="end" onclick={endWorkout}>End workout</button>
-    </div>
-
     <section class="howto" aria-labelledby="howto-title">
       <h2 id="howto-title" class="howto-title">How to do it</h2>
       {#key current.id}
@@ -514,6 +515,40 @@
 {/if}
 
 <style>
+  header {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .home {
+    justify-self: start;
+    padding: 10px 8px 10px 0;
+    background: none;
+    border: none;
+    color: var(--blue);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .home span {
+    font-size: 1.4rem;
+    line-height: 0;
+    vertical-align: -1px;
+  }
+  .workout-title {
+    overflow: hidden;
+    font-weight: 700;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .up-next {
+    justify-self: end;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
   .pills {
     display: flex;
     gap: 5px;
@@ -774,20 +809,6 @@
     font-size: 1.05rem;
     margin: 0 0 6px;
     color: var(--text-2);
-  }
-  .bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 18px;
-  }
-  .end {
-    background: none;
-    border: none;
-    color: var(--dim);
-    text-decoration: underline;
-    font-size: 0.85rem;
-    padding: 10px 0;
   }
   .overlay {
     position: fixed;
