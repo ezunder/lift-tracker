@@ -23,7 +23,7 @@
   const figures = $derived(FIGURES[prefs.bodyType]);
 </script>
 
-{#snippet figure({ outline, parts, mirror }: Figure, dx: number)}
+{#snippet figure({ outline, parts, hair, mirror }: Figure, dx: number)}
   <g transform={mirror ? `translate(${dx + 1000} 0) scale(-1 1)` : `translate(${dx} 0)`}>
     <path d={outline} class="outline" />
     {#each parts as [id, ...paths] (id)}
@@ -44,6 +44,13 @@
         </g>
       {/if}
     {/each}
+    {#if hair}
+      <g class="strands">
+        {#if hair.face}<path d={hair.face} />{/if}
+        <path d={hair.shape} />
+        <path d={hair.strands} class="strand" />
+      </g>
+    {/if}
   </g>
 {/snippet}
 
@@ -79,6 +86,17 @@
   }
   .part.hair {
     fill: var(--body-line);
+  }
+  .strands {
+    pointer-events: none; /* taps reach the neck behind it */
+    fill: var(--body-skin);
+    stroke: var(--body-outline);
+    stroke-width: 9;
+    stroke-linejoin: round;
+  }
+  .strand {
+    fill: none;
+    stroke-width: 4.5;
   }
   .part.primary {
     fill: var(--muscle-primary);
