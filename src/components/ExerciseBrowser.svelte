@@ -99,7 +99,7 @@
     return [sort === 'group' ? '' : ex.muscleGroup, when].filter(Boolean).join(' · ');
   }
 
-  /** The exercise whose "How to do it" page is open, over the list. */
+  /** The exercise whose "View Details" page is open, over the list. */
   let readingId = $state<number | null>(null);
   const reading = $derived(exercises.find((ex) => ex.id === readingId));
   /** Shows the hint about swiping, until the first swipe of each visit and for good after three visits with one. */
@@ -276,7 +276,7 @@
     };
   }
 
-  // A sideways swipe on the figure, the names or the "How to do it" page changes the exercise.
+  // A sideways swipe on the figure, the names or the "View Details" page changes the exercise.
   let from: { x: number; y: number } | null = null;
   /** Where the finger let go, so the old figure slides on from there. */
   let released = 0;
@@ -371,7 +371,7 @@
                 {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
                 {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
               {:else}
-                <p class="muted">No muscles chosen yet. To pick them, tap How to do it, then Edit.</p>
+                <p class="muted">No muscles chosen yet. To pick them, tap View Details, then Edit.</p>
               {/if}
             </div>
             <div class="figure">
@@ -425,7 +425,7 @@
 
     {#if current && !typing}
       <div class="start">
-        <button class="btn btn-primary" onclick={() => read(current)}>How to do it</button>
+        <button class="btn btn-primary" onclick={() => read(current)}>View Details</button>
         {@render startButton(() => onStart(current))}
       </div>
     {/if}
@@ -434,7 +434,7 @@
 
 {#if reading}
   {@const ex = reading}
-  <div class="reading" role="dialog" aria-modal="true" aria-label="How to do {ex.name}">
+  <div class="reading" role="dialog" aria-modal="true" aria-label="View details for {ex.name}">
     <div
       class="page"
       class:zoomed
@@ -446,7 +446,7 @@
       ontouchcancel={touchCancel}
     >
       <div class="screen">
-        <ScreenHeader title="HOW TO DO IT" backLabel="Back" action={editButton} />
+        <ScreenHeader title="VIEW DETAILS" backLabel="Back" action={editButton} />
         <p class="sr-only" aria-live="polite">{ex.name}</p>
         <div class="sheets">
           {#key ex.id}

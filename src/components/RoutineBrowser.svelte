@@ -174,12 +174,12 @@
               {#each listed(current) as ex, i (i)}
                 {@const picture = pictures.get(ex.id!)}
                 <li>
-                <button class="tile" class:hidden={ex.hidden} aria-label="How to do {ex.name}" onclick={() => read(i)}>
+                <button class="tile" class:hidden={ex.hidden} aria-label="View details for {ex.name}" onclick={() => read(i)}>
                   <div class="words">
                     <div class="num">{i + 1} of {listed(current).length}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
                     <div class="name">{ex.name}</div>
                     {#if ex.muscleGroup}<div class="group">{ex.muscleGroup}</div>{/if}
-                    <div class="how" aria-hidden="true">How to do it ›</div>
+                    <div class="how" aria-hidden="true">View Details ›</div>
                   </div>
                   <div class="figure">
                     {#if hasMuscles(ex)}<BodyDiagram primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} />{/if}

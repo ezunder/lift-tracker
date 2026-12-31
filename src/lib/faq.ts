@@ -77,7 +77,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       {
         id: 'log',
         question: `How do I log a workout?`,
-        answer: `<ol><li>Tap a routine on the home screen. For a single exercise, tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>. Under <b>How to do it</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</li>
+        answer: `<ol><li>Tap a routine on the home screen. For a single exercise, tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>. Under <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</li>
 <li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
@@ -133,7 +133,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'routines',
         question: `How do I change my routines?`,
         answer: `<ul><li><b>Create:</b> tap <b>Browse Routines</b> on the home screen, then <b>+ New</b>. It can start as a copy of another one.</li>
-<li><b>See what’s in each one:</b> tap <b>Browse Routines</b>, then choose one from the list, tap the arrows, or swipe left or right. Tap an exercise to see how to do it.</li>
+<li><b>See what’s in each one:</b> tap <b>Browse Routines</b>, then choose one from the list, tap the arrows, or swipe left or right. Tap an exercise to view its details.</li>
 <li><b>Edit:</b> choose it in <b>Browse Routines</b>, then tap <b>Edit Routine</b>.</li>
 <li><b>Choose what’s on the home screen:</b> in <b>Settings › Routines</b>, check the ones you want. The rest stay under <b>Other Routines</b>.</li>
 <li><b>Change their order:</b> in <b>Settings › Routines</b>, drag a routine up or down by the three lines on its right.</li>
@@ -252,7 +252,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I add or change exercises?`,
         answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
 <h4>1. Edit in the app</h4>
-<p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>How to do it</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
+<p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>View Details</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
 <h4>2. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
@@ -269,7 +269,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'pictures',
         question: `Where do exercise pictures come from?`,
         answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
-<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>How to do it</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
+<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>View Details</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>

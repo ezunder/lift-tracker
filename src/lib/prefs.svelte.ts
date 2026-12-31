@@ -40,7 +40,7 @@ export const prefs = $state({
   /** Remembered order of the History list, the exercise browser and Settings > Exercises. */
   historySort: 'group' as ExerciseSort,
   singleSort: 'group' as ExerciseSort,
-  /** On how many visits to "How to do it" they have swiped. After a few, the hint about it isn't needed. */
+  /** On how many visits to "View Details" they have swiped. After a few, the hint about it isn't needed. */
   swipeVisits: 0,
   /** The theme actually showing: "system" resolved to dark or light. */
   shown: 'dark' as 'dark' | 'light',
