@@ -18,6 +18,7 @@
 
   {#each FAQ as group (group.title)}
     <h2 id="faq-{group.id}" tabindex="-1">{group.title}</h2>
+    {#if group.intro}<p class="muted intro">{group.intro}</p>{/if}
     <div class="group">
       {#each group.questions as q (q.id)}
         <details id="faq-{q.id}">
@@ -39,6 +40,11 @@
     margin: 22px 0 8px;
     scroll-margin-top: 12px;
     outline: none;
+  }
+  .intro {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    line-height: 1.45;
   }
   .group {
     background: var(--panel);

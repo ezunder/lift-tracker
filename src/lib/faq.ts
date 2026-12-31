@@ -5,7 +5,7 @@ export interface Question {
   answer: string;
 }
 
-export const FAQ: { id: string; title: string; questions: Question[] }[] = [
+export const FAQ: { id: string; title: string; intro?: string; questions: Question[] }[] = [
   {
     id: 'start-here',
     title: `Start here`,
@@ -16,17 +16,28 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         answer: `<p>Lift Tracker is an exercise database and workout logger for your phone. It walks you through each exercise while you record your sets.</p>
 <h4>During a workout</h4><ul>
 <li>See a chart of your previous work for each exercise.</li>
-<li>Log weight and reps for each set. Some exercises will use seconds instead of reps if they have holds, like a plank for example.</li>
+<li>Log weight and reps for each set. Holds, like a plank, use seconds instead of reps.</li>
 <li>Write a note, such as "left shoulder pain", and see it the next time you do that exercise.</li>
 <li>Skip, reorder or add exercises as you go.</li>
 <li>Scroll down for each exercise’s description: muscle groups worked, pictures, video, instructions, tips, links and further reading.</li></ul>
 <h4>Between workouts</h4><ul>
 <li>Browse your exercises and see which muscles each one works.</li>
-<li>Look back through your history for each exercise.</li>
-<li>Edit your history to fix mistakes.</li>
+<li>Look back through your history for each exercise, and fix mistakes.</li>
 <li>Create and edit your own exercises and routines.</li>
 <li>Save backups, and import or export spreadsheets.</li></ul>
 <p>Once installed, it works without an internet connection. Only videos and web links need one.</p>`,
+      },
+      {
+        id: 'start',
+        question: `How do I get started?`,
+        answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
+<li><b>iPhone:</b> open the app’s web page in Safari, tap Share (you may need to tap <b>⋯</b> first), then <b>Add to Home Screen</b>.</li>
+<li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
+<p>Then open <b>Lift Tracker</b> from your home screen.</p>
+<p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>3. Make your own routines.</b> Tap <b>Browse Routines</b>, then <b>+ New</b>. Give it a name, such as Back and Biceps or Leg Day, add exercises in the order you want, and tap <b>Save</b>. To start it, tap it on the home screen.</p>
+<p>Prefer not to use routines? You can also do exercises one at a time. See <button type="button" data-question="log">How do I log a workout?</button></p>`,
       },
       {
         id: 'what-not',
@@ -37,36 +48,11 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>No ads, tracking or social features.</b></li>
 <li><b>No calories, meals or body measurements.</b> It tracks exercise only.</li></ul>
 <h4>Not there now, but could be added</h4><ul>
-<li><b>Focus on weightlifting.</b> The app could be expanded to better deal with exercises like running, swimming, and other activities.</li>
-<li><b>No account and no cloud.</b> Your data stays on your phone, so you make your own backups, and phones don’t sync with each other. Implementing account login for syncing would have added additional complexity and potential security issues. Automatically synced backups would be nice, so this may be added as an option in the future.</li>
-<li>A link to Apple Health, Health Connect or a watch</li>
-<li>A rest timer</li></ul>
+<li><b>Other activities.</b> The app is built for weightlifting. It could be expanded to better handle running, swimming and other activities.</li>
+<li><b>Accounts and syncing.</b> Your data stays on your phone, so you make your own backups. Automatic online backups may be added later.</li>
+<li><b>Health apps and watches.</b> It doesn’t connect to Apple Health, Health Connect or a watch.</li>
+<li><b>A rest timer.</b></li></ul>
 <p>Missing something you want? See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>`,
-      },
-      {
-        id: 'start',
-        question: `How do I get started?`,
-        answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
-<li><b>iPhone:</b> open the app’s web page in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
-<li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
-<p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
-<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
-<p><b>3. Make your own routines.</b> On the home screen, tap <b>Make a routine</b>. Once you have one, tap <b>Browse Routines</b> instead, then <b>+ New</b>. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
-      },
-      {
-        id: 'install-trouble',
-        question: `The app won’t install. What can I try?`,
-        answer: `<h4>Android: you tap Install and nothing happens</h4>
-<p>Give it a minute, then look for Lift Tracker with your other apps, not just on the home screen. If it isn’t there, try these in order:</p>
-<ol><li><b>Use a different browser.</b> Open the app’s web page in Samsung Internet, for example, and install it from that browser’s menu. This is the easiest fix.</li>
-<li><b>Update Chrome and restart your phone,</b> then try again.</li>
-<li><b>Last resort: clear Chrome’s storage.</b> In your phone’s settings, go to <b>Apps › Chrome › Storage</b> and clear its data. This has fixed Chrome when it wouldn’t install any web app.</li></ol>
-<p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
-<h4>iPhone: there’s no Add to Home Screen</h4><ul>
-<li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
-<li>In the Share menu, scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
-<h4>Still stuck?</h4>
-<p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
       },
     ],
   },
@@ -77,11 +63,17 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       {
         id: 'log',
         question: `How do I log a workout?`,
-        answer: `<ol><li>Tap a routine on the home screen. For a single exercise, tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>. Under <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</li>
-<li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
+        answer: `<h4>Start</h4><ul>
+<li><b>Routine:</b> tap it on the home screen.</li>
+<li><b>Single exercise:</b> tap <b>Browse Exercises</b>, choose one, then tap <b>Start this exercise</b>.</li></ul>
+<h4>For each exercise</h4>
+<ol><li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
-<p>To skip, reorder or add exercises, tap <b>Up Next - Edit</b>. If you started a single exercise, tap <b>+ Add exercise</b> at the top to do more. To end the workout early, tap <b>‹ End workout</b>. The exercises you finished are saved. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
+<h4>Change it as you go</h4><ul>
+<li><b>Skip, reorder or add exercises:</b> tap <b>Up Next - Edit</b>. If you started a single exercise, tap <b>+ Add exercise</b> at the top.</li>
+<li><b>End early:</b> tap <b>‹ End workout</b>. The exercises you finished are saved.</li>
+<li><b>Closed the app partway through?</b> Tap <b>Resume</b> on the home screen to carry on.</li></ul>
 <p>To write something down about an exercise, tap <b>+ Note</b>. See <button type="button" data-question="notes">How do notes work?</button></p>
 <p class="tip">Didn’t do an exercise? Skip it, or enter 0 reps for every set. With zeros, it stays in your history, but the chart leaves it out.</p>`,
       },
@@ -110,8 +102,9 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       },
       {
         id: 'chart',
-        question: `How do I read the chart?`,
-        answer: `<ul><li><b>Each dot is one set.</b> Its color shows which set it was, using the key under the chart.</li>
+        question: `How do I read the history chart?`,
+        answer: `<p>You’ll see it during a workout, and in <b>History</b> when you choose an exercise.</p><ul>
+<li><b>Each dot is one set.</b> Its color shows which set it was, using the key under the chart.</li>
 <li><b>The line</b> follows your average for each workout.</li>
 <li><b>Pink diamonds</b> are notes.</li>
 <li><b>Tap the chart</b> to see the numbers for that day.</li>
@@ -125,16 +118,22 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       },
       {
         id: 'fix',
-        question: `How do I fix a mistake in my history?`,
-        answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers, change its note, or delete the entry.</p>
-<p>Still in the workout? Tap <b>← Previous</b> to go back an exercise.</p>`,
+        question: `How do I see or fix my history?`,
+        answer: `<h4>See your history</h4>
+<p>Tap <b>History</b> on the home screen, then choose an exercise to see its chart and every workout. To find one faster, search by name, or sort by muscle group, A–Z or most recent.</p>
+<h4>Fix a mistake</h4>
+<p>Tap the workout you want to change. You can correct the numbers, change its note, or delete the entry.</p>
+<p>Still in the workout? Tap <b>← Previous</b> to go back an exercise. If you’re doing just one exercise, that button isn’t there, so fix it in <b>History</b> afterward.</p>
+<h4>Make your own charts</h4>
+<p>In <b>Settings › Data</b>, tap <b>Export workout log (CSV)</b>. It saves a file with one row per set, which you can open in Google Sheets or Excel.</p>`,
       },
       {
         id: 'routines',
-        question: `How do I change my routines?`,
+        question: `How do I make or change routines?`,
         answer: `<ul><li><b>Create:</b> tap <b>Browse Routines</b> on the home screen, then <b>+ New</b>. It can start as a copy of another one.</li>
 <li><b>See what’s in each one:</b> tap <b>Browse Routines</b>, then choose one from the list, tap the arrows, or swipe left or right. Tap an exercise to view its details.</li>
 <li><b>Edit:</b> choose it in <b>Browse Routines</b>, then tap <b>Edit Routine</b>.</li>
+<li><b>Delete:</b> tap <b>Edit Routine</b>, then <b>Delete routine</b> at the bottom. Past workouts stay in your history.</li>
 <li><b>Choose what’s on the home screen:</b> in <b>Settings › Routines</b>, check the ones you want. The rest stay under <b>Other Routines</b>.</li>
 <li><b>Change their order:</b> in <b>Settings › Routines</b>, drag a routine up or down by the three lines on its right.</li>
 <li><b>Change only today’s workout:</b> tap <b>Up Next - Edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
@@ -143,15 +142,120 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'look',
         question: `Can I change how the app looks?`,
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
-<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li><li>The views above each history chart</li>
+<li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set on history charts</li><li>The views above each history chart</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li><li>Whether you can zoom in with two fingers</li>
-<li>End-of-workout pictures, shown when you finish a routine</li></ul>`,
+<li>End-of-workout pictures: one is shown at random when you finish a routine. Tap <b>Add pictures</b> to use your own.</li></ul>`,
+      },
+    ],
+  },
+  {
+    id: 'exercises-and-pictures',
+    title: `Exercises and pictures`,
+    questions: [
+      {
+        id: 'exercises',
+        question: `How do I add or change exercises?`,
+        answer: `<p>There are four ways. The first is best for small changes, and the others are faster for many exercises.</p>
+<h4>1. Edit in the app</h4>
+<p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>View Details</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
+<p>In <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</p>
+<p><b>To delete one,</b> tap <b>Edit</b>, then <b>Delete exercise</b> at the bottom. If you’ve logged it before, you’ll see <b>Hide exercise</b> instead, so your history isn’t lost. To bring it back, tick <b>Show hidden</b> in <b>Browse Exercises</b> (it includes a number, such as “Show 3 hidden”), then edit it and tap <b>Unhide exercise</b>.</p>
+<h4>2. Open a file from a friend</h4>
+<p>In <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
+<h4>3. Use a spreadsheet</h4>
+<ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
+<li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
+<li>Import it in the same place. You’ll see what will change before anything is saved.</li></ol>
+<p class="tip">Exercises are matched by name. An existing one takes all its details from the file, so an empty cell clears that detail. A changed name adds a new exercise.</p>
+<h4>4. Ask an AI tool to do it</h4>
+<p>Found an exercise you like on a web page? Claude, ChatGPT and similar tools can turn it into an exercise for this app.</p>
+<ol><li>In <b>Settings › Data</b>, tap <b>Copy instructions for AI</b>.</li>
+<li>Paste them into your AI tool, followed by the page’s link or text.</li>
+<li>Copy its whole answer, paste it into the box in <b>Settings › Data</b> and tap <b>Check the answer</b>. You’ll see what will change before anything is saved.</li></ol>
+<p class="tip">Check the result before you use it. AI tools make mistakes, and some can’t open links. If yours can’t, paste the text.</p>`,
+      },
+      {
+        id: 'pictures',
+        question: `Where do exercise pictures come from?`,
+        answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
+<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>View Details</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
+<li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
+<h4>Save your pictures to a file</h4>
+<p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
+<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>
+<h4>Credits for the basic exercises</h4><ul>
+<li><a href="https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png" target="_blank" rel="noopener noreferrer">Bench Press</a>, <a href="https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png" target="_blank" rel="noopener noreferrer">Lateral Raise</a>, <a href="https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Standing Curl</a>, <a href="https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Tricep Kickback</a> and <a href="https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg" target="_blank" rel="noopener noreferrer">Squat</a>: drawings by Everkinetic, from Wikimedia Commons, trimmed and put side by side. License: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Woman_performing_plank_exercise_at_home_gym.jpg" target="_blank" rel="noopener noreferrer">Plank</a>: photo by Shixart1985, from Wikimedia Commons, made smaller. License: <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>.</li></ul>`,
+      },
+    ],
+  },
+  {
+    id: 'your-data',
+    title: `Your data`,
+    questions: [
+      {
+        id: 'private',
+        question: `Where is my data, and is it private?`,
+        answer: `<p>Your exercises, workouts, notes and pictures are stored only on your phone. The app never sends them anywhere.</p>
+<p>The app itself is downloaded from GitHub, and videos and their preview pictures come from YouTube, so those companies can see those requests, as with any website. They can’t see your workouts.</p>
+<p>Because your phone has the only copy, <b>deleting the app or clearing your browser’s data can erase everything</b>. Save backups.</p>`,
+      },
+      {
+        id: 'backup',
+        question: `How do I back up, or move to a new phone?`,
+        answer: `<p>Go to <b>Settings › Data</b>.</p><ul>
+<li><b>Save backup file</b> covers your exercises, routines, history, notes and settings, but not pictures.</li>
+<li><b>Full backup (with pictures)</b> includes everything. Use this one to change phones.</li></ul>
+<p>Keep the file somewhere other than your phone, such as iCloud or Google Drive.</p>
+<p>If it’s been a while, the home screen reminds you to save one.</p>
+<h4>On a new phone</h4>
+<p>Install the app, then tap <b>Backup from another phone</b> on its first screen. This works between iPhone and Android too.</p>
+<h4>If you’re already using the app</h4>
+<p>In <b>Settings › Data</b>, tap <b>Restore from backup file</b>. This <b>replaces</b> the exercises, routines, history and settings in the app now.</p>
+<p class="tip">The app also makes automatic backups after workouts, and before you import or restore anything. They’re handy for undoing a mistake, but they’re on the same phone, so they won’t help if you lose it.</p>`,
+      },
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    title: `Troubleshooting`,
+    questions: [
+      {
+        id: 'install-trouble',
+        question: `The app won’t install. What can I try?`,
+        answer: `<h4>Android: you tap Install and nothing happens</h4>
+<p>Give it a minute, then look for Lift Tracker with your other apps, not just on the home screen. If it isn’t there, try these in order:</p>
+<ol><li><b>Use a different browser.</b> Open the app’s web page in Samsung Internet, for example, and install it from that browser’s menu. This is the easiest fix.</li>
+<li><b>Update Chrome and restart your phone,</b> then try again.</li>
+<li><b>Last resort: clear Chrome’s storage.</b> In your phone’s settings, go to <b>Apps › Chrome › Storage</b> and clear its data. This has fixed Chrome when it wouldn’t install any web app.</li></ol>
+<p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
+<h4>iPhone: there’s no Add to Home Screen</h4><ul>
+<li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
+<li>In the Share menu, scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
+<h4>Still stuck?</h4>
+<p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
+      },
+      {
+        id: 'update',
+        question: `How do I get the latest version?`,
+        answer: `<p>When an update is ready, the home screen shows <b>A new version is ready</b>. Tap <b>Update</b>. Your data stays as it is, and it never updates in the middle of a workout.</p>
+<p>If you’re expecting an update and don’t see it, connect to the internet, close the app fully and open it again.</p>`,
+      },
+      {
+        id: 'trouble',
+        question: `Something isn’t working. What can I try?`,
+        answer: `<ul><li><b>A video won’t play:</b> check your connection, or tap <b>Open in YouTube</b>.</li>
+<li><b>A routine skips an exercise:</b> it may be hidden. In <b>Browse Exercises</b>, tick <b>Show hidden</b>, then edit the exercise and tap <b>Unhide exercise</b>.</li>
+<li><b>I can’t delete an exercise:</b> ones with history can only be hidden, so your history isn’t lost.</li>
+<li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>
+<p>Still not fixed? An AI coding tool may be able to find and fix the problem. See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>`,
       },
     ],
   },
   {
     id: 'workout-advice',
     title: `Workout advice`,
+    intro: `This is general advice for healthy adults, not medical advice. You know your body best.`,
     questions: [
       {
         id: 'weight-start',
@@ -201,11 +305,12 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I lift with good form?`,
         answer: `<ul><li><b>Move with control.</b> Don’t swing or bounce the weight.</li>
 <li><b>Get two workouts from every rep.</b> Lifting the weight is the first. Lowering it slowly is the second, and it’s "free" because the weight is already raised. Take two or three seconds on the way down.</li>
+<li><b>Feel the right muscles working.</b> Focus on the muscles the exercise is meant for, and let them do the work. This is often called the “mind-muscle connection.” If you feel it mostly somewhere else, slow down or use less weight.</li>
 <li><b>Keep breathing.</b> Breathe out as you lift and in as you lower.</li>
 <li><b>Use the range that feels comfortable.</b> Go as far as you can without pain or losing your position.</li>
 <li><b>Keep both sides even.</b> With one-arm or one-leg exercises, start with your weaker side and match it with the other.</li>
 <li><b>End the set when your form slips,</b> even if you have reps left.</li></ul>
-<p>For the steps and tips for an exercise, scroll down during your workout.</p>`,
+<p>To see which muscles an exercise works, along with its steps and tips, scroll down during your workout.</p>`,
       },
       {
         id: 'routine-good',
@@ -238,68 +343,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>Bigger muscles:</b> do more sets each week, and finish each one with only a rep or two left. Anything from about 6 to 30 reps can work, as long as the set is hard.</li>
 <li><b>Strength:</b> use heavier weights for about 5 to 8 reps, and rest longer between sets. Build up to this slowly.</li>
 <li><b>Aging well:</b> keep it regular and pain-free. Include your legs, back and grip, practice your balance, and add walking or other cardio.</li></ul>
-<p class="tip">No heavier dumbbells? Do more reps, or lower the weight more slowly.</p>
-<p>Everything in this section is general advice for healthy adults, not medical advice. You know your body best.</p>`,
-      },
-    ],
-  },
-  {
-    id: 'exercises-and-pictures',
-    title: `Exercises and pictures`,
-    questions: [
-      {
-        id: 'exercises',
-        question: `How do I add or change exercises?`,
-        answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
-<h4>1. Edit in the app</h4>
-<p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>View Details</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
-<h4>2. Use a spreadsheet</h4>
-<ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
-<li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
-<li>Import it in the same place. You’ll see what will change before anything is saved.</li></ol>
-<p class="tip">Exercises are matched by name. An existing one takes all its details from the file, so an empty cell clears that detail. A changed name adds a new exercise.</p>
-<h4>3. Ask an AI tool to do it</h4>
-<p>Found an exercise you like on a web page? Claude, ChatGPT and similar tools can turn it into an exercise for this app.</p>
-<ol><li>In <b>Settings › Data</b>, tap <b>Copy instructions for AI</b>.</li>
-<li>Paste them into your AI tool, followed by the page’s link or text.</li>
-<li>Copy its whole answer, paste it into the box in <b>Settings › Data</b> and tap <b>Check the answer</b>. You’ll see what will change before anything is saved.</li></ol>
-<p class="tip">Check the result before you use it. AI tools make mistakes, and some can’t open links. If yours can’t, paste the text.</p>`,
-      },
-      {
-        id: 'pictures',
-        question: `Where do exercise pictures come from?`,
-        answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
-<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>View Details</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
-<li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
-<h4>Save your pictures to a file</h4>
-<p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
-<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>
-<h4>Credits for the basic exercises</h4><ul>
-<li><a href="https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png" target="_blank" rel="noopener noreferrer">Bench Press</a>, <a href="https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png" target="_blank" rel="noopener noreferrer">Lateral Raise</a>, <a href="https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Standing Curl</a>, <a href="https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Tricep Kickback</a> and <a href="https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg" target="_blank" rel="noopener noreferrer">Squat</a>: drawings by Everkinetic, from Wikimedia Commons, trimmed and put side by side. License: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</li>
-<li><a href="https://commons.wikimedia.org/wiki/File:Woman_performing_plank_exercise_at_home_gym.jpg" target="_blank" rel="noopener noreferrer">Plank</a>: photo by Shixart1985, from Wikimedia Commons, made smaller. License: <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>.</li></ul>`,
-      },
-    ],
-  },
-  {
-    id: 'your-data',
-    title: `Your data`,
-    questions: [
-      {
-        id: 'private',
-        question: `Where is my data, and is it private?`,
-        answer: `<p>Your exercises, workouts, notes and pictures are stored only on your phone. The app never sends them anywhere.</p>
-<p>The app itself is downloaded from GitHub, and videos play from YouTube, so those companies can see those requests, as with any website. They can’t see your workouts.</p>
-<p>Because your phone has the only copy, <b>deleting the app or clearing your browser’s data can erase everything</b>. Save backups.</p>`,
-      },
-      {
-        id: 'backup',
-        question: `How do I back up, or move to a new phone?`,
-        answer: `<p>Go to <b>Settings › Data</b>.</p><ul>
-<li><b>Save backup file</b> covers your exercises, routines, history, notes and settings, but not pictures.</li>
-<li><b>Full backup (with pictures)</b> includes everything. Use this one to change phones.</li></ul>
-<p>Keep the file somewhere other than your phone, such as iCloud or Google Drive.</p>
-<p><b>On the new phone:</b> install the app, then tap <b>Backup from another phone</b> on its first screen. This works between iPhone and Android too.</p>
-<p class="tip">The app also makes automatic backups after workouts. They’re handy for undoing a mistake, but they’re on the same phone, so they won’t help if you lose it.</p>`,
+<p class="tip">No heavier dumbbells? Do more reps, or lower the weight more slowly.</p>`,
       },
     ],
   },
@@ -313,9 +357,6 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         answer: `<p>This app was built by “vibe coding”: describing what it should do in plain English while Claude, Anthropic’s AI, wrote the code. Each version was tried out, changed and tried again.</p>
 <h4>What kind of app is it?</h4>
 <p>It’s a progressive web app (PWA): a website you can install on your phone and use offline. That’s why it isn’t in an app store, and why one version works on both iPhone and Android.</p>
-<h4>iPhone and Android</h4><ul>
-<li>The app is the same on both. Only the install steps differ: Safari on iPhone, Chrome on Android.</li>
-<li>Each phone keeps its own data.</li></ul>
 <h4>Where does it live?</h4>
 <p>The code is public on <a href="https://github.com/ezunder/lift-tracker" target="_blank" rel="noopener noreferrer">GitHub</a>, which also hosts the app for free. It has an MIT license, so anyone can use, change and share it.</p>
 <h4>For the technically curious</h4>
@@ -328,35 +369,13 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <ol><li>Open the project on <a href="https://github.com/ezunder/lift-tracker" target="_blank" rel="noopener noreferrer">GitHub</a> and tap <b>Fork</b> to make your own copy. Keep the name <b>lift-tracker</b>, because the app’s web address depends on it.</li>
 <li>In your copy, open <b>Settings › Pages</b> and set the source to <b>GitHub Actions</b>. If GitHub asks, turn on workflows in the <b>Actions</b> tab.</li>
 <li>Open your copy in your AI coding tool and describe the change you want.</li>
-<li>Try it on your computer, then push it to GitHub. Your version gets its own web address, ready to install.</li></ol>
-<p class="tip">Your version is a separate app with its own data. To bring your workouts over, save a backup in this one and restore it in yours. Never put backups, personal data or copyrighted pictures in your GitHub copy, because it’s public.</p>`,
-      },
-    ],
-  },
-  {
-    id: 'troubleshooting',
-    title: `Troubleshooting`,
-    questions: [
-      {
-        id: 'update',
-        question: `How do I get the latest version?`,
-        answer: `<p>When an update is ready, the home screen shows <b>A new version is ready</b>. Tap <b>Update</b>. Your data stays as it is, and it never updates in the middle of a workout.</p>
-<p>If you’re expecting an update and don’t see it, connect to the internet, close the app fully and open it again.</p>`,
-      },
-      {
-        id: 'trouble',
-        question: `Something isn’t working. What can I try?`,
-        answer: `<ul><li><b>A video won’t play:</b> check your connection, or tap <b>Open in YouTube</b>.</li>
-<li><b>A routine skips an exercise:</b> it may be hidden. Check it in <b>Browse Exercises</b>, with <b>Show hidden</b> ticked.</li>
-<li><b>I can’t delete an exercise:</b> ones with history can only be hidden, so your history isn’t lost.</li>
-<li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>
-<h4>Fix it with an AI coding tool</h4>
-<p>Tools like Claude Code can find a problem in the app’s code and fix it, even if you don’t know how to code. You’ll need your own copy of the app first. See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>
-<ol><li><b>Describe the problem.</b> Say what you did, what you expected and what happened instead. A screenshot helps.</li>
+<li>Try it on your computer, then push it to GitHub. Your version gets its own web address, ready to install. Later changes reach your phone as updates.</li></ol>
+<h4>Fixing a problem</h4><ul>
+<li><b>Describe it.</b> Say what you did, what you expected and what happened instead. A screenshot helps.</li>
 <li><b>Ask what’s causing it.</b> Have the tool explain the problem and its plan before it changes anything.</li>
-<li><b>Let it make the fix,</b> then try the app on your computer. If it’s still not right, describe what you see and go again.</li>
-<li><b>Update the app.</b> Ask the tool to push the fix to GitHub, and your phone gets it as an update.</li></ol>
-<p class="tip">Save a backup before you install a fix, in case something goes wrong.</p>`,
+<li><b>Try the fix on your computer.</b> If it’s still not right, describe what you see and go again.</li>
+<li><b>Save a backup</b> before you update your phone, in case something goes wrong.</li></ul>
+<p class="tip">Your version is a separate app with its own data. To bring your workouts over, save a backup in this one and restore it in yours. Never put backups, personal data or copyrighted pictures in your GitHub copy, because it’s public.</p>`,
       },
     ],
   },
