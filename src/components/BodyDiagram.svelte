@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FIGURES, type Figure, type PartId } from '../lib/bodyShapes.ts';
+  import { FIGURES, type BodyType, type Figure, type PartId } from '../lib/bodyShapes.ts';
   import { muscleLabel } from '../lib/muscles.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
 
@@ -7,12 +7,17 @@
     primary = [],
     secondary = [],
     labels = false,
+    type,
+    frontOnly = false,
     onTap,
   }: {
     primary?: readonly string[];
     secondary?: readonly string[];
     /** Show "Front" and "Back" under the figures. */
     labels?: boolean;
+    /** The male or female figure, if not the one chosen in Settings. */
+    type?: BodyType;
+    frontOnly?: boolean;
     /** Makes each muscle tappable, for choosing muscles. */
     onTap?: (id: string) => void;
   } = $props();
@@ -20,7 +25,7 @@
   const isMuscle = (id: PartId) => id !== 'other' && id !== 'skin' && id !== 'hair';
   const look = (id: PartId) => (id === 'skin' || id === 'hair' ? id : primary.includes(id) ? 'primary' : secondary.includes(id) ? 'secondary' : '');
   const H = $derived(labels ? 2490 : 2360);
-  const figures = $derived(FIGURES[prefs.bodyType]);
+  const figures = $derived(FIGURES[type ?? prefs.bodyType]);
 </script>
 
 {#snippet figure({ outline, parts, hair, mirror }: Figure, dx: number)}
@@ -54,9 +59,9 @@
   </g>
 {/snippet}
 
-<svg class="body" viewBox="-100 -20 2420 {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
+<svg class="body" viewBox="-100 -20 {frontOnly ? 1200 : 2420} {H}" role="img" aria-hidden={onTap ? undefined : 'true'}>
   {@render figure(figures.front, 0)}
-  {@render figure(figures.back, 1220)}
+  {#if !frontOnly}{@render figure(figures.back, 1220)}{/if}
   {#if labels}
     <text x="500" y={H - 50}>Front</text>
     <text x="1720" y={H - 50}>Back</text>

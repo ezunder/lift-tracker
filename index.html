@@ -11,7 +11,7 @@
     <script>
       // Apply the saved theme before anything draws, so there's no flash of the other one.
       (function () {
-        var t = localStorage.getItem('lift-tracker-theme');
+        var t = localStorage.getItem('lift-tracker-theme') || 'system';
         if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         if (t === 'light') {
           document.documentElement.dataset.theme = 'light';

@@ -30,7 +30,7 @@ export const prefs = $state({
   /** The unit weights are shown and typed in. They're saved in pounds either way; see weight.ts. */
   weightUnit: 'lb' as WeightUnit,
   weightStep: DEFAULT_WEIGHT_STEP,
-  theme: 'dark' as Theme,
+  theme: 'system' as Theme,
   /** Keep the screen from turning off while a workout is open. */
   keepScreenOn: true,
   /** Let two fingers zoom the screen. Off to start with, as zooming slides the fixed bars out of view. */
@@ -66,7 +66,8 @@ function applyZoom() {
 export async function loadPrefs(): Promise<void> {
   const colors = await getKV<string[]>('setColors');
   const step = await getKV<number>('weightStep');
-  const theme = await getKV<Theme>('theme');
+  // Phones from when the app started out dark, where no theme was ever picked, have only the localStorage copy: they stay dark.
+  const theme = (await getKV<Theme>('theme')) ?? localStorage.getItem(THEME_STORAGE_KEY);
   prefs.keepScreenOn = (await getKV<boolean>('keepScreenOn')) !== false;
   prefs.zoom = (await getKV<boolean>('zoom')) === true;
   prefs.bodyType = (await getKV('bodyType')) === 'female' ? 'female' : 'male';
@@ -77,7 +78,7 @@ export async function loadPrefs(): Promise<void> {
   prefs.chartViews = readChartViews(await getKV('chartViews'));
   prefs.weightUnit = (await getKV('weightUnit')) === 'kg' ? 'kg' : 'lb';
   prefs.weightStep = typeof step === 'number' && step > 0 ? step : DEFAULT_WEIGHT_STEP;
-  prefs.theme = theme && THEMES.some((t) => t.id === theme) ? theme : 'dark';
+  prefs.theme = THEMES.find((t) => t.id === theme)?.id ?? 'system';
   localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
   applyTheme();
   applyZoom();

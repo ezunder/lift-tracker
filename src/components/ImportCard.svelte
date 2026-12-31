@@ -6,6 +6,7 @@
   import { applyMerge, planMerge } from '../lib/importMerge.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { forgetCode, setup } from '../lib/setup.svelte.ts';
+  import DiagramChoice from './DiagramChoice.svelte';
   import FriendSetup from './FriendSetup.svelte';
 
   let { onImported }: { onImported: () => void } = $props();
@@ -129,7 +130,8 @@
     <FriendSetup onDone={gotEverything} />
   {:else if setup.code}
     <h2>Welcome!</h2>
-    {#if !started}<p class="muted">Your friend’s exercises, pictures and routines are ready for you.</p>{/if}
+    {#if !started}<p class="muted">Your friend’s exercises, pictures and routines are ready for you.</p>
+      <DiagramChoice />{/if}
     <FriendSetup code={setup.code} bind:started onDone={gotEverything} />
     {#if !started}<button class="other" onclick={otherWays}>Start another way</button>{/if}
   {:else if excel}
@@ -146,6 +148,7 @@
   {:else}
     <h2>Welcome!</h2>
     <p class="muted">Keep track of your workouts on this phone.</p>
+    <DiagramChoice />
     <button class="btn btn-primary btn-wide start" onclick={start} disabled={busy}>Start with basic exercises</button>
     <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
     <div class="files">
