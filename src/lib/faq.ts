@@ -81,7 +81,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
-<p>To skip, reorder or add exercises, tap <b>Up next</b> at the top. To end the workout early, tap <b>‹ End workout</b>. The exercises you finished are saved. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
+<p>To skip, reorder or add exercises, tap <b>Up Next - Edit</b>. To end the workout early, tap <b>‹ End workout</b>. The exercises you finished are saved. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
 <p>To write something down about an exercise, tap <b>+ Note</b>. See <button type="button" data-question="notes">How do notes work?</button></p>
 <p class="tip">Didn’t do an exercise? Skip it, or enter 0 reps for every set. With zeros, it stays in your history, but the chart leaves it out.</p>`,
       },
@@ -127,7 +127,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'fix',
         question: `How do I fix a mistake in my history?`,
         answer: `<p>Tap <b>History</b>, choose the exercise, then tap the workout you want to change. You can correct the numbers, change its note, or delete the entry.</p>
-<p>Still in the workout? Tap <b>‹ Prev</b> to go back an exercise.</p>`,
+<p>Still in the workout? Tap <b>← Previous</b> to go back an exercise.</p>`,
       },
       {
         id: 'routines',
@@ -136,7 +136,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>Edit:</b> tap <b>Routine Editor</b>, then the routine. This is the same page as <b>Settings › Routines</b>.</li>
 <li><b>Choose what’s on the home screen:</b> in <b>Routine Editor</b>, check the ones you want. The rest stay under <b>Other Routines</b>.</li>
 <li><b>Change their order:</b> in <b>Routine Editor</b>, drag a routine up or down by the three lines on its right.</li>
-<li><b>Change only today’s workout:</b> tap <b>Up next</b> during the workout. Your saved routine stays the same.</li></ul>`,
+<li><b>Change only today’s workout:</b> tap <b>Up Next - Edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
       },
       {
         id: 'look',

@@ -349,14 +349,10 @@
 
   <header>
     <button class="end" onclick={endWorkout}><span aria-hidden="true">‹</span> End workout</button>
-    {#if d.index > 0}
-      <button class="btn" aria-label="Previous exercise" onclick={previous} disabled={busy}>‹ Prev</button>
-    {/if}
-    <button class="btn" onclick={openQueue}>Up next</button>
+    {#if !single}<div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>{/if}
   </header>
 
   {#if current}
-    {#if !single}<div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>{/if}
     <h1 class="ex-name">{current.name}</h1>
     {#if current.notes}<div class="note">📝 {current.notes}</div>{/if}
     {#each reminders as n (n.id)}
@@ -458,6 +454,11 @@
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
 
+    <div class="around">
+      {#if !single}<button class="btn" onclick={previous} disabled={busy || d.index === 0}>← Previous</button>{/if}
+      <button class="btn" onclick={openQueue}>Up Next - Edit</button>
+    </div>
+
     <section class="howto" aria-labelledby="howto-title">
       <h2 id="howto-title" class="howto-title">How to do it</h2>
       {#key current.id}
@@ -512,12 +513,12 @@
   header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 4px;
   }
   .end {
-    margin-right: auto;
-    padding: 10px 8px 10px 0;
+    padding: 8px 8px 8px 0;
     background: none;
     border: none;
     color: var(--blue);
@@ -529,10 +530,6 @@
     font-size: 1.4rem;
     line-height: 0;
     vertical-align: -1px;
-  }
-  header .btn {
-    padding: 8px 12px;
-    white-space: nowrap;
   }
   .pills {
     display: flex;
@@ -552,8 +549,9 @@
     background: var(--green);
   }
   .context {
-    text-align: center;
-    font-size: 0.8rem;
+    text-align: right;
+    line-height: 1.25;
+    font-size: 0.85rem;
   }
   .record {
     margin-top: 10px;
@@ -766,6 +764,17 @@
     font-size: 1.35rem;
     font-weight: 900;
     border-radius: 14px;
+  }
+  /* Half the width each. */
+  .around {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .around .btn {
+    flex: 1;
+    padding-inline: 4px;
+    white-space: nowrap;
   }
   .howto {
     margin-top: 40px;
