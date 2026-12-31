@@ -34,8 +34,8 @@
   const index = $derived(Math.max(0, routines.findIndex((r) => r.id === chosen)));
   const current = $derived<Routine | undefined>(routines[index]);
   const listed = (r: Routine) => r.exerciseIds.map((id) => exById.get(id)).filter((ex) => ex !== undefined);
-  /** Six exercises show at once. If any routine has more, the tops of the next two show too, as a sign to scroll. */
-  const scrolls = $derived(routines.some((r) => listed(r).length > 6));
+  /** Two rows of exercises show at once, and half of the third if any routine has one, as a sign to scroll. */
+  const scrolls = $derived(routines.some((r) => listed(r).length > 4));
   const count = (r: Routine) => {
     const n = listed(r).length;
     return `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
@@ -215,7 +215,11 @@
     flex-direction: column;
     height: calc(100dvh - env(safe-area-inset-top));
     min-height: 520px;
-    padding-bottom: 0;
+    padding-block: 4px 0;
+  }
+  .browser > :global(.screen-header) {
+    margin: 2px 0 8px;
+    padding-bottom: 6px;
   }
   .away {
     display: none;
@@ -227,15 +231,15 @@
   /* On two lines, to leave room for the routine's name. */
   .act {
     flex: none;
-    padding: 5px 10px;
-    font-size: 0.95rem;
+    padding: 3px 10px;
+    font-size: 0.92rem;
     line-height: 1.2;
   }
   .now {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .grow {
     flex: 1;
@@ -255,19 +259,19 @@
   .now span {
     font-size: 0.8rem;
   }
-  /* Three rows of exercises, and the list of routines gets the rest of the screen. Out to both edges of the screen,
+  /* A few rows of exercises, and the list of routines gets the rest of the screen. Out to both edges of the screen,
      so what slides goes right off it. */
   .stage {
     --tile: clamp(92px, 14.5dvh, 130px);
     flex: none;
-    height: calc(var(--tile) * 3 + 12px);
+    height: calc(var(--tile) * 2 + 6px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     margin-inline: -14px;
     overflow: hidden;
   }
   .stage.scrolls {
-    height: calc(var(--tile) * 3 + 38px);
+    height: calc(var(--tile) * 2.5 + 12px);
   }
   .slide {
     grid-area: 1 / 1;
@@ -366,15 +370,15 @@
     position: relative;
     flex: 1;
     min-height: 0;
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
     overflow-y: auto;
     border-top: 1px solid var(--line-2);
   }
   .list-row {
     padding-block: 10px;
-    scroll-margin: 10px;
+    scroll-margin: 8px;
   }
   .list-row.on {
     border-color: var(--blue);
