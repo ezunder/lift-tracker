@@ -49,14 +49,16 @@ Video: How To: Dumbbell Chest Press (ScottHermanFitness) https://www.youtube.com
     tips: `
 1. Use less weight than you think you need. This one gets hard quickly.
 2. If you have to swing to get the weights up, go lighter.
-3. Keep your shoulders down, away from your ears.`.trim(),
-    youtubeUrl: "https://www.youtube.com/watch?v=N3P7rp7bCYc",
+3. Keep your shoulders down, away from your ears.
+4. Easier on your shoulders: turn your thumbs up and raise your arms slightly forward, as if making a wide V. This may feel better if your shoulders are sore. It works the front of your shoulders a little more and the sides a little less. See “Dumbbell Scaption Raise” under Links.`.trim(),
+    youtubeUrl: "https://www.youtube.com/watch?v=kDqklk1ZESo",
     url: `
 Dumbbell lateral raise (Muscle & Strength) https://www.muscleandstrength.com/exercises/dumbbell-lateral-raise.html
 Lateral raise (American Council on Exercise) https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/
 Shoulder conditioning program (American Academy of Orthopaedic Surgeons) https://www.orthoinfo.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/
 Exercises for shoulder impingement (Hospital for Special Surgery) https://www.hss.edu/health-library/move-better/exercises-shoulder-impingement
-Video: Scaption With Dumbbells (OrthoIndy) https://www.youtube.com/watch?v=v1Tn5yb29Ag`.trim(),
+Video: Scaption With Dumbbells (OrthoIndy) https://www.youtube.com/watch?v=v1Tn5yb29Ag
+Video: Dumbbell Scaption Raise (The Active Life) https://www.youtube.com/watch?v=N3P7rp7bCYc`.trim(),
     furtherReading: `
 Timmons MK, et al. 2016. Empty can exercise provokes more pain https://pubmed.ncbi.nlm.nih.gov/26577128/
 Timmons MK, et al. 2013. Full can and empty can tests compared https://pubmed.ncbi.nlm.nih.gov/23473974/
