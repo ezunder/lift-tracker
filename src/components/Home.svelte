@@ -120,7 +120,7 @@
         <button class="btn btn-purple" onclick={onBrowseRoutines}><span class="browse-icon" aria-hidden="true">📋</span><span>Browse<br />Routines</span></button>
       </div>
 
-      <p class="prompt">Workout routines:</p>
+      <p class="prompt">Start a Workout Routine:</p>
       <RoutineList routines={homeRoutines} disabled={!!draft} onStart={onStartRoutine} />
 
       {#if hasOthers}
