@@ -6,6 +6,8 @@
   import BackupReminder from './BackupReminder.svelte';
   import UpdateNote from './UpdateNote.svelte';
   import { install } from '../lib/install.svelte.ts';
+  import { forgetCode, setup } from '../lib/setup.svelte.ts';
+  import FriendSetup from './FriendSetup.svelte';
   import ImportCard from './ImportCard.svelte';
   import InstallCard from './InstallCard.svelte';
   import RoutineList from './RoutineList.svelte';
@@ -43,6 +45,8 @@
     onSettings: () => void;
   } = $props();
 
+  /** The friend's exercises are downloading, or added and waiting for "Continue". */
+  let friendStarted = $state(false);
   /** Only for a new user: anyone with exercises here already uses it in the browser. */
   const askInstall = $derived(exercises.length === 0 && install.ask);
   /** The routine, the one exercise, or how many exercises there are. */
@@ -154,6 +158,30 @@
       </div>
     {/if}
 
+    {#if setup.code}
+      <!-- A friend's setup link, on a phone that already has exercises. -->
+      <div class="friend">
+        <h2>Exercises from a friend</h2>
+        {#if !friendStarted}<p class="muted">Get your friend’s exercises, pictures and routines. Yours stay as they are.</p>{/if}
+        <FriendSetup
+          code={setup.code}
+          bind:started={friendStarted}
+          onDone={() => {
+            setup.code = null;
+            friendStarted = false;
+            onImported();
+          }}
+        />
+        {#if !friendStarted}<button
+          class="not-now"
+          onclick={() => {
+            forgetCode();
+            setup.code = null;
+          }}>No thanks</button
+        >{/if}
+      </div>
+    {/if}
+
     <UpdateNote />
     <BackupReminder />
 
@@ -256,6 +284,30 @@
   .other-row {
     padding-left: 60px;
     margin-bottom: 12px;
+  }
+  .friend {
+    margin-bottom: 16px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--info-line);
+    border-radius: 14px;
+  }
+  .friend h2 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+  }
+  .friend p {
+    margin: 0 0 12px;
+  }
+  .not-now {
+    display: block;
+    margin: 6px auto -6px;
+    padding: 8px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: underline;
   }
   .other-btn {
     width: 100%;

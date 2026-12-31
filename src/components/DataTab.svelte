@@ -21,6 +21,7 @@
   import { AI_PROMPT } from '../lib/aiPrompt.ts';
   import { applyUpdate, parseExerciseUpdate, parsePasted, planUpdate, type UpdatePlan } from '../lib/exerciseUpdate.ts';
   import { loadPrefs } from '../lib/prefs.svelte.ts';
+  import FriendSetup from './FriendSetup.svelte';
 
   let { onChanged }: { onChanged: () => Promise<void> } = $props();
 
@@ -35,6 +36,8 @@
   let replacePictures = $state(true);
   let pasted = $state('');
   let copied = $state(false);
+  /** Changes to start the setup code card over. */
+  let setups = $state(0);
   /** Shows the instructions to copy by hand, where the browser won't. */
   let showPrompt = $state(false);
   let storage = $state<{ used: number; persisted: boolean } | null>(null);
@@ -315,6 +318,19 @@
       </li>
     </ol>
     <p class="hint">You'll see what changes before anything is saved. AI tools make mistakes, so read the exercise before you use it.</p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Setup code</h2>
+    <p class="muted">Got a setup link from a friend? Paste it here to get their exercises, pictures and routines. Yours stay as they are.</p>
+    {#key setups}
+      <FriendSetup
+        onDone={async () => {
+          await onChanged();
+          setups++;
+        }}
+      />
+    {/key}
   </section>
 
   <section class="settings-card">

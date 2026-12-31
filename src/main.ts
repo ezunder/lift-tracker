@@ -6,6 +6,8 @@ import { deleteAutoBackups } from './lib/backup.ts';
 import { applyMerge, planMerge } from './lib/importMerge.ts';
 // Loaded first, to catch the browser's offer to install the app.
 import './lib/install.svelte.ts';
+// Then the code from a friend's setup link, before anything changes the address.
+import './lib/setup.svelte.ts';
 import { startOfflineSupport } from './lib/update.svelte.ts';
 
 // Ask the browser not to clear this app's data when storage runs low.

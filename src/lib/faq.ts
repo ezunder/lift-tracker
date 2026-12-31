@@ -35,7 +35,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Then open <b>Lift Tracker</b> from your home screen.</p>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
-<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If a friend sent you a setup link, tap <b>Get everything</b> for their exercises, pictures and routines. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
 <p><b>3. Make your own routines.</b> Tap <b>Browse Routines</b>, then <b>+ New</b>. Give it a name, such as Back and Biceps or Leg Day, add exercises in the order you want, and tap <b>Save</b>. To start it, tap it on the home screen.</p>
 <p>Prefer not to use routines? You can also do exercises one at a time. See <button type="button" data-question="log">How do I log a workout?</button></p>`,
       },
@@ -160,8 +160,9 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>View Details</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
 <p>In <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</p>
 <p><b>To delete one,</b> tap <b>Edit</b>, then <b>Delete exercise</b> at the bottom. If you’ve logged it before, you’ll see <b>Hide exercise</b> instead, so your history isn’t lost. To bring it back, tick <b>Show hidden</b> in <b>Browse Exercises</b> (it includes a number, such as “Show 3 hidden”), then edit it and tap <b>Unhide exercise</b>.</p>
-<h4>2. Open a file from a friend</h4>
-<p>In <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
+<h4>2. Get them from a friend</h4>
+<p><b>With a setup link:</b> in <b>Settings › Data</b>, under <b>Setup code</b>, paste the link and tap <b>Get everything</b>. This only adds what your phone doesn’t have yet.</p>
+<p><b>With a file:</b> in <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
 <h4>3. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>

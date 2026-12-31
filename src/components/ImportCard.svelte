@@ -5,6 +5,8 @@
   import { DATA_FILE_ACCEPT, pickFile, saveFile } from '../lib/files.ts';
   import { applyMerge, planMerge } from '../lib/importMerge.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
+  import { forgetCode, setup } from '../lib/setup.svelte.ts';
+  import FriendSetup from './FriendSetup.svelte';
 
   let { onImported }: { onImported: () => void } = $props();
 
@@ -13,6 +15,9 @@
   /** The step for spreadsheets: get the template, or choose a file. */
   let excel = $state(false);
   let templateSaved = $state(false);
+  /** The step for putting in a setup code. */
+  let coding = $state(false);
+  let started = $state(false);
   let result = $state<{ lines: string[]; warnings: string[] } | null>(null);
 
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -53,6 +58,23 @@
       await restoreBackup(parseBackup(await file.text()));
       onImported();
     });
+
+  function openCode() {
+    error = '';
+    coding = true;
+    openLayer(() => (coding = false));
+  }
+
+  async function gotEverything() {
+    setup.code = null;
+    if (coding) await goBack();
+    onImported();
+  }
+
+  function otherWays() {
+    forgetCode();
+    setup.code = null;
+  }
 
   function openExcel() {
     error = '';
@@ -100,6 +122,16 @@
       </ul>
     {/if}
     <button class="btn btn-primary btn-wide" onclick={onImported}>Continue</button>
+  {:else if coding}
+    <button class="back" onclick={goBack}><span aria-hidden="true">‹</span> Back</button>
+    <h2>Setup code</h2>
+    <p class="muted">Paste the link or code your friend sent you, to get their exercises, pictures and routines.</p>
+    <FriendSetup onDone={gotEverything} />
+  {:else if setup.code}
+    <h2>Welcome!</h2>
+    {#if !started}<p class="muted">Your friend’s exercises, pictures and routines are ready for you.</p>{/if}
+    <FriendSetup code={setup.code} bind:started onDone={gotEverything} />
+    {#if !started}<button class="other" onclick={otherWays}>Start another way</button>{/if}
   {:else if excel}
     <button class="back" onclick={goBack}><span aria-hidden="true">‹</span> Back</button>
     <h2>Excel spreadsheet</h2>
@@ -117,8 +149,9 @@
     <button class="btn btn-primary btn-wide start" onclick={start} disabled={busy}>Start with basic exercises</button>
     <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
     <div class="files">
-      <h3>Already have a file?</h3>
-      <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercises from a friend</button>
+      <h3>Already have a code or file?</h3>
+      <button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>
+      <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercise file from a friend</button>
       <button class="btn btn-wide" onclick={restore} disabled={busy}>Backup from another phone</button>
       <button class="btn btn-wide" onclick={openExcel} disabled={busy}>Excel spreadsheet</button>
     </div>
@@ -172,6 +205,16 @@
   }
   .files .btn {
     margin-top: 8px;
+  }
+  .other {
+    display: block;
+    margin: 14px auto 0;
+    padding: 8px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: underline;
   }
   .back {
     margin: -8px 0 4px;

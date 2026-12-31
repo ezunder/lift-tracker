@@ -2,7 +2,21 @@
   // What a new user sees in a browser: how to install the app, before anything else.
   import { install, installNow, openIn, phone, useInBrowser } from '../lib/install.svelte.ts';
 
-  const address = location.host + location.pathname.replace(/\/$/, '');
+  import { setup, setupLink, showCode } from '../lib/setup.svelte.ts';
+
+  const link = $derived(setup.code ? setupLink(setup.code) : null);
+  const address = $derived(link ? link.replace(/^https?:\/\//, '') : location.host + location.pathname.replace(/\/$/, ''));
+  let copied = $state('');
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = text;
+      setTimeout(() => (copied = ''), 4000);
+    } catch {
+      // It can still be selected by hand.
+    }
+  }
 </script>
 
 <div class="card">
@@ -11,10 +25,15 @@
     <p>Close this page, then open <b>Lift Tracker</b> from your home screen. It can take a minute to appear.</p>
   {:else}
     <h2>Install the app</h2>
-    <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
+    {#if link}
+      <p class="muted">Your friend’s exercises, pictures and routines will be waiting when you open it. It’s free, with no account or app store.</p>
+    {:else}
+      <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
+    {/if}
 
     {#if openIn}
       <p class="first">First, open this page in <b>{openIn}</b>: <span class="address">{address}</span></p>
+      {#if link}<button class="btn btn-wide copy" onclick={() => copy(link)}>{copied === link ? 'Copied ✓' : 'Copy the link'}</button>{/if}
     {/if}
 
     {#if phone === 'android'}
@@ -38,6 +57,13 @@
         <li>Tap <b>Add</b>.</li>
       </ol>
       <p>Then open <b>Lift Tracker</b> from your home screen.</p>
+      {#if setup.code}
+        {@const code = showCode(setup.code)}
+        <div class="code">
+          <p><b>Already have the app, or don’t see the exercises in it?</b> Copy this code. In the app, tap <b>Setup code from a friend</b>, or find it in <b>Settings › Data</b>.</p>
+          <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
+        </div>
+      {/if}
     {:else}
       <p>This app is made for phones. Open this page on yours:</p>
       <p class="address big">{address}</p>
@@ -96,6 +122,24 @@
   .big {
     font-size: 1.15rem;
     text-align: center;
+  }
+  .copy {
+    margin-bottom: 16px;
+  }
+  .code {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+  .code p {
+    margin-bottom: 8px;
+  }
+  .code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
   .now {
     padding: 16px 12px;

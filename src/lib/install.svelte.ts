@@ -10,7 +10,7 @@ interface InstallPrompt extends Event {
 const SKIP_KEY = 'useInBrowser';
 const ua = navigator.userAgent;
 
-const standalone =
+export const standalone =
   matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 

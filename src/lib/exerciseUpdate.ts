@@ -160,6 +160,9 @@ export async function planUpdate(u: ExerciseUpdate): Promise<UpdatePlan> {
   return plan;
 }
 
+/** What an exercise has where the file doesn't say. */
+export const blankExercise = (): Omit<Exercise, 'id' | 'name'> => ({ muscleGroup: 'Other', measure: 'reps', defaultReps: [12, 12, 12], instructions: '', tips: '', url: '', youtubeUrl: '', notes: '', hidden: false });
+
 /** With replacePictures off, new pictures go after the ones already there. */
 export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { replacePictures: boolean }): Promise<UpdateResult> {
   await db.transaction('rw', [db.exercises, db.photos], async () => {
@@ -174,8 +177,7 @@ export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { repla
       await addPhotos(id, change.photos, replacePictures ? 0 : Math.max(-1, ...now.map((p) => p.position)) + 1);
     }
     for (const { name, set, photos } of plan.add) {
-      const blank = { muscleGroup: 'Other', measure: 'reps', defaultReps: [12, 12, 12], instructions: '', tips: '', url: '', youtubeUrl: '', notes: '', hidden: false } as const;
-      const id = (await db.exercises.add({ ...blank, defaultReps: [...blank.defaultReps], ...set, name: name.trim() })) as number;
+      const id = (await db.exercises.add({ ...blankExercise(), ...set, name: name.trim() })) as number;
       await addPhotos(id, photos, 0);
     }
   });
