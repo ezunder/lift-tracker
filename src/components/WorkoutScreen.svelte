@@ -339,12 +339,6 @@
 </script>
 
 <div class="screen">
-  <header>
-    <button class="home" onclick={endWorkout}><span aria-hidden="true">‹</span> Home</button>
-    <div class="workout-title">{single ? '' : d.title}</div>
-    <button class="btn up-next" onclick={openQueue}>Up next</button>
-  </header>
-
   {#if !single}
     <div class="pills">
       {#each d.queue as _, i (i)}
@@ -353,16 +347,16 @@
     </div>
   {/if}
 
-  {#if current}
-    {#if !single}
-      <div class="top-row">
-        {#if d.index > 0}
-          <button class="prev" onclick={previous} disabled={busy}>‹ Previous</button>
-        {:else}<span></span>{/if}
-        <div class="context muted">{d.index + 1} of {d.queue.length}</div>
-        <span></span>
-      </div>
+  <header>
+    <button class="end" onclick={endWorkout}><span aria-hidden="true">‹</span> End workout</button>
+    {#if d.index > 0}
+      <button class="btn" aria-label="Previous exercise" onclick={previous} disabled={busy}>‹ Prev</button>
     {/if}
+    <button class="btn" onclick={openQueue}>Up next</button>
+  </header>
+
+  {#if current}
+    {#if !single}<div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>{/if}
     <h1 class="ex-name">{current.name}</h1>
     {#if current.notes}<div class="note">📝 {current.notes}</div>{/if}
     {#each reminders as n (n.id)}
@@ -516,14 +510,13 @@
 
 <style>
   header {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .home {
-    justify-self: start;
+  .end {
+    margin-right: auto;
     padding: 10px 8px 10px 0;
     background: none;
     border: none;
@@ -532,27 +525,19 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .home span {
+  .end span {
     font-size: 1.4rem;
     line-height: 0;
     vertical-align: -1px;
   }
-  .workout-title {
-    overflow: hidden;
-    font-weight: 700;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .up-next {
-    justify-self: end;
+  header .btn {
     padding: 8px 12px;
     white-space: nowrap;
   }
   .pills {
     display: flex;
     gap: 5px;
-    margin: 4px 0 10px;
+    margin: -4px 0 8px; /* right at the top of the screen */
   }
   .pill {
     flex: 1;
@@ -566,25 +551,9 @@
   .pill.complete {
     background: var(--green);
   }
-  .top-row {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 6px;
-    min-height: 26px;
-  }
   .context {
     text-align: center;
     font-size: 0.8rem;
-  }
-  .prev {
-    justify-self: start;
-    background: none;
-    border: none;
-    padding: 4px 0;
-    color: var(--blue);
-    font-size: 0.85rem;
-    font-weight: 600;
   }
   .record {
     margin-top: 10px;
