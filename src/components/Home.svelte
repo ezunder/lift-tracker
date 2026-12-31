@@ -168,7 +168,7 @@
   }
   h1 {
     /* Fills the room beside the buttons, which stay the same width on every phone. */
-    font-size: clamp(0.85rem, 11.1vw - 19.5px, 1.6rem);
+    font-size: clamp(0.85rem, 11.1vw - 20.5px, 1.6rem);
     font-weight: 800;
     letter-spacing: 0.5px;
     margin: 0;
@@ -176,14 +176,15 @@
   }
   .corner {
     display: flex;
-    margin-right: -6px; /* so the last title ends where the buttons below do */
+    margin: 0 -6px 0 -12px; /* the last title ends where the buttons below do, and the first one's blank side can go by the heading */
   }
   .corner button {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding: 4px 6px 2px; /* the same space between each title */
+    width: 52px; /* evenly spaced icons */
+    padding: 4px 0 2px;
     background: none;
     border: none;
     border-radius: 10px;
