@@ -70,7 +70,7 @@
     <nav class="corner" aria-label="More">
       <button onclick={onFaq}>
         <span class="icon" aria-hidden="true">
-          <!-- Drawn, because the question mark emoji is bright red. -->
+          <!-- These are drawn, because emoji look different and sit at different heights on each kind of phone. -->
           <svg viewBox="0 0 24 24">
             <rect x="2" y="2" width="20" height="20" rx="5" fill="#b9bdc7" stroke="#7f8491" stroke-width="2" />
             <path d="M9.2 9.6a2.8 2.8 0 1 1 4.4 2.3c-1 .7-1.6 1.2-1.6 2.3" fill="none" stroke="#343842" stroke-width="2" stroke-linecap="round" />
@@ -88,7 +88,14 @@
             </svg>
           </span>History
         </button>
-        <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
+        <button onclick={onSettings}>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#b9bdc7" stroke="#7f8491" stroke-width="2" />
+              <g fill="none" stroke="#343842"><circle cx="12" cy="12" r="3.6" stroke-width="2.4" /><path d="M16.4 12L18.6 12M15.1 15.1L16.7 16.7M12 16.4L12 18.6M8.9 15.1L7.3 16.7M7.6 12L5.4 12M8.9 8.9L7.3 7.3M12 7.6L12 5.4M15.1 8.9L16.7 7.3" stroke-width="2.3" /></g>
+            </svg>
+          </span>Settings
+        </button>
       {/if}
     </nav>
   </header>
@@ -169,14 +176,14 @@
   }
   .corner {
     display: flex;
+    margin-right: -6px; /* so the last title ends where the buttons below do */
   }
   .corner button {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    min-width: 44px;
-    padding: 4px 2px 2px;
+    padding: 4px 6px 2px; /* the same space between each title */
     background: none;
     border: none;
     border-radius: 10px;
@@ -187,14 +194,11 @@
   .corner button:active {
     background: var(--panel-2);
   }
-  /* The same height whatever is in it: emoji are taller on some phones, which put the titles out of line. */
   .corner .icon {
     display: flex;
     align-items: center;
     justify-content: center;
     height: 30px;
-    font-size: 1.3rem;
-    line-height: 1;
   }
   .corner svg {
     display: block;
