@@ -144,7 +144,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `Can I change how the app looks?`,
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
 <li>Light or dark theme</li><li>A male or female muscle diagram</li><li>The color of each set in the workout history diagram</li><li>The views above each history chart</li>
-<li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li>
+<li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li><li>Whether you can zoom in with two fingers</li>
 <li>End-of-workout pictures, shown when you finish a routine</li></ul>`,
       },
     ],

@@ -226,7 +226,7 @@
     display: flex;
     flex-direction: column;
     height: calc(100dvh - env(safe-area-inset-top));
-    min-height: 520px;
+    min-height: 400px;
     padding-block: 4px 0;
   }
   .browser > :global(.screen-header) {

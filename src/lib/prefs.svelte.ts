@@ -33,6 +33,8 @@ export const prefs = $state({
   theme: 'dark' as Theme,
   /** Keep the screen from turning off while a workout is open. */
   keepScreenOn: true,
+  /** Let two fingers zoom the screen. Off to start with, as zooming slides the fixed bars out of view. */
+  zoom: false,
   /** The figure used for the muscle diagrams. */
   bodyType: 'male' as BodyType,
   /** Remembered order of the History list, the exercise browser and Settings > Exercises. */
@@ -54,11 +56,19 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg || '#000');
 }
 
+/** Off is how index.html and app.css start out. iPhones go by the touch rule in app.css, not the viewport. */
+function applyZoom() {
+  document.documentElement.toggleAttribute('data-zoom', prefs.zoom);
+  const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+  if (viewport) viewport.content = `width=device-width, initial-scale=1.0, viewport-fit=cover${prefs.zoom ? '' : ', maximum-scale=1, user-scalable=no'}`;
+}
+
 export async function loadPrefs(): Promise<void> {
   const colors = await getKV<string[]>('setColors');
   const step = await getKV<number>('weightStep');
   const theme = await getKV<Theme>('theme');
   prefs.keepScreenOn = (await getKV<boolean>('keepScreenOn')) !== false;
+  prefs.zoom = (await getKV<boolean>('zoom')) === true;
   prefs.bodyType = (await getKV('bodyType')) === 'female' ? 'female' : 'male';
   prefs.historySort = asSort(await getKV('historySort'));
   prefs.singleSort = asSort(await getKV('singleSort'));
@@ -70,6 +80,7 @@ export async function loadPrefs(): Promise<void> {
   prefs.theme = theme && THEMES.some((t) => t.id === theme) ? theme : 'dark';
   localStorage.setItem(THEME_STORAGE_KEY, prefs.theme);
   applyTheme();
+  applyZoom();
 }
 
 export async function saveSetColors(colors: string[]): Promise<void> {
@@ -118,6 +129,12 @@ export async function saveSort(which: 'historySort' | 'singleSort', sort: Exerci
 export async function countSwipeVisit(): Promise<void> {
   prefs.swipeVisits++;
   await setKV('swipeVisits', prefs.swipeVisits);
+}
+
+export async function saveZoom(on: boolean): Promise<void> {
+  prefs.zoom = on;
+  applyZoom();
+  await setKV('zoom', on);
 }
 
 export async function saveKeepScreenOn(on: boolean): Promise<void> {

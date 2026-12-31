@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, saveWeightUnit, THEMES, WEIGHT_UNITS } from '../lib/prefs.svelte.ts';
+  import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, saveWeightUnit, saveZoom, THEMES, WEIGHT_UNITS } from '../lib/prefs.svelte.ts';
   import { WEIGHT_STEPS } from '../lib/settings.ts';
   import ChartViewsEditor from './ChartViewsEditor.svelte';
   import BodyDiagram from './BodyDiagram.svelte';
@@ -62,6 +62,19 @@
       {prefs.keepScreenOn
         ? "The screen stays on while a workout is open, so you don't have to unlock the phone between sets."
         : 'The screen turns off after the time set on your phone, even during a workout.'}
+    </p>
+  </section>
+
+  <section class="settings-card">
+    <h2>Zoom</h2>
+    <div class="seg" role="group" aria-label="Zoom">
+      <button class:on={!prefs.zoom} aria-pressed={!prefs.zoom} onclick={() => saveZoom(false)}>Off</button>
+      <button class:on={prefs.zoom} aria-pressed={prefs.zoom} onclick={() => saveZoom(true)}>On</button>
+    </div>
+    <p class="hint">
+      {prefs.zoom
+        ? 'Pinch with two fingers to zoom in on any screen. Pinch back out to return to normal size.'
+        : 'Every screen stays at its normal size, so the buttons at the top and bottom stay in place.'}
     </p>
   </section>
 
