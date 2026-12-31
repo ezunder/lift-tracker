@@ -13,6 +13,8 @@
   import { setRemind } from '../lib/notes.ts';
   import type { Exercise, WorkoutNote } from '../lib/types.ts';
   import { clearDraft, closeWorkout, logSets, prefill, saveDraft, saveTodayNote, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
+  import { DragList } from '../lib/dragList.svelte.ts';
+  import DragHandle from './DragHandle.svelte';
   import ExerciseGuide from './ExerciseGuide.svelte';
   import ExerciseSelect from './ExerciseSelect.svelte';
   import HistoryChart from './HistoryChart.svelte';
@@ -289,12 +291,13 @@
     });
   }
 
-  function move(i: number, delta: number) {
-    const j = i + delta;
-    if (j <= d.index || j >= d.queue.length) return;
-    [d.queue[i], d.queue[j]] = [d.queue[j], d.queue[i]];
+  /** The exercises after this one, in the "Up next" list. */
+  const later = $derived(d.queue.slice(d.index + 1));
+  const drag = new DragList((from, to) => {
+    const first = d.index + 1;
+    d.queue.splice(first + to, 0, ...d.queue.splice(first + from, 1));
     persist();
-  }
+  });
 
   function removeAt(i: number) {
     if (i <= d.index) return;
@@ -488,21 +491,19 @@
   <div class="overlay" role="dialog" aria-modal="true" aria-label="Up next">
     <button class="close" aria-label="Close" onclick={goBack}>✕</button>
     <h2>Up next</h2>
-    <ol class="queue">
-      {#each d.queue as id, i (i)}
-        {#if i >= d.index}
-          <li>
-            <span class="q-name">{exById.get(id)?.name ?? 'Unknown exercise'}</span>
-            {#if i === d.index}
-              <span class="now">Now</span>
-              <button class="btn small" onclick={skip} disabled={busy}>Skip</button>
-            {:else}
-              <button class="btn small" aria-label="Move up" onclick={() => move(i, -1)} disabled={i === d.index + 1}>↑</button>
-              <button class="btn small" aria-label="Move down" onclick={() => move(i, 1)} disabled={i === d.queue.length - 1}>↓</button>
-              <button class="btn small" aria-label="Remove" onclick={() => removeAt(i)}>✕</button>
-            {/if}
-          </li>
-        {/if}
+    <div class="queue-row">
+      <span class="q-name">{current?.name ?? 'Unknown exercise'}</span>
+      <span class="now">Now</span>
+      <button class="btn small" onclick={skip} disabled={busy}>Skip</button>
+    </div>
+    <ol class="queue" class:dragging={drag.from >= 0} data-drag-list>
+      {#each later as id, i (i)}
+        {@const name = exById.get(id)?.name ?? 'Unknown exercise'}
+        <li class="queue-row" class:held={drag.from === i} class:settling={drag.isSettling} style:transform={drag.offset(i)}>
+          <span class="q-name">{name}</span>
+          <button class="btn small" aria-label="Remove {name}" onclick={() => removeAt(d.index + 1 + i)}>✕</button>
+          {#if later.length > 1}<DragHandle {drag} index={i} count={later.length} {name} />{/if}
+        </li>
       {/each}
     </ol>
     <div class="add">
@@ -814,11 +815,15 @@
     padding: 0;
     margin: 0;
   }
-  .queue li {
+  .queue .held {
+    border-radius: 10px;
+  }
+  .queue-row {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 10px 0;
+    margin-inline: -10px;
+    padding: 10px;
     border-bottom: 1px solid var(--line-soft);
   }
   .q-name {

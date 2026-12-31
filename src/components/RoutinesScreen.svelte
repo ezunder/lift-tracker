@@ -1,10 +1,10 @@
 <script lang="ts">
   // Settings › Routines: make and edit routines, choose the ones on the home screen, and put them in order.
-  import { onDestroy } from 'svelte';
   import { DragList } from '../lib/dragList.svelte.ts';
   import { isOnHome, saveRoutineOrder, setOnHome } from '../lib/edit.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import type { Exercise, Routine } from '../lib/types.ts';
+  import DragHandle from './DragHandle.svelte';
   import RoutineEditor from './RoutineEditor.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
 
@@ -51,7 +51,6 @@
     await onChanged();
     if (moved === next) moved = null;
   });
-  onDestroy(() => drag.stop());
 
   function summary(r: Routine): string {
     const names = r.exerciseIds.map((id) => exById.get(id)?.name).filter(Boolean);
@@ -88,18 +87,7 @@
           <span class="sub">{summary(r)}</span>
         </button>
         {#if list.length > 1}
-          <button
-            class="handle"
-            aria-label="Move {r.name}: drag, or use the up and down arrow keys"
-            onpointerdown={(e) => drag.start(e, i)}
-            onpointermove={(e) => drag.move(e)}
-            onpointerup={(e) => drag.end(e)}
-            onpointercancel={(e) => drag.cancel(e)}
-            onkeydown={(e) => drag.key(e, i, list.length)}
-            oncontextmenu={(e) => e.preventDefault()}
-          >
-            <svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2h18M1 7h18M1 12h18" /></svg>
-          </button>
+          <DragHandle {drag} index={i} count={list.length} name={r.name} />
         {/if}
       </div>
     {/each}
@@ -154,49 +142,12 @@
   .off .name {
     color: var(--muted);
   }
-  .routines {
-    position: relative; /* rows measure their place from here */
-  }
-  .dragging {
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .dragging .list-row {
-    transition: transform 0.15s ease-out;
-  }
-  /* Keeps up with the finger, then slides into place when let go. */
-  .dragging .held {
-    position: relative;
-    z-index: 1;
-    border-color: var(--blue);
-    background: var(--panel-2);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  }
-  .dragging .held:not(.settling) {
-    transition: none;
-  }
-  .handle {
-    align-self: stretch;
-    flex: none;
-    display: flex;
-    align-items: center;
-    padding: 0 16px 0 14px;
-    background: none;
-    border: none;
-    cursor: grab;
-    touch-action: none; /* drags the row instead of scrolling */
-    -webkit-touch-callout: none;
-  }
-  .handle svg,
   .inline {
-    width: 20px;
+    width: 14px;
     fill: none;
     stroke: var(--muted);
     stroke-width: 2;
     stroke-linecap: round;
-  }
-  .inline {
-    width: 14px;
   }
   .name {
     display: block;

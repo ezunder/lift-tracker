@@ -324,6 +324,39 @@ textarea.input {
   min-width: 0;
 }
 
+/* A list put in order by dragging. See dragList.svelte.ts. */
+[data-drag-list] {
+  position: relative; /* rows measure their place from here */
+}
+
+[data-drag-list].dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-drag-list].dragging > * {
+  transition: transform 0.15s ease-out;
+}
+
+/* So a second finger can't change the list in the middle of a drag. */
+[data-drag-list].dragging button,
+[data-drag-list].dragging label {
+  pointer-events: none;
+}
+
+/* Keeps up with the finger, then slides into place when let go. */
+[data-drag-list].dragging > .held {
+  position: relative;
+  z-index: 1;
+  border-color: var(--blue);
+  background: var(--panel-2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+[data-drag-list].dragging > .held:not(.settling) {
+  transition: none;
+}
+
 .badge {
   font-size: 0.7rem;
   font-weight: 700;

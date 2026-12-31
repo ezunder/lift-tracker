@@ -6,6 +6,8 @@
   import { untrack } from 'svelte';
   import { deleteRoutine, saveRoutine } from '../lib/edit.ts';
   import type { Exercise, Routine } from '../lib/types.ts';
+  import { DragList } from '../lib/dragList.svelte.ts';
+  import DragHandle from './DragHandle.svelte';
   import ExerciseSelect from './ExerciseSelect.svelte';
   import RoutineTemplatePicker from './RoutineTemplatePicker.svelte';
 
@@ -38,11 +40,7 @@
   const exById = $derived(new Map(exercises.map((e) => [e.id!, e])));
   const dirty = $derived(name !== startName || JSON.stringify(ids) !== JSON.stringify(startIds));
 
-  function move(i: number, delta: number) {
-    const j = i + delta;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-  }
+  const drag = new DragList((from, to) => ids.splice(to, 0, ...ids.splice(from, 1)));
 
   async function save() {
     error = '';
@@ -134,21 +132,21 @@
 
   <div class="field">
     <span>Exercises, in order</span>
+    <div class:dragging={drag.from >= 0} data-drag-list>
     {#each ids as id, i (i)}
       {@const ex = exById.get(id)}
-      <div class="list-row">
+      <div class="list-row" class:held={drag.from === i} class:settling={drag.isSettling} style:transform={drag.offset(i)}>
         <span class="num">{i + 1}</span>
         <span class="grow">
           {ex?.name ?? 'Deleted exercise'}
           {#if ex?.hidden}<span class="badge">hidden</span>{/if}
         </span>
-        <button class="btn small" aria-label="Move up" onclick={() => move(i, -1)} disabled={i === 0}>↑</button>
-        <button class="btn small" aria-label="Move down" onclick={() => move(i, 1)} disabled={i === ids.length - 1}>↓</button>
-        <button class="btn small" aria-label="Remove" onclick={() => ids.splice(i, 1)}>✕</button>
+        <button class="btn small" aria-label="Remove {ex?.name ?? 'exercise'}" onclick={() => ids.splice(i, 1)}>✕</button>
+        {#if ids.length > 1}<DragHandle {drag} index={i} count={ids.length} name={ex?.name ?? 'exercise'} />{/if}
       </div>
-    {:else}
-      <p class="muted">No exercises yet. Add some below.</p>
     {/each}
+    </div>
+    {#if !ids.length}<p class="muted">No exercises yet. Add some below.</p>{/if}
   </div>
 
   <ExerciseSelect {exercises} onAdd={(id) => ids.push(id)} />
@@ -222,6 +220,10 @@
     color: var(--cyan);
     font-weight: 800;
     min-width: 18px;
+  }
+  /* The handle reaches the edge of the row. */
+  .list-row:has(:global([data-drag-handle])) {
+    padding-right: 0;
   }
   .btn.small {
     padding: 6px 10px;

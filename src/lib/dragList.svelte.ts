@@ -7,6 +7,13 @@ const SETTLE_MS = 150;
 /** This close to the top or bottom of the screen, dragging scrolls the page. */
 const EDGE = 90;
 
+function scrollerOf(el: Element): Element {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+  }
+  return document.scrollingElement ?? document.documentElement;
+}
+
 export class DragList {
   /** The row being dragged and the place it would drop into. */
   from = $state(-1);
@@ -21,6 +28,8 @@ export class DragList {
   private y = 0;
   private startY = 0;
   private frame = 0;
+  /** What scrolls: the page, or a window over it. */
+  private scroller: Element = document.documentElement;
   private readonly onMove: (from: number, to: number) => void;
 
   constructor(onMove: (from: number, to: number) => void) {
@@ -30,13 +39,15 @@ export class DragList {
   start(e: PointerEvent, index: number) {
     if (this.from >= 0 || e.button !== 0) return;
     const handle = e.currentTarget as HTMLElement;
-    const els = [...(handle.closest('[data-drag-list]')?.children ?? [])] as HTMLElement[];
+    const list = handle.closest('[data-drag-list]')!;
+    const els = [...list.children] as HTMLElement[];
+    this.scroller = scrollerOf(list);
     this.rows = els.map((el) => ({ top: el.offsetTop, height: el.offsetHeight }));
     this.gap = this.rows.length > 1 ? this.rows[1].top - this.rows[0].top - this.rows[0].height : 0;
     handle.setPointerCapture(e.pointerId);
     this.pointer = e.pointerId;
     this.y = e.clientY;
-    this.startY = e.clientY + window.scrollY;
+    this.startY = e.clientY + this.scroller.scrollTop;
     this.dy = 0;
     this.from = this.to = index;
     this.frame = requestAnimationFrame(this.follow);
@@ -64,10 +75,10 @@ export class DragList {
     if (to === index || this.from >= 0) return;
     e.preventDefault();
     if (to < 0 || to >= count) return;
-    const handle = e.currentTarget as HTMLElement;
+    const list = (e.currentTarget as HTMLElement).closest('[data-drag-list]');
     this.onMove(index, to);
-    // Moving the row can lose the focus.
-    tick().then(() => handle.focus());
+    // Stay with the row that moved.
+    tick().then(() => list?.children[to]?.querySelector<HTMLElement>('[data-drag-handle]')?.focus());
   }
 
   /** How far a row is moved from its usual place. */
@@ -95,7 +106,7 @@ export class DragList {
   private follow = () => {
     const bottom = window.innerHeight - EDGE;
     const speed = this.y < EDGE ? (this.y - EDGE) / 8 : this.y > bottom ? (this.y - bottom) / 8 : 0;
-    if (speed) window.scrollBy(0, speed);
+    if (speed) this.scroller.scrollTop += speed;
     this.place();
     this.frame = requestAnimationFrame(this.follow);
   };
@@ -105,7 +116,7 @@ export class DragList {
     const { rows, from } = this;
     const own = rows[from];
     const last = rows[rows.length - 1];
-    const dy = this.y + window.scrollY - this.startY;
+    const dy = this.y + this.scroller.scrollTop - this.startY;
     this.dy = Math.max(rows[0].top - own.top, Math.min(dy, last.top + last.height - own.top - own.height));
     const top = own.top + this.dy;
     const middle = (r: { top: number; height: number }) => r.top + r.height / 2;
