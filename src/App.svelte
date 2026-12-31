@@ -123,7 +123,7 @@
 {:else if view === 'browse'}
   <ExercisesScreen {exercises} busy={!!draft} onStart={startSingle} onChanged={load} />
 {:else if view === 'routines'}
-  <RoutineBrowser {routines} {exercises} onChanged={load} />
+  <RoutineBrowser {routines} {exercises} busy={!!draft} onStart={startRoutine} onChanged={load} />
 {:else if view === 'newRoutine'}
   <RoutineEditor routine={null} {exercises} otherNames={routines.map((r) => r.name)} templates={routines} backLabel="Home" onClose={closeNewRoutine} />
 {:else if view === 'other'}

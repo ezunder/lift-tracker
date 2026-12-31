@@ -203,6 +203,12 @@ button:disabled {
   color: #fff;
 }
 
+.btn-purple {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+
 .btn-wide {
   width: 100%;
 }

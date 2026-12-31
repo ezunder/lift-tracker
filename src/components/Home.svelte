@@ -116,8 +116,8 @@
     {:else}
       <!-- Above the routines, so it's in view however many there are. -->
       <div class="browse">
-        <button class="btn btn-green" onclick={onBrowse}><span aria-hidden="true">💪</span> Browse Exercises</button>
-        <button class="btn purple" onclick={onBrowseRoutines}><span aria-hidden="true">📋</span> Browse Routines</button>
+        <button class="btn btn-green" onclick={onBrowse}><span class="browse-icon" aria-hidden="true">💪</span><span>Browse<br />Exercises</span></button>
+        <button class="btn btn-purple" onclick={onBrowseRoutines}><span class="browse-icon" aria-hidden="true">📋</span><span>Browse<br />Routines</span></button>
       </div>
 
       <p class="prompt">Workout routines:</p>
@@ -216,18 +216,17 @@
     margin: 14px 0 12px;
   }
   .browse .btn {
-    padding: 10px 4px 12px;
-    font-size: 1.05rem;
-    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 3vw, 14px);
+    padding: 12px 4px;
+    font-size: clamp(1.1rem, 5.4vw, 1.4rem);
+    line-height: 1.2;
+    text-align: left;
   }
-  .browse span {
-    display: block;
-    font-size: 1.5rem;
-  }
-  .purple {
-    background: var(--purple);
-    border-color: var(--purple);
-    color: #fff;
+  .browse-icon {
+    font-size: 1.35em;
   }
   .choice {
     display: flex;
