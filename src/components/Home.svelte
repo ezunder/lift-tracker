@@ -79,7 +79,15 @@
         </span>Help
       </button>
       {#if !askInstall}
-        <button onclick={onHistory}><span class="icon" aria-hidden="true">🕘</span>History</button>
+        <button onclick={onHistory}>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#b9bdc7" stroke="#7f8491" stroke-width="2" />
+              <path d="M6 17 10 12.2 14 14 18 7" fill="none" stroke="#0b57d0" stroke-width="1.8" stroke-linejoin="round" />
+              <g fill="#0b57d0"><circle cx="6" cy="17" r="1.9" /><circle cx="10" cy="12.2" r="1.9" /><circle cx="14" cy="14" r="1.9" /><circle cx="18" cy="7" r="1.9" /></g>
+            </svg>
+          </span>History
+        </button>
         <button onclick={onSettings}><span class="icon" aria-hidden="true">⚙️</span>Settings</button>
       {/if}
     </nav>
@@ -179,14 +187,19 @@
   .corner button:active {
     background: var(--panel-2);
   }
+  /* The same height whatever is in it: emoji are taller on some phones, which put the titles out of line. */
   .corner .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
     font-size: 1.3rem;
+    line-height: 1;
   }
   .corner svg {
-    display: inline-block;
-    width: 1.15em;
-    height: 1.15em;
-    vertical-align: -0.2em;
+    display: block;
+    width: 24px;
+    height: 24px;
   }
   /* Lines up with the routine buttons, which leave room on the left for the date. */
   .other-row {
