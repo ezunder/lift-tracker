@@ -13,6 +13,7 @@
   import FaqScreen from './components/FaqScreen.svelte';
   import Home from './components/Home.svelte';
   import OtherRoutines from './components/OtherRoutines.svelte';
+  import RoutineBrowser from './components/RoutineBrowser.svelte';
   import RoutineEditor from './components/RoutineEditor.svelte';
   import WorkoutScreen from './components/WorkoutScreen.svelte';
   import Summary from './components/Summary.svelte';
@@ -24,7 +25,7 @@
    * one browser-history layer, so the back gesture returns to the start screen. Moving
    * between them (Other -> workout -> summary) reuses that layer.
    */
-  type View = 'home' | 'other' | 'browse' | 'newRoutine' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
+  type View = 'home' | 'other' | 'browse' | 'routines' | 'newRoutine' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
 
   let view = $state<View>('home');
   let settingsTab = $state<SettingsTab>('routines');
@@ -121,6 +122,8 @@
   <Summary title={summary.title} log={summary.log} complete={summary.complete} routine={summary.routine} onDone={goBack} />
 {:else if view === 'browse'}
   <ExercisesScreen {exercises} busy={!!draft} onStart={startSingle} onChanged={load} />
+{:else if view === 'routines'}
+  <RoutineBrowser {routines} {exercises} onChanged={load} />
 {:else if view === 'newRoutine'}
   <RoutineEditor routine={null} {exercises} otherNames={routines.map((r) => r.name)} templates={routines} backLabel="Home" onClose={closeNewRoutine} />
 {:else if view === 'other'}
@@ -140,10 +143,7 @@
     onOther={() => show('other')}
     onBrowse={() => show('browse')}
     onNewRoutine={() => show('newRoutine')}
-    onRoutineEditor={() => {
-      settingsTab = 'routines';
-      show('settings');
-    }}
+    onBrowseRoutines={() => show('routines')}
     onResume={() => show('workout')}
     onDiscard={discardDraft}
     onImported={load}

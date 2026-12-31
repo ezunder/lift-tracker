@@ -18,7 +18,7 @@
     onOther,
     onBrowse,
     onNewRoutine,
-    onRoutineEditor,
+    onBrowseRoutines,
     onResume,
     onDiscard,
     onImported,
@@ -34,8 +34,7 @@
     onBrowse: () => void;
     /** Straight to making the first routine. */
     onNewRoutine: () => void;
-    /** To all the routines, in Settings. */
-    onRoutineEditor: () => void;
+    onBrowseRoutines: () => void;
     onResume: () => void;
     onDiscard: () => void;
     onImported: () => void;
@@ -116,8 +115,9 @@
       <p class="muted center later">Your routines will show here.</p>
     {:else}
       <!-- Above the routines, so it's in view however many there are. -->
-      <div class="other-row">
-        <button class="btn btn-green btn-wide exercises" onclick={onBrowse}>💪 Browse Exercises</button>
+      <div class="browse">
+        <button class="btn btn-green" onclick={onBrowse}><span aria-hidden="true">💪</span> Browse Exercises</button>
+        <button class="btn purple" onclick={onBrowseRoutines}><span aria-hidden="true">📋</span> Browse Routines</button>
       </div>
 
       <p class="prompt">Workout routines:</p>
@@ -128,9 +128,6 @@
           <button class="other-btn" onclick={onOther} disabled={!!draft}>Other Routines <span aria-hidden="true">›</span></button>
         </div>
       {/if}
-      <div class="other-row">
-        <button class="btn btn-wide editor" onclick={onRoutineEditor}>📋 Routine Editor</button>
-      </div>
     {/if}
 
     {#if draft}
@@ -212,20 +209,25 @@
     color: var(--text-2);
     margin: 20px 0 20px;
   }
-  .exercises {
-    display: block;
-    margin-top: 14px;
-    padding: 14px 12px;
-    font-size: 1.15rem;
+  .browse {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 12px;
   }
-  /* Purple, so it doesn't look like a routine to start. */
-  .editor {
+  .browse .btn {
+    padding: 10px 4px 12px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .browse span {
     display: block;
-    padding: 14px 12px;
+    font-size: 1.5rem;
+  }
+  .purple {
     background: var(--purple);
     border-color: var(--purple);
     color: #fff;
-    font-size: 1.15rem;
   }
   .choice {
     display: flex;
