@@ -2,6 +2,7 @@
   // Browse Routines: flip through the routines and see what's in each one, with a picture and the muscles
   // for every exercise. Start it from here, read how to do an exercise, or edit it: the editor opens over this.
   import { onDestroy, onMount, tick } from 'svelte';
+  import { drawing } from '../lib/drawing.ts';
   import { db } from '../lib/db.ts';
   import { fmtDate } from '../lib/format.ts';
   import { routineStatuses, type RoutineStatus } from '../lib/history.ts';
@@ -185,7 +186,7 @@
                     {#if hasMuscles(ex)}<BodyDiagram primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} />{/if}
                   </div>
                   <div class="picture">
-                    {#if picture}<img src={picture} alt="" />{:else if !hasMuscles(ex)}<span class="muted nothing">No picture yet</span>{/if}
+                    {#if picture}<img use:drawing src={picture} alt="" />{:else if !hasMuscles(ex)}<span class="muted nothing">No picture yet</span>{/if}
                   </div>
                 </button>
                 </li>

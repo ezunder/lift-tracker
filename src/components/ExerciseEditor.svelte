@@ -1,5 +1,6 @@
 <script lang="ts">
   import ScreenHeader from './ScreenHeader.svelte';
+  import { drawing } from '../lib/drawing.ts';
   import { ask, askDiscard } from '../lib/dialog.svelte.ts';
   import { onMount as onMountGuard } from 'svelte';
   import { setLeaveGuard } from '../lib/nav.svelte.ts';
@@ -251,7 +252,7 @@
       <div class="photos">
         {#each photos as p, i (p.url)}
           <div class="photo">
-            <img src={p.url} alt="Photo {i + 1} of {f.name || 'exercise'}" />
+            <img use:drawing src={p.url} alt="Photo {i + 1} of {f.name || 'exercise'}" />
             <div class="photo-actions">
               <button aria-label="Move photo left" onclick={() => movePhoto(i, -1)} disabled={i === 0}>‹</button>
               <button aria-label="Remove photo" onclick={() => removePhoto(i)}>✕</button>

@@ -277,6 +277,11 @@ textarea.input {
   font-size: 0.9rem;
 }
 
+/* Line drawings, reversed in the dark theme: light lines on nearly the color of a panel. */
+:root:not([data-theme='light']) .drawing {
+  filter: invert(0.93);
+}
+
 .seg {
   display: flex;
   background: var(--panel);

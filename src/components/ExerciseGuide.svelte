@@ -2,6 +2,7 @@
   // How to do an exercise, all on one page: muscles, pictures, video, instructions, tips, links and further reading.
   // Parts an exercise doesn't have are left out.
   import { onMount } from 'svelte';
+  import { drawing } from '../lib/drawing.ts';
   import { getPhotos } from '../lib/edit.ts';
   import { parseLinks, siteName, videoPreviews, youtubeVideo } from '../lib/links.ts';
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
@@ -69,7 +70,7 @@
   <section>
     <h3>{photoUrls.length > 1 ? 'Pictures' : 'Picture'}</h3>
     {#each photoUrls as url, i (url)}
-      <img class="photo" src={url} alt="{exercise.name}, picture {i + 1}" />
+      <img class="photo" use:drawing src={url} alt="{exercise.name}, picture {i + 1}" />
     {/each}
   </section>
 {/if}
