@@ -54,6 +54,33 @@
   });
   const homeRoutines = $derived(routines.filter(isOnHome));
   const hasOthers = $derived(homeRoutines.length < routines.length);
+
+  // ---------- The size of the heading ----------
+
+  let headerEl = $state<HTMLElement>();
+  /** Fills the room beside the icons. Measured, because each kind of phone has its own font, some wider than others. */
+  function fitHeading(header: HTMLElement) {
+    const h1 = header.querySelector('h1')!;
+    h1.style.fontSize = '10px'; // small, so it doesn't push the icons while they're measured
+    const icons = header.querySelectorAll('.icon svg');
+    const left = h1.getBoundingClientRect().left;
+    // The same space before the first icon as there is after the last one.
+    const space = header.getBoundingClientRect().right - icons[icons.length - 1].getBoundingClientRect().right;
+    const room = icons[0].getBoundingClientRect().left - space - left;
+    const size = (10 * room) / h1.getBoundingClientRect().width;
+    h1.style.fontSize = `${Math.floor(Math.min(size, 32) * 10) / 10}px`;
+  }
+  $effect(() => {
+    const header = headerEl;
+    if (!header || askInstall) return;
+    const watch = new ResizeObserver(() => fitHeading(header));
+    fitHeading(header);
+    watch.observe(header);
+    return () => {
+      watch.disconnect();
+      header.querySelector('h1')!.style.fontSize = '';
+    };
+  });
 </script>
 
 {#snippet choice(icon: string, title: string, text: string, onclick: () => void, main = false)}
@@ -65,7 +92,7 @@
 {/snippet}
 
 <div class="screen">
-  <header class="home-header">
+  <header class="home-header" bind:this={headerEl}>
     <h1>🏋️ LIFT TRACKER</h1>
     <nav class="corner" aria-label="More">
       <button onclick={onFaq}>
@@ -167,10 +194,10 @@
     border-bottom: 1px solid var(--line);
   }
   h1 {
-    /* Fills the room beside the buttons, which stay the same width on every phone. */
+    /* To start with. See fitHeading. */
     font-size: clamp(0.85rem, 11.1vw - 20.5px, 1.6rem);
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.025em;
     margin: 0;
     white-space: nowrap;
   }
