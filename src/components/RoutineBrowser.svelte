@@ -320,7 +320,7 @@
     width: 100%;
     height: 100%;
     padding: 3px 4px 3px 8px;
-    background: var(--panel);
+    background: var(--picture-bg);
     border: 1px solid var(--line);
     border-radius: 10px;
     text-align: left;

@@ -3,6 +3,8 @@
   color-scheme: dark;
   --bg: #000;
   --panel: #111;
+  /* Behind exercise pictures, so drawings blend in: black here, white in the light theme. */
+  --picture-bg: #000;
   --panel-2: #1c1c1c;
   --panel-3: #262626;
   --line: #222;
@@ -58,6 +60,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+  --picture-bg: #fff;
   --bg: #f2f2f7;
   --panel: #fff;
   --panel-2: #ececf1;
@@ -277,9 +280,9 @@ textarea.input {
   font-size: 0.9rem;
 }
 
-/* Line drawings, reversed in the dark theme: light lines on nearly the color of a panel. */
+/* Line drawings, reversed in the dark theme: white lines on black. */
 :root:not([data-theme='light']) .drawing {
-  filter: invert(0.93);
+  filter: invert(1);
 }
 
 .seg {

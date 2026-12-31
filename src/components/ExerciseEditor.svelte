@@ -391,7 +391,7 @@
     margin-bottom: 8px;
   }
   .photo {
-    background: var(--panel);
+    background: var(--picture-bg);
     border: 1px solid var(--line-2);
     border-radius: 10px;
     overflow: hidden;
