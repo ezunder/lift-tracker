@@ -82,6 +82,10 @@
     swipe.direction = delta;
     choose(routines[to]);
   });
+  function arrow(delta: 1 | -1) {
+    swipe.slide(delta);
+    choose(routines[(index + delta + routines.length) % routines.length]);
+  }
   function tapRow(r: Routine, i: number) {
     swipe.slide(Math.sign(i - index));
     choose(r);
@@ -145,13 +149,13 @@
   <ScreenHeader title="ROUTINES" action={newButton} />
 
   {#if current}
-    <div class="now">
-      <div class="grow" aria-live="polite">
+    <div class="switcher">
+      <button class="btn arrow" aria-label="Previous routine" disabled={routines.length < 2} onclick={() => arrow(-1)}>‹</button>
+      <div class="now" aria-live="polite">
         <h2>{current.name}</h2>
-        <span class="muted">{busy ? 'Workout in progress' : count(current)}</span>
+        <span class="muted">{index + 1} of {routines.length} · {count(current)}</span>
       </div>
-      <button class="btn btn-purple act" onclick={() => open(current)}>Edit<br />Routine</button>
-      <button class="btn btn-green act" disabled={busy || !listed(current).length} onclick={() => onStart(current)}>Start<br />Routine</button>
+      <button class="btn arrow" aria-label="Next routine" disabled={routines.length < 2} onclick={() => arrow(1)}>›</button>
     </div>
 
     <div
@@ -199,6 +203,11 @@
         </button>
       {/each}
     </div>
+
+    <div class="start">
+      <button class="btn btn-primary" onclick={() => open(current)}>Edit Routine</button>
+      <button class="btn btn-green" disabled={busy || !listed(current).length} onclick={() => onStart(current)}>{busy ? 'Workout in progress' : 'Start Routine'}</button>
+    </div>
   {:else}
     <p class="muted none">No routines yet. Tap "+ New" to make one.</p>
   {/if}
@@ -228,42 +237,43 @@
     padding: 8px 12px;
     white-space: nowrap;
   }
-  /* On two lines, to leave room for the routine's name. */
-  .act {
-    flex: none;
-    padding: 3px 10px;
-    font-size: 0.92rem;
-    line-height: 1.2;
-  }
-  .now {
+  .switcher {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 6px;
   }
-  .grow {
+  .arrow {
+    flex: none;
+    width: 48px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.7rem;
+    line-height: 1;
+  }
+  .now {
     flex: 1;
     min-width: 0;
+    text-align: center;
   }
   .now h2 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
     margin: 0;
     overflow: hidden;
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     line-height: 1.15;
     color: var(--green-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .now span {
     font-size: 0.8rem;
   }
-  /* A few rows of exercises, and the list of routines gets the rest of the screen. Out to both edges of the screen,
+  /* A few rows of exercises, or more if the list of routines leaves room. Out to both edges of the screen,
      so what slides goes right off it. */
   .stage {
     --tile: clamp(92px, 14.5dvh, 130px);
-    flex: none;
+    flex: 1 1 auto; /* the list gives way to it first, except on very small phones */
+    min-height: 0;
     height: calc(var(--tile) * 3 + 12px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
@@ -368,17 +378,35 @@
   }
   .list {
     position: relative;
-    flex: 1;
-    min-height: 0;
-    margin-top: 8px;
-    padding-top: 8px;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    flex: 0 1000 auto;
+    min-height: 100px;
+    margin-top: 6px;
+    padding-top: 6px;
     overflow-y: auto;
     border-top: 1px solid var(--line-2);
   }
+  /* Compact, to leave the room to the exercises. */
   .list-row {
-    padding-block: 10px;
-    scroll-margin: 8px;
+    margin-bottom: 4px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    scroll-margin: 6px;
+  }
+  .start {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-2);
+  }
+  .start .btn {
+    padding: 11px 12px;
+    font-size: 1.02rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .start .btn-green {
+    flex: 1;
   }
   .list-row.on {
     border-color: var(--blue);
