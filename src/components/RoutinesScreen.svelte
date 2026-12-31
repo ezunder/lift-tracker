@@ -1,5 +1,7 @@
 <script lang="ts">
   // Settings › Routines: make and edit routines, choose the ones on the home screen, and put them in order.
+  import { onDestroy } from 'svelte';
+  import { DragList } from '../lib/dragList.svelte.ts';
   import { isOnHome, saveRoutineOrder, setOnHome } from '../lib/edit.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import type { Exercise, Routine } from '../lib/types.ts';
@@ -38,14 +40,18 @@
     await onChanged();
   }
 
-  async function move(i: number, delta: number) {
-    const j = i + delta;
-    if (j < 0 || j >= routines.length) return;
-    const list = $state.snapshot(routines) as Routine[];
-    [list[i], list[j]] = [list[j], list[i]];
-    await saveRoutineOrder(list);
+  /** The new order, shown while it's being saved. */
+  let moved = $state<Routine[] | null>(null);
+  const list = $derived(moved ?? routines);
+  const drag = new DragList(async (from, to) => {
+    const next = $state.snapshot(list) as Routine[];
+    next.splice(to, 0, ...next.splice(from, 1));
+    moved = next;
+    await saveRoutineOrder(next);
     await onChanged();
-  }
+    if (moved === next) moved = null;
+  });
+  onDestroy(() => drag.stop());
 
   function summary(r: Routine): string {
     const names = r.exerciseIds.map((id) => exById.get(id)?.name).filter(Boolean);
@@ -69,23 +75,38 @@
     </div>
 
     {#if routines.length}
-      <p class="muted intro">Tap a routine to edit it. Checked ones show on the home screen, and the rest are under <b>Other Routines</b>.</p>
+      <p class="muted intro">Tap a routine to edit it. Checked ones show on the home screen, and the rest are under <b>Other Routines</b>.{#if list.length > 1}{' '}Drag <svg class="inline" viewBox="0 0 20 14" role="img" aria-label="the handle"><path d="M1 2h18M1 7h18M1 12h18" /></svg> to change the order.{/if}</p>
       <p class="hint count">{shownCount} of {routines.length} on the home screen</p>
     {/if}
 
-    {#each routines as r, i (r.id)}
-      <div class="list-row" class:off={!isOnHome(r)}>
+    <div class="routines" class:dragging={drag.from >= 0} data-drag-list>
+    {#each list as r, i (r.id)}
+      <div class="list-row" class:off={!isOnHome(r)} class:held={drag.from === i} class:settling={drag.isSettling} style:transform={drag.offset(i)}>
         <label class="check"><input type="checkbox" aria-label="Show {r.name} on the home screen" checked={isOnHome(r)} onchange={() => toggle(r)} /></label>
         <button class="open" aria-label="Edit {r.name}" onclick={() => open(r)}>
           <span class="name">{r.name}</span>
           <span class="sub">{summary(r)}</span>
         </button>
-        <button class="btn small" aria-label="Move {r.name} up" onclick={() => move(i, -1)} disabled={i === 0}>↑</button>
-        <button class="btn small" aria-label="Move {r.name} down" onclick={() => move(i, 1)} disabled={i === routines.length - 1}>↓</button>
+        {#if list.length > 1}
+          <button
+            class="handle"
+            aria-label="Move {r.name}: drag, or use the up and down arrow keys"
+            onpointerdown={(e) => drag.start(e, i)}
+            onpointermove={(e) => drag.move(e)}
+            onpointerup={(e) => drag.end(e)}
+            onpointercancel={(e) => drag.cancel(e)}
+            onkeydown={(e) => drag.key(e, i, list.length)}
+            oncontextmenu={(e) => e.preventDefault()}
+          >
+            <svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2h18M1 7h18M1 12h18" /></svg>
+          </button>
+        {/if}
       </div>
-    {:else}
-      <p class="muted" style="text-align:center;margin-top:30px">No routines yet. Tap "+ New routine" to make one.</p>
     {/each}
+    </div>
+    {#if !routines.length}
+      <p class="muted" style="text-align:center;margin-top:30px">No routines yet. Tap "+ New routine" to make one.</p>
+    {/if}
   </div>
 {/if}
 
@@ -99,7 +120,7 @@
   }
   div.list-row {
     gap: 6px;
-    padding: 0 8px 0 0;
+    padding: 0;
   }
   div.list-row:active {
     background: var(--panel);
@@ -133,8 +154,49 @@
   .off .name {
     color: var(--muted);
   }
-  .btn.small {
-    padding: 8px 12px;
+  .routines {
+    position: relative; /* rows measure their place from here */
+  }
+  .dragging {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dragging .list-row {
+    transition: transform 0.15s ease-out;
+  }
+  /* Keeps up with the finger, then slides into place when let go. */
+  .dragging .held {
+    position: relative;
+    z-index: 1;
+    border-color: var(--blue);
+    background: var(--panel-2);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .dragging .held:not(.settling) {
+    transition: none;
+  }
+  .handle {
+    align-self: stretch;
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 16px 0 14px;
+    background: none;
+    border: none;
+    cursor: grab;
+    touch-action: none; /* drags the row instead of scrolling */
+    -webkit-touch-callout: none;
+  }
+  .handle svg,
+  .inline {
+    width: 20px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .inline {
+    width: 14px;
   }
   .name {
     display: block;
