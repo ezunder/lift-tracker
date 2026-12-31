@@ -34,8 +34,8 @@
   const index = $derived(Math.max(0, routines.findIndex((r) => r.id === chosen)));
   const current = $derived<Routine | undefined>(routines[index]);
   const listed = (r: Routine) => r.exerciseIds.map((id) => exById.get(id)).filter((ex) => ex !== undefined);
-  /** Room for the longest routine, so the list below stays in one place from routine to routine. */
-  const rows = $derived(Math.max(1, ...routines.map((r) => Math.ceil(listed(r).length / 2))));
+  /** Six exercises show at once. If any routine has more, the tops of the next two show too, as a sign to scroll. */
+  const scrolls = $derived(routines.some((r) => listed(r).length > 6));
   const count = (r: Routine) => {
     const n = listed(r).length;
     return `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
@@ -148,14 +148,15 @@
     <div class="now">
       <div class="grow" aria-live="polite">
         <h2>{current.name}</h2>
-        <span class="muted">{count(current)}</span>
+        <span class="muted">{busy ? 'Workout in progress' : count(current)}</span>
       </div>
-      <button class="btn small btn-purple" onclick={() => open(current)}>Edit this Routine</button>
+      <button class="btn btn-purple act" onclick={() => open(current)}>Edit<br />Routine</button>
+      <button class="btn btn-green act" disabled={busy || !listed(current).length} onclick={() => onStart(current)}>Start<br />Routine</button>
     </div>
 
     <div
       class="stage"
-      style:--rows={rows}
+      class:scrolls
       role="presentation"
       ontouchstart={swipe.start}
       ontouchmove={swipe.move}
@@ -170,7 +171,7 @@
                 {@const picture = pictures.get(ex.id!)}
                 <li>
                 <button class="tile" class:hidden={ex.hidden} aria-label="How to do {ex.name}" onclick={() => read(i)}>
-                  <div class="name"><span class="num">{i + 1}</span> {ex.name}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
+                  <div class="name"><span class="num">{i + 1}</span> {ex.name}{ex.muscleGroup ? ` - ${ex.muscleGroup}` : ''}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
                   <div class="images">
                     {#if hasMuscles(ex)}
                       <div class="figure"><BodyDiagram primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} /></div>
@@ -184,7 +185,7 @@
               {/each}
             </ol>
           {:else}
-            <p class="muted none">No exercises yet. Tap "Edit this Routine" to add some.</p>
+            <p class="muted none">No exercises yet. Tap "Edit Routine" to add some.</p>
           {/if}
         </div>
       {/key}
@@ -197,10 +198,6 @@
           <span class="meta">{lastDone(r)}</span>
         </button>
       {/each}
-    </div>
-
-    <div class="start">
-      <button class="btn btn-green btn-wide" disabled={busy || !listed(current).length} onclick={() => onStart(current)}>{busy ? 'Workout in progress' : 'Start Routine'}</button>
     </div>
   {:else}
     <p class="muted none">No routines yet. Tap "+ New" to make one.</p>
@@ -227,10 +224,17 @@
     padding: 8px 12px;
     white-space: nowrap;
   }
+  /* On two lines, to leave room for the routine's name. */
+  .act {
+    flex: none;
+    padding: 5px 10px;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
   .now {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     margin-bottom: 8px;
   }
   .grow {
@@ -251,14 +255,19 @@
   .now span {
     font-size: 0.8rem;
   }
-  /* Out to both edges of the screen, so what slides goes right off it. The list gives way to it first. */
+  /* Three rows of exercises, and the list of routines gets the rest of the screen. Out to both edges of the screen,
+     so what slides goes right off it. */
   .stage {
-    flex: 1 1 calc(var(--rows) * 104px);
-    min-height: 0;
+    --tile: clamp(92px, 14.5dvh, 130px);
+    flex: none;
+    height: calc(var(--tile) * 3 + 12px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     margin-inline: -14px;
     overflow: hidden;
+  }
+  .stage.scrolls {
+    height: calc(var(--tile) * 3 + 38px);
   }
   .slide {
     grid-area: 1 / 1;
@@ -274,9 +283,8 @@
   .tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: minmax(92px, 240px);
+    grid-auto-rows: var(--tile);
     gap: 6px;
-    height: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -286,7 +294,6 @@
     min-height: 0;
   }
   .tile {
-    container-type: size;
     display: flex;
     width: 100%;
     height: 100%;
@@ -355,22 +362,13 @@
     margin: auto;
     font-size: 0.78rem;
   }
-  /* With only a few exercises there's room for the picture under the figure, and both can be bigger. */
-  @container (min-height: 165px) {
-    .images {
-      flex-direction: column;
-    }
-    .picture {
-      flex-grow: 1;
-    }
-  }
   .list {
     position: relative;
-    flex: 0 1000 auto;
-    min-height: 112px;
-    max-height: 32dvh;
+    flex: 1;
+    min-height: 0;
     margin-top: 10px;
     padding-top: 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
     overflow-y: auto;
     border-top: 1px solid var(--line-2);
   }
@@ -387,16 +385,6 @@
     font-weight: 400;
     color: var(--muted);
     white-space: nowrap;
-  }
-  .start {
-    flex: none;
-    padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line-2);
-  }
-  .start .btn {
-    padding: 13px 12px;
-    font-size: 1.05rem;
-    font-weight: 800;
   }
   .none {
     margin-top: 24px;

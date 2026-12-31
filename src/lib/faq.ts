@@ -134,7 +134,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I change my routines?`,
         answer: `<ul><li><b>Create:</b> tap <b>Browse Routines</b> on the home screen, then <b>+ New</b>. It can start as a copy of another one.</li>
 <li><b>See what’s in each one:</b> tap <b>Browse Routines</b>, then choose one from the list or swipe left or right. Tap an exercise to see how to do it.</li>
-<li><b>Edit:</b> choose it in <b>Browse Routines</b>, then tap <b>Edit this Routine</b>.</li>
+<li><b>Edit:</b> choose it in <b>Browse Routines</b>, then tap <b>Edit Routine</b>.</li>
 <li><b>Choose what’s on the home screen:</b> in <b>Settings › Routines</b>, check the ones you want. The rest stay under <b>Other Routines</b>.</li>
 <li><b>Change their order:</b> in <b>Settings › Routines</b>, drag a routine up or down by the three lines on its right.</li>
 <li><b>Change only today’s workout:</b> tap <b>Up Next - Edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
