@@ -54,33 +54,6 @@
   });
   const homeRoutines = $derived(routines.filter(isOnHome));
   const hasOthers = $derived(homeRoutines.length < routines.length);
-
-  // ---------- The size of the heading ----------
-
-  let headerEl = $state<HTMLElement>();
-  /** Fills the room beside the icons. Measured, because each kind of phone has its own font, some wider than others. */
-  function fitHeading(header: HTMLElement) {
-    const h1 = header.querySelector('h1')!;
-    h1.style.fontSize = '10px'; // small, so it doesn't push the icons while they're measured
-    const icons = header.querySelectorAll('.icon svg');
-    const left = h1.getBoundingClientRect().left;
-    // The same space before the first icon as there is after the last one.
-    const space = header.getBoundingClientRect().right - icons[icons.length - 1].getBoundingClientRect().right;
-    const room = icons[0].getBoundingClientRect().left - space - left;
-    const size = (10 * room) / h1.getBoundingClientRect().width;
-    h1.style.fontSize = `${Math.floor(Math.min(size, 32) * 10) / 10}px`;
-  }
-  $effect(() => {
-    const header = headerEl;
-    if (!header || askInstall) return;
-    const watch = new ResizeObserver(() => fitHeading(header));
-    fitHeading(header);
-    watch.observe(header);
-    return () => {
-      watch.disconnect();
-      header.querySelector('h1')!.style.fontSize = '';
-    };
-  });
 </script>
 
 {#snippet choice(icon: string, title: string, text: string, onclick: () => void, main = false)}
@@ -92,8 +65,14 @@
 {/snippet}
 
 <div class="screen">
-  <header class="home-header" bind:this={headerEl}>
-    <h1>🏋️ LIFT TRACKER</h1>
+  <header class="home-header">
+    <h1 aria-label="Lift Tracker">
+      <span class="lifter" aria-hidden="true">🏋️</span>
+      <!-- The name in Roboto Bold, drawn so that it's the same size and shape on every phone. -->
+      <svg class="wordmark" viewBox="0 -24 13923 1504" aria-hidden="true">
+        <path fill="currentColor" d="M300 1215H937V1456H0V0H300V1215ZM1479 1456H1179V0H1479V1456ZM2684 861H2108V1456H1808V0H2756V243H2108V619H2684V861ZM4097 243H3651V1456H3351V243H2911V0H4097V243ZM5856 243H5410V1456H5110V243H4670V0H5856V243ZM6617 923H6378V1456H6078V0H6619Q6877 0 7017 115Q7157 230 7157 440Q7157 589 7092 688Q7028 788 6897 847L7212 1442V1456H6890L6617 923ZM6378 680H6620Q6733 680 6795 622Q6857 565 6857 464Q6857 361 6798 302Q6740 243 6619 243H6378V680ZM8258 1156H7732L7632 1456H7313L7855 0H8133L8678 1456H8359L8258 1156ZM7813 913H8177L7994 368L7813 913ZM9987 971Q9970 1206 9814 1341Q9657 1476 9401 1476Q9121 1476 8960 1288Q8800 1099 8800 770V681Q8800 471 8874 311Q8948 151 9086 66Q9223 -20 9405 -20Q9657 -20 9811 115Q9965 250 9989 494H9689Q9678 353 9610 290Q9543 226 9405 226Q9255 226 9180 334Q9106 441 9104 667V777Q9104 1013 9176 1122Q9247 1231 9401 1231Q9540 1231 9608 1168Q9677 1104 9687 971H9987ZM10691 872L10535 1040V1456H10235V0H10535V660L10667 479L11038 0H11407L10890 647L11422 1456H11065L10691 872ZM12462 825H11886V1215H12562V1456H11586V0H12560V243H11886V590H12462V825ZM13328 923H13089V1456H12789V0H13330Q13588 0 13728 115Q13868 230 13868 440Q13868 589 13804 688Q13739 788 13608 847L13923 1442V1456H13601L13328 923ZM13089 680H13331Q13444 680 13506 622Q13568 565 13568 464Q13568 361 13510 302Q13451 243 13330 243H13089V680Z" />
+      </svg>
+    </h1>
     <nav class="corner" aria-label="More">
       <button onclick={onFaq}>
         <span class="icon" aria-hidden="true">
@@ -194,12 +173,25 @@
     border-bottom: 1px solid var(--line);
   }
   h1 {
-    /* To start with. See fitHeading. */
-    font-size: clamp(0.85rem, 11.1vw - 20.5px, 1.6rem);
-    font-weight: 800;
-    letter-spacing: 0.025em;
+    /* Fills the room beside the icons, with the same space before the first icon as after the last one: 174px is
+       everything else in the row, and the heading is 8.38 times as wide as its font size. */
+    font-size: min((100vw - 174px) / 8.38, 2rem);
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+    flex: none;
     margin: 0;
+    line-height: 1.3;
+  }
+  /* A set width, since each phone has its own emoji. */
+  .lifter {
+    width: 1.3em;
+    text-align: center;
     white-space: nowrap;
+  }
+  .wordmark {
+    display: block;
+    width: 6.798em;
   }
   .corner {
     display: flex;

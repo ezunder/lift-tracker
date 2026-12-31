@@ -27,6 +27,14 @@ SOFTWARE.
 
 ----------------------------------------------------------------------
 
+The name on the home screen (in src/components/Home.svelte) is drawn from the
+letters of Roboto Bold. Copyright 2011 Google Inc.
+Licensed under the Apache License, Version 2.0
+http://www.apache.org/licenses/LICENSE-2.0
+Changes: the letters were turned into one drawing and spaced a little wider.
+
+----------------------------------------------------------------------
+
 Pictures of the basic exercises (src/assets/starter), from Wikimedia Commons.
 These are not under this project's MIT License. Each keeps the license named below.
 
