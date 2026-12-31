@@ -348,8 +348,12 @@
   {/if}
 
   <header>
-    <button class="end" onclick={endWorkout}><span aria-hidden="true">‹</span> End workout</button>
-    {#if !single}<div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>{/if}
+    <button class="link" onclick={endWorkout}><span aria-hidden="true">‹</span> End workout</button>
+    {#if single}
+      <button class="link add-exercise" onclick={openQueue}>+ Add exercise</button>
+    {:else}
+      <div class="context muted">{d.title} · {d.index + 1} of {d.queue.length}</div>
+    {/if}
   </header>
 
   {#if current}
@@ -454,10 +458,12 @@
       {isLast ? 'Finish workout ✓' : 'Done and next →'}
     </button>
 
-    <div class="around">
-      {#if !single}<button class="btn" onclick={previous} disabled={busy || d.index === 0}>← Previous</button>{/if}
-      <button class="btn" onclick={openQueue}>Up Next - Edit</button>
-    </div>
+    {#if !single}
+      <div class="around">
+        <button class="btn" onclick={previous} disabled={busy || d.index === 0}>← Previous</button>
+        <button class="btn" onclick={openQueue}>Up Next - Edit</button>
+      </div>
+    {/if}
 
     <section class="howto" aria-labelledby="howto-title">
       <h2 id="howto-title" class="howto-title">How to do it</h2>
@@ -517,7 +523,7 @@
     gap: 16px;
     margin-bottom: 4px;
   }
-  .end {
+  .link {
     padding: 8px 8px 8px 0;
     background: none;
     border: none;
@@ -526,7 +532,10 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .end span {
+  .add-exercise {
+    padding: 8px 0 8px 8px;
+  }
+  .link span {
     font-size: 1.4rem;
     line-height: 0;
     vertical-align: -1px;

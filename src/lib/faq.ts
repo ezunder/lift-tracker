@@ -81,7 +81,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li>Your numbers from last time are already filled in. Change them with − and +, or tap a number to type.</li>
 <li>Use <b>+ Set</b> or <b>− Set</b> to change how many sets you do. <b>Same weight</b> copies one weight to every set.</li>
 <li>Tap <b>Done and next</b> to save and move on.</li></ol>
-<p>To skip, reorder or add exercises, tap <b>Up Next - Edit</b>. To end the workout early, tap <b>‹ End workout</b>. The exercises you finished are saved. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
+<p>To skip, reorder or add exercises, tap <b>Up Next - Edit</b>. If you started a single exercise, tap <b>+ Add exercise</b> at the top to do more. To end the workout early, tap <b>‹ End workout</b>. The exercises you finished are saved. If you close the app partway through, tap <b>Resume</b> on the home screen to carry on.</p>
 <p>To write something down about an exercise, tap <b>+ Note</b>. See <button type="button" data-question="notes">How do notes work?</button></p>
 <p class="tip">Didn’t do an exercise? Skip it, or enter 0 reps for every set. With zeros, it stays in your history, but the chart leaves it out.</p>`,
       },
