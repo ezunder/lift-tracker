@@ -18,6 +18,7 @@
     onOther,
     onBrowse,
     onNewRoutine,
+    onRoutineEditor,
     onResume,
     onDiscard,
     onImported,
@@ -31,7 +32,10 @@
     onStartRoutine: (r: Routine) => void;
     onOther: () => void;
     onBrowse: () => void;
+    /** Straight to making the first routine. */
     onNewRoutine: () => void;
+    /** To all the routines, in Settings. */
+    onRoutineEditor: () => void;
     onResume: () => void;
     onDiscard: () => void;
     onImported: () => void;
@@ -118,7 +122,7 @@
         </div>
       {/if}
       <div class="other-row">
-        <button class="new-routine" onclick={onNewRoutine}>+ New routine</button>
+        <button class="btn btn-wide editor" onclick={onRoutineEditor}>📋 Routine Editor</button>
       </div>
     {/if}
 
@@ -207,17 +211,14 @@
     padding: 14px 12px;
     font-size: 1.15rem;
   }
-  /* Dashed, so it doesn't look like a routine to start. */
-  .new-routine {
-    width: 100%;
-    padding: 12px;
-    background: none;
-    border: 1px dashed var(--muted);
-    border-radius: 12px;
-    font-weight: 700;
-  }
-  .new-routine:active {
-    background: var(--panel-2);
+  /* Purple, so it doesn't look like a routine to start. */
+  .editor {
+    display: block;
+    padding: 14px 12px;
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #fff;
+    font-size: 1.15rem;
   }
   .choice {
     display: flex;

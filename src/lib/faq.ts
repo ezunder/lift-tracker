@@ -51,7 +51,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
 <li><b>Android:</b> open it in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
 <p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
-<p><b>3. Make your own routines.</b> Tap <b>+ New routine</b> on the home screen (<b>Make a routine</b> if you have none yet). Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
+<p><b>3. Make your own routines.</b> On the home screen, tap <b>Make a routine</b>. Once you have one, tap <b>Routine Editor</b> instead, then <b>+ New routine</b>. Some example workout routines: Back and Biceps, Chest and Triceps, Leg Day, etc. Once you’ve created a routine, tap it on the home screen to start. You can also just use single exercises if you prefer not to organize by routines.</p>`,
       },
       {
         id: 'install-trouble',
@@ -132,10 +132,10 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
       {
         id: 'routines',
         question: `How do I change my routines?`,
-        answer: `<ul><li><b>Create:</b> tap <b>+ New routine</b> on the home screen. It can start as a copy of another one.</li>
-<li><b>Edit:</b> go to <b>Settings › Routines</b> and tap the routine.</li>
-<li><b>Choose what’s on the home screen:</b> go to <b>Settings › Routines</b> and check the ones you want. The rest stay under <b>Other Routines</b>.</li>
-<li><b>Change their order:</b> in <b>Settings › Routines</b>, drag a routine up or down by the three lines on its right.</li>
+        answer: `<ul><li><b>Create:</b> tap <b>Routine Editor</b> on the home screen, then <b>+ New routine</b>. It can start as a copy of another one.</li>
+<li><b>Edit:</b> tap <b>Routine Editor</b>, then the routine. This is the same page as <b>Settings › Routines</b>.</li>
+<li><b>Choose what’s on the home screen:</b> in <b>Routine Editor</b>, check the ones you want. The rest stay under <b>Other Routines</b>.</li>
+<li><b>Change their order:</b> in <b>Routine Editor</b>, drag a routine up or down by the three lines on its right.</li>
 <li><b>Change only today’s workout:</b> tap <b>Up next · edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
       },
       {

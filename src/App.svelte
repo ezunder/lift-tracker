@@ -138,6 +138,10 @@
     onOther={() => show('other')}
     onBrowse={() => show('browse')}
     onNewRoutine={() => show('newRoutine')}
+    onRoutineEditor={() => {
+      settingsTab = 'routines';
+      show('settings');
+    }}
     onResume={() => show('workout')}
     onDiscard={discardDraft}
     onImported={load}
