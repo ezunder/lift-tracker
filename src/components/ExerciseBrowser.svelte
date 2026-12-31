@@ -434,7 +434,7 @@
 
 {#if reading}
   {@const ex = reading}
-  <div class="reading" role="dialog" aria-modal="true" aria-label="View details for {ex.name}">
+  <div class="reading" role="dialog" aria-modal="true" aria-label="How to do {ex.name}">
     <div
       class="page"
       class:zoomed
@@ -446,7 +446,7 @@
       ontouchcancel={touchCancel}
     >
       <div class="screen">
-        <ScreenHeader title="VIEW DETAILS" backLabel="Back" action={editButton} />
+        <ScreenHeader title="HOW TO DO IT" backLabel="Back" action={editButton} />
         <p class="sr-only" aria-live="polite">{ex.name}</p>
         <div class="sheets">
           {#key ex.id}

@@ -50,7 +50,7 @@
   role="dialog"
   aria-modal="true"
   tabindex="-1"
-  aria-label="View details for {current.name}"
+  aria-label="How to do {current.name}"
   bind:this={pageEl}
   ontouchstart={(e) => !zoomed && swipe.start(e)}
   ontouchmove={swipe.move}
@@ -58,7 +58,7 @@
   ontouchcancel={swipe.cancel}
 >
   <div class="screen">
-    <ScreenHeader title="VIEW DETAILS" {backLabel} action={place} />
+    <ScreenHeader title="HOW TO DO IT" {backLabel} action={place} />
     <div class="sheets">
       {#key index}
         <div class="sheet" class:dragging={swipe.dragging} style:transform={swipe.style} in:swipe.into out:swipe.out>
