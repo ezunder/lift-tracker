@@ -176,7 +176,7 @@
   }
   .corner {
     display: flex;
-    margin: 0 -6px 0 -12px; /* the last title ends where the buttons below do, and the first one's blank side can go by the heading */
+    margin: 0 -12px 0 -6px; /* a little into the space at the side, to leave room for the heading */
   }
   .corner button {
     display: flex;
