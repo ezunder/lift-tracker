@@ -34,8 +34,8 @@
   const index = $derived(Math.max(0, routines.findIndex((r) => r.id === chosen)));
   const current = $derived<Routine | undefined>(routines[index]);
   const listed = (r: Routine) => r.exerciseIds.map((id) => exById.get(id)).filter((ex) => ex !== undefined);
-  /** Three rows of exercises show at once, and half of the fourth if any routine has one, as a sign to scroll. */
-  const scrolls = $derived(routines.some((r) => listed(r).length > 6));
+  /** Four exercises show at once, and half of the fifth if any routine has one, as a sign to scroll. */
+  const scrolls = $derived(routines.some((r) => listed(r).length > 4));
   const count = (r: Routine) => {
     const n = listed(r).length;
     return `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
@@ -175,15 +175,17 @@
                 {@const picture = pictures.get(ex.id!)}
                 <li>
                 <button class="tile" class:hidden={ex.hidden} aria-label="How to do {ex.name}" onclick={() => read(i)}>
-                  <div class="name"><span class="num">{i + 1}</span> {ex.name}{ex.muscleGroup ? ` - ${ex.muscleGroup}` : ''}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
-                  <div class="images">
-                    {#if hasMuscles(ex)}
-                      <div class="figure"><BodyDiagram primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} /></div>
-                    {/if}
-                    {#if picture}<div class="picture"><img src={picture} alt="" /></div>{/if}
-                    {#if !picture && !hasMuscles(ex)}<span class="muted nothing">No picture yet</span>{/if}
+                  <div class="words">
+                    <div><span class="num">{i + 1}</span> {ex.muscleGroup}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
+                    <div class="name">{ex.name}</div>
+                    <div class="how" aria-hidden="true">How to do it ›</div>
                   </div>
-                  <div class="how" aria-hidden="true">How to do it ›</div>
+                  <div class="figure">
+                    {#if hasMuscles(ex)}<BodyDiagram primary={ex.primaryMuscles} secondary={ex.secondaryMuscles} />{/if}
+                  </div>
+                  <div class="picture">
+                    {#if picture}<img src={picture} alt="" />{:else if !hasMuscles(ex)}<span class="muted nothing">No picture yet</span>{/if}
+                  </div>
                 </button>
                 </li>
               {/each}
@@ -271,17 +273,18 @@
   /* A few rows of exercises, or more if the list of routines leaves room. Out to both edges of the screen,
      so what slides goes right off it. */
   .stage {
-    --tile: clamp(92px, 14.5dvh, 130px);
+    --stage: calc(clamp(92px, 14.5dvh, 130px) * 3.5 + 18px);
+    --tile: max(80px, (var(--stage) - 24px) / 4.5);
     flex: 1 1 auto; /* the list gives way to it first, except on very small phones */
     min-height: 0;
-    height: calc(var(--tile) * 3 + 12px);
+    height: calc(var(--tile) * 4 + 18px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     margin-inline: -14px;
     overflow: hidden;
   }
   .stage.scrolls {
-    height: calc(var(--tile) * 3.5 + 18px);
+    height: var(--stage);
   }
   .slide {
     grid-area: 1 / 1;
@@ -296,7 +299,6 @@
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: var(--tile);
     gap: 6px;
     margin: 0;
@@ -307,12 +309,15 @@
     min-width: 0;
     min-height: 0;
   }
+  /* The words, then the muscles, then the picture, in columns that line up from one exercise to the next. */
   .tile {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--tile) * 0.925, 23.5%) 38.6%;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
     width: 100%;
     height: 100%;
-    flex-direction: column;
-    padding: 5px 6px;
+    padding: 3px 4px 3px 10px;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -321,48 +326,36 @@
   .tile:active {
     background: var(--panel-2);
   }
-  .how {
-    flex: none;
-    margin-top: 2px;
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-align: right;
-    color: var(--blue);
-  }
-  .tile.hidden .images {
-    opacity: 0.4;
-  }
-  .name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    flex: none;
-    margin-bottom: 3px;
-    overflow: hidden;
+  .words {
+    align-self: center;
     font-size: 0.8rem;
     font-weight: 700;
     line-height: 1.15;
   }
+  .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .how {
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--blue);
+  }
+  .tile.hidden :is(.figure, .picture) {
+    opacity: 0.4;
+  }
   .num {
     color: var(--cyan);
-  }
-  .images {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    gap: 5px;
   }
   .figure,
   .picture {
     position: relative;
-    flex: 1;
     min-width: 0;
-    min-height: 0;
-  }
-  .picture {
-    flex-grow: 1.5; /* most pictures are wide */
   }
   .picture img {
     position: absolute;
@@ -373,8 +366,13 @@
     border-radius: 5px;
   }
   .nothing {
-    margin: auto;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
     font-size: 0.78rem;
+    font-weight: 400;
+    text-align: center;
   }
   .list {
     position: relative;
