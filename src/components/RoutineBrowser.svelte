@@ -34,8 +34,8 @@
   const index = $derived(Math.max(0, routines.findIndex((r) => r.id === chosen)));
   const current = $derived<Routine | undefined>(routines[index]);
   const listed = (r: Routine) => r.exerciseIds.map((id) => exById.get(id)).filter((ex) => ex !== undefined);
-  /** Four exercises show at once, and half of the fifth if any routine has one, as a sign to scroll. */
-  const scrolls = $derived(routines.some((r) => listed(r).length > 4));
+  /** Three exercises show at once, and half of the fourth if any routine has one, as a sign to scroll. */
+  const scrolls = $derived(routines.some((r) => listed(r).length > 3));
   const count = (r: Routine) => {
     const n = listed(r).length;
     return `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
@@ -176,8 +176,9 @@
                 <li>
                 <button class="tile" class:hidden={ex.hidden} aria-label="How to do {ex.name}" onclick={() => read(i)}>
                   <div class="words">
-                    <div><span class="num">{i + 1}</span> {ex.muscleGroup}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
+                    <div class="num">{i + 1} of {listed(current).length}{#if ex.hidden}{' '}<span class="badge">hidden</span>{/if}</div>
                     <div class="name">{ex.name}</div>
+                    {#if ex.muscleGroup}<div class="group">{ex.muscleGroup}</div>{/if}
                     <div class="how" aria-hidden="true">How to do it ›</div>
                   </div>
                   <div class="figure">
@@ -274,10 +275,10 @@
      so what slides goes right off it. */
   .stage {
     --stage: calc(clamp(92px, 14.5dvh, 130px) * 3.5 + 18px);
-    --tile: max(80px, (var(--stage) - 24px) / 4.5);
+    --tile: max(100px, (var(--stage) - 18px) / 3.5);
     flex: 1 1 auto; /* the list gives way to it first, except on very small phones */
     min-height: 0;
-    height: calc(var(--tile) * 4 + 18px);
+    height: calc(var(--tile) * 3 + 12px);
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     margin-inline: -14px;
@@ -312,12 +313,12 @@
   /* The words, then the muscles, then the picture, in columns that line up from one exercise to the next. */
   .tile {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(var(--tile) * 0.925, 23.5%) 38.6%;
+    grid-template-columns: minmax(0, 1fr) min(var(--tile) * 0.9, 28.5%) 38.6%;
     grid-template-rows: minmax(0, 1fr);
-    gap: 6px;
+    gap: 4px;
     width: 100%;
     height: 100%;
-    padding: 3px 4px 3px 10px;
+    padding: 3px 4px 3px 8px;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -328,22 +329,28 @@
   }
   .words {
     align-self: center;
-    font-size: 0.8rem;
+    display: grid;
+    gap: 3px;
+    /* Bigger where there's room beside the pictures. */
+    font-size: clamp(0.8rem, 3.9vw, 0.9rem);
     font-weight: 700;
     line-height: 1.15;
   }
   .name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
   }
-  .how {
-    margin-top: 2px;
-    font-size: 0.72rem;
+  .group {
     font-weight: 600;
-    line-height: 1.2;
+    color: var(--muted);
+  }
+  .how {
+    font-size: 0.9em;
+    font-weight: 600;
+    white-space: nowrap;
     color: var(--blue);
   }
   .tile.hidden :is(.figure, .picture) {
