@@ -173,9 +173,9 @@
     border-bottom: 1px solid var(--line);
   }
   h1 {
-    /* Fills the room beside the icons, with the same space before the first icon as after the last one: 174px is
+    /* Fills the room beside the icons, with 1.5 times the space before the first icon as after the last one: 182px is
        everything else in the row, and the heading is 8.38 times as wide as its font size. */
-    font-size: min((100vw - 174px) / 8.38, 2rem);
+    font-size: min((100vw - 182px) / 8.38, 2rem);
     display: flex;
     align-items: center;
     gap: 0.28em;
