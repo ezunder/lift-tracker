@@ -305,7 +305,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         question: `How do I lift with good form?`,
         answer: `<ul><li><b>Move with control.</b> Don’t swing or bounce the weight.</li>
 <li><b>Get two workouts from every rep.</b> Lifting the weight is the first. Lowering it slowly is the second, and it’s "free" because the weight is already raised. Take two or three seconds on the way down.</li>
-<li><b>Feel the right muscles working.</b> Focus on the muscles the exercise is meant for, and let them do the work. This is often called the “mind-muscle connection.” If you feel it mostly somewhere else, slow down or use less weight.</li>
+<li><b>Feel the right muscles working.</b> Focus on the muscles the exercise is meant for, and let them do the work. This is your “mind-muscle connection.” If you feel it mostly somewhere else, slow down or use less weight.</li>
 <li><b>Keep breathing.</b> Breathe out as you lift and in as you lower.</li>
 <li><b>Use the range that feels comfortable.</b> Go as far as you can without pain or losing your position.</li>
 <li><b>Keep both sides even.</b> With one-arm or one-leg exercises, start with your weaker side and match it with the other.</li>
@@ -318,7 +318,6 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         answer: `<p>The best routine is one you’ll keep doing. Regular, simple workouts beat a perfect plan you give up on.</p><ul>
 <li><b>Warm up.</b> Move around for a few minutes, then do a light set of your first exercise.</li>
 <li><b>Work your whole body.</b> Try to train each major muscle group about twice a week, including your legs and back.</li>
-<li><b>Balance pushing and pulling.</b> For every press, do a row or something similar. This can help prevent shoulder pain.</li>
 <li><b>Do the hardest exercises first,</b> while you’re fresh.</li>
 <li><b>Two or three sets of 8 to 12 reps</b> is a good place to start for most exercises.</li>
 <li><b>Rest between sets.</b> One to two minutes is usually enough. Take longer for heavy sets.</li>
