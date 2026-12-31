@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Flip through the exercises and see the muscles each one works, read how to do one, start it or edit it.
+  // Flip through the exercises and see the muscles each one works, read how to do one, start it, or edit it from there.
   import { onMount, tick } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fmtDate } from '../lib/format.ts';
@@ -371,7 +371,7 @@
                 {@render muscleList('primary', 'Primary:', current.primaryMuscles)}
                 {@render muscleList('secondary', 'Secondary:', current.secondaryMuscles)}
               {:else}
-                <p class="muted">No muscles chosen yet. Tap Edit to pick them.</p>
+                <p class="muted">No muscles chosen yet. To pick them, tap How to do it, then Edit.</p>
               {/if}
             </div>
             <div class="figure">
@@ -410,14 +410,11 @@
       {#each sections as sec (sec.name)}
         {#if sec.name}<h3 class="group-title">{sec.name}</h3>{/if}
         {#each sec.list as ex (ex.id)}
-          <div class="list-row" class:on={ex === current}>
-            <button class="pick" aria-current={ex === current ? 'true' : undefined} onclick={() => tapRow(ex)}>
-              <span class="grow">{ex.name}</span>
-              {#if ex.hidden}<span class="badge">hidden</span>{/if}
-              <span class="meta">{detail(ex)}</span>
-            </button>
-            {#if ex === current && !typing}<button class="edit" aria-label="Edit {ex.name}" onclick={() => onEdit(ex)}>Edit</button>{/if}
-          </div>
+          <button class="list-row" class:on={ex === current} aria-current={ex === current ? 'true' : undefined} onclick={() => tapRow(ex)}>
+            <span class="grow">{ex.name}</span>
+            {#if ex.hidden}<span class="badge">hidden</span>{/if}
+            <span class="meta">{detail(ex)}</span>
+          </button>
         {/each}
       {:else}
         <p class="muted none">{search.trim() ? `No exercises match "${search.trim()}".` : 'All your exercises are hidden.'}</p>
@@ -560,15 +557,19 @@
     grid-area: 1 / 1;
     min-width: 0;
     display: grid;
-    grid-template-columns: 98px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     padding-left: 14px;
     transition: transform 0.2s ease-out;
   }
   .figure {
-    /* As big as the width allows. The drawing has a blank edge, so it can start a little under the names. */
-    height: min(36dvh, (min(100vw, 560px) - 98px) * 1.029);
-    min-height: 200px;
-    margin-left: -14px;
+    /* Small enough to leave most of the screen to the list. The names get the rest of the width. */
+    height: min(27dvh, (min(100vw, 560px) - 98px) * 0.772);
+    min-height: 150px;
+    aspect-ratio: 2420 / 2490;
+    margin-left: -14px; /* the drawing has a blank edge */
+  }
+  .figure :global(text) {
+    font-size: 135px; /* still readable at this size */
   }
   .slide.dragging {
     transition: none;
@@ -640,36 +641,6 @@
     font-weight: 400;
     color: var(--muted);
     white-space: nowrap;
-  }
-  /* The whole row responds to a tap, apart from Edit. */
-  .pick {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: none;
-    border: none;
-    font: inherit;
-    text-align: left;
-  }
-  .edit {
-    position: relative;
-    margin: -4px 10px -4px -4px; /* so the picked row is no taller than the rest */
-    padding: 4px 12px;
-    border: none;
-    border-radius: 8px;
-    font-weight: 600;
-    background: var(--blue);
-    color: #fff;
-    font-size: 0.85rem;
-  }
-  /* Responds to taps a little outside the button too. */
-  .edit::after {
-    content: '';
-    position: absolute;
-    inset: -8px -10px -8px -4px;
   }
   .show-hidden {
     display: flex;
@@ -838,10 +809,6 @@
   .list-row {
     padding-block: 10px;
     scroll-margin: 44px 0 8px; /* keeps the group heading above it in view */
-  }
-  div.list-row {
-    gap: 0;
-    padding: 0;
   }
   .list-row.on {
     border-color: var(--blue);

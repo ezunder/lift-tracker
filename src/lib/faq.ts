@@ -250,7 +250,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         question: `How do I add or change exercises?`,
         answer: `<p>There are three ways. The first is best for small changes, and the others are faster for many exercises.</p>
 <h4>1. Edit in the app</h4>
-<p>On the home screen, tap <b>Browse Exercises</b>. Choose an exercise and tap <b>Edit</b> to change it, or <b>+ New</b> to add one. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
+<p>On the home screen, tap <b>Browse Exercises</b>. To change an exercise, choose it, tap <b>How to do it</b>, then <b>Edit</b>. To add one, tap <b>+ New</b>. You can edit everything: name, muscles, reps, photos, instructions, tips, video, links and further reading.</p>
 <h4>2. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
@@ -267,7 +267,7 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'pictures',
         question: `Where do exercise pictures come from?`,
         answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
-<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>Edit</b>, then <b>+ Add photos</b>.</li>
+<li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>How to do it</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
