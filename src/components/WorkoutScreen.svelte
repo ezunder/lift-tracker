@@ -466,7 +466,7 @@
     {/if}
 
     <section class="howto" aria-labelledby="howto-title">
-      <h2 id="howto-title" class="howto-title">View Details</h2>
+      <h2 id="howto-title" class="howto-title">How to do it</h2>
       {#key current.id}
         <ExerciseGuide exercise={current} />
       {/key}
