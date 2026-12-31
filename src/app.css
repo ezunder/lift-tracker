@@ -12,7 +12,6 @@
   --text-2: #d4d4d4;
   --muted: #9a9a9a;
   --dim: #6e6e6e;
-  --tabbar-bg: #0a0a0a;
   --overlay: rgba(0, 0, 0, 0.97);
   --blue: #0d6efd;
   --blue-pressed: #0b5ed7;
@@ -69,7 +68,6 @@
   --text-2: #33333a;
   --muted: #5e5e66;
   --dim: #6c6c74;
-  --tabbar-bg: #fbfbfd;
   --overlay: rgba(242, 242, 247, 0.98);
   --blue: #0d6efd;
   --blue-pressed: #0b5ed7;
@@ -113,7 +111,6 @@
 }
 
 :root {
-  --tabbar-h: 60px;
   font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -160,8 +157,9 @@ button:disabled {
   padding: 12px 14px 24px;
 }
 
-.screen.with-tabs {
-  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px);
+/* Under the Settings header, which has its own space above it. */
+.screen.tab {
+  padding-top: 0;
 }
 
 .title {

@@ -6,7 +6,6 @@
   import type { Exercise, Routine } from '../lib/types.ts';
   import DragHandle from './DragHandle.svelte';
   import RoutineEditor from './RoutineEditor.svelte';
-  import ScreenHeader from './ScreenHeader.svelte';
 
   let {
     routines,
@@ -67,8 +66,7 @@
     templates={routines}
   />
 {:else}
-  <div class="screen with-tabs">
-    <ScreenHeader title="ROUTINES" />
+  <div class="screen tab">
     <div class="toolbar">
       <button class="btn btn-primary" style="flex:1" onclick={() => open('new')}>+ New routine</button>
     </div>

@@ -3,16 +3,13 @@
   import { WEIGHT_STEPS } from '../lib/settings.ts';
   import ChartViewsEditor from './ChartViewsEditor.svelte';
   import BodyDiagram from './BodyDiagram.svelte';
-  import ScreenHeader from './ScreenHeader.svelte';
   import SetColorsEditor from './SetColorsEditor.svelte';
   import VictoryPictures from './VictoryPictures.svelte';
 
   let { onChanged }: { onChanged: () => Promise<void> } = $props();
 </script>
 
-<div class="screen with-tabs">
-  <ScreenHeader title="APPEARANCE" />
-
+<div class="screen tab">
   <section class="settings-card">
     <h2>Theme</h2>
     <div class="seg" role="group" aria-label="Theme">

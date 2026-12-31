@@ -21,7 +21,6 @@
   import { AI_PROMPT } from '../lib/aiPrompt.ts';
   import { applyUpdate, parseExerciseUpdate, parsePasted, planUpdate, type UpdatePlan } from '../lib/exerciseUpdate.ts';
   import { loadPrefs } from '../lib/prefs.svelte.ts';
-  import ScreenHeader from './ScreenHeader.svelte';
 
   let { onChanged }: { onChanged: () => Promise<void> } = $props();
 
@@ -197,9 +196,7 @@
   const mb = (bytes: number) => (bytes / 1_048_576).toFixed(1);
 </script>
 
-<div class="screen with-tabs">
-  <ScreenHeader title="DATA" />
-
+<div class="screen tab">
   {#if message}<p class="message" role="status">{message}</p>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
