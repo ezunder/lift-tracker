@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type SettingsTab = 'home' | 'routines' | 'appearance' | 'data';
+  export type SettingsTab = 'routines' | 'appearance' | 'data';
 </script>
 
 <script lang="ts">
@@ -7,11 +7,10 @@
   import type { Exercise, Routine } from '../lib/types.ts';
   import AppearanceTab from './AppearanceTab.svelte';
   import DataTab from './DataTab.svelte';
-  import HomeScreenTab from './HomeScreenTab.svelte';
   import RoutinesScreen from './RoutinesScreen.svelte';
 
   let {
-    tab = $bindable('home'),
+    tab = $bindable('routines'),
     exercises,
     routines,
     onChanged,
@@ -25,7 +24,6 @@
   } = $props();
 
   const TABS: { id: SettingsTab; label: string; icon: string }[] = [
-    { id: 'home', label: 'Home Screen', icon: '🏠' },
     { id: 'routines', label: 'Routines', icon: '🔁' },
     { id: 'appearance', label: 'Appearance', icon: '🎨' },
     { id: 'data', label: 'Data', icon: '💾' },
@@ -35,9 +33,7 @@
   const editorOpen = $derived(nav.depth > 1);
 </script>
 
-{#if tab === 'home'}
-  <HomeScreenTab {routines} {onChanged} />
-{:else if tab === 'routines'}
+{#if tab === 'routines'}
   <RoutinesScreen {routines} {exercises} {onChanged} />
 {:else if tab === 'appearance'}
   <AppearanceTab {onChanged} />

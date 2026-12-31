@@ -578,7 +578,8 @@
     position: relative;
     z-index: 1;
     padding-top: 6px;
-    font-size: 0.82rem;
+    /* As big as the names in the list, but smaller on small screens, to stay beside the figure. */
+    font-size: max(0.82rem, min(1rem, 4.2vw, 2.1dvh));
     line-height: 1.3;
     color: var(--text-2);
   }

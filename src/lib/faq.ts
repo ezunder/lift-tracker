@@ -133,8 +133,9 @@ export const FAQ: { id: string; title: string; questions: Question[] }[] = [
         id: 'routines',
         question: `How do I change my routines?`,
         answer: `<ul><li><b>Create:</b> tap <b>+ New routine</b> on the home screen. It can start as a copy of another one.</li>
-<li><b>Edit:</b> go to <b>Settings › Routines</b>.</li>
-<li><b>Choose what’s on the home screen:</b> go to <b>Settings › Home Screen</b>. The rest stay under <b>Other Routines</b>.</li>
+<li><b>Edit:</b> go to <b>Settings › Routines</b> and tap the routine.</li>
+<li><b>Choose what’s on the home screen:</b> go to <b>Settings › Routines</b> and check the ones you want. The rest stay under <b>Other Routines</b>.</li>
+<li><b>Change their order:</b> tap the arrows in <b>Settings › Routines</b>.</li>
 <li><b>Change only today’s workout:</b> tap <b>Up next · edit</b> during the workout. Your saved routine stays the same.</li></ul>`,
       },
       {

@@ -9,7 +9,7 @@
 <div class="screen">
   <ScreenHeader title="ALL ROUTINES" />
   <RoutineList {routines} {onStart} />
-  <p class="hint center">Choose which routines appear on the start screen in Settings, under Home Screen.</p>
+  <p class="hint center">Choose which routines appear on the home screen in Settings, under Routines.</p>
 </div>
 
 <style>

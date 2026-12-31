@@ -27,7 +27,7 @@
   type View = 'home' | 'other' | 'browse' | 'newRoutine' | 'workout' | 'summary' | 'history' | 'settings' | 'faq';
 
   let view = $state<View>('home');
-  let settingsTab = $state<SettingsTab>('home');
+  let settingsTab = $state<SettingsTab>('routines');
   let loaded = $state(false);
   let exercises = $state<Exercise[]>([]);
   let routines = $state<Routine[]>([]);
