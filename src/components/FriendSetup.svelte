@@ -75,7 +75,7 @@
     <input class="input" bind:value={typed} aria-label="Link or code" placeholder="Paste the link or code" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled={busy} />
   {/if}
   <button class="btn btn-primary btn-wide get" onclick={get} disabled={busy}>
-    {busy ? (part < 1 ? `Downloading… ${Math.round(part * 100)}%` : 'Adding…') : 'Get everything'}
+    {busy ? (part < 1 ? `Downloading… ${Math.round(part * 100)}%` : 'Adding…') : 'Download everything, including copyrighted material'}
   </button>
   {#if busy}<div class="bar" aria-hidden="true"><div style:width="{part * 100}%"></div></div>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -101,6 +101,8 @@
   }
   .get {
     padding: 16px 12px;
+    line-height: 1.3;
+    text-wrap: balance;
     font-size: 1.1rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;

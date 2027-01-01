@@ -62,7 +62,7 @@
         </li>
         <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
         <li>Tap <b>Add</b>.</li>
-        <li>Open <b>Lift Tracker</b> from your home screen{#if code}&#32;and tap <b>Get everything</b>. It uses the code you copied{/if}.</li>
+        <li>Open <b>Lift Tracker</b> from your home screen{#if code}&#32;and tap <b>Download everything</b>. It uses the code you copied{/if}.</li>
       </ol>
       {#if code}<p class="muted already">Already have the app? Paste the code there, in <b>Settings › Data</b>.</p>{/if}
     {:else}
