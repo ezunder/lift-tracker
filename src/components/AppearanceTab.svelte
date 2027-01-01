@@ -21,9 +21,9 @@
   </section>
 
   <section class="settings-card">
-    <h2>Muscle diagram</h2>
-    <p class="muted">The figure that shows the muscles each exercise works.</p>
-    <div class="seg" role="group" aria-label="Muscle diagram">
+    <h2>Male or female</h2>
+    <p class="muted">For the muscle diagrams, and for exercise pictures that come in both.</p>
+    <div class="seg" role="group" aria-label="Male or female">
       {#each BODY_TYPES as t (t.id)}
         <button class:on={prefs.bodyType === t.id} aria-pressed={prefs.bodyType === t.id} onclick={() => saveBodyType(t.id)}>{t.label}</button>
       {/each}

@@ -8,8 +8,10 @@
   import { routineStatuses, type RoutineStatus } from '../lib/history.ts';
   import { hasMuscles } from '../lib/muscles.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
+  import { photosFor } from '../lib/photoSets.ts';
+  import { prefs } from '../lib/prefs.svelte.ts';
   import { Swipe } from '../lib/swipe.svelte.ts';
-  import type { Exercise, Routine } from '../lib/types.ts';
+  import type { Exercise, Photo, Routine } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import HowToPage from './HowToPage.svelte';
   import RoutineEditor from './RoutineEditor.svelte';
@@ -51,16 +53,14 @@
     return t ? fmtDate(t) : '';
   }
 
-  /** The first picture of each exercise. */
+  /** The first picture of each exercise, male or female as chosen in Settings. */
   let pictures = $state(new Map<number, string>());
   let gone = false;
   onMount(async () => {
-    const first = new Map<number, { position: number; blob: Blob }>();
-    await db.photos.each((p) => {
-      const had = first.get(p.exerciseId);
-      if (!had || p.position < had.position) first.set(p.exerciseId, p);
-    });
-    if (!gone) pictures = new Map([...first].map(([id, p]) => [id, URL.createObjectURL(p.blob)]));
+    const all = new Map<number, Photo[]>();
+    await db.photos.each((p) => void all.set(p.exerciseId, [...(all.get(p.exerciseId) ?? []), p]));
+    const first = (list: Photo[]) => photosFor(list, prefs.bodyType).reduce((a, b) => (b.position < a.position ? b : a));
+    if (!gone) pictures = new Map([...all].map(([id, list]) => [id, URL.createObjectURL(first(list).blob)]));
   });
   onDestroy(() => {
     gone = true;

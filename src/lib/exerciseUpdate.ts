@@ -5,6 +5,7 @@ import { db } from './db.ts';
 import { parseMuscles } from './muscles.ts';
 import { countHistory, deleteExercise } from './edit.ts';
 import { addNewVictory, type PackPicture } from './pictures.ts';
+import { setOf, type InSet } from './photoSets.ts';
 import type { Exercise, Photo } from './types.ts';
 
 export interface ExerciseChange {
@@ -17,13 +18,14 @@ export interface ExerciseChange {
   /** Delete it. One with history is hidden instead, so the history stays. */
   remove?: boolean;
   /** The exercise's new pictures. Missing means its pictures don't change. */
-  photos?: PackPicture[];
+  photos?: (PackPicture & InSet)[];
 }
 
 export interface ExerciseUpdate {
   app: 'lift-tracker';
   kind: 'exercise-update';
-  version: 1;
+  /** 2 has pictures in male and female sets, which older versions of the app would show all together. */
+  version: 1 | 2;
   exercises: ExerciseChange[];
   /** End-of-workout pictures to add to the ones in the app. */
   victory?: PackPicture[];
@@ -68,7 +70,7 @@ export function parseExerciseUpdate(text: string): ExerciseUpdate {
     u.exercises.every((e) => typeof e?.name === 'string' && e.name.trim() && e.set && Object.keys(e.set).every((k) => FIELDS.has(k))) &&
     (u.victory === undefined || (Array.isArray(u.victory) && u.victory.every((p) => typeof p?.type === 'string' && typeof p.data === 'string')));
   if (!ok) throw new Error("This file isn't a Lift Tracker exercise update.");
-  if (u!.version > 1) throw new Error('This file was made for a newer version of the app. Update the app first.');
+  if (u!.version > 2) throw new Error('This file was made for a newer version of the app. Update the app first.');
   return u!;
 }
 
@@ -166,8 +168,8 @@ export const blankExercise = (): Omit<Exercise, 'id' | 'name'> => ({ muscleGroup
 /** With replacePictures off, new pictures go after the ones already there. */
 export async function applyUpdate(plan: UpdatePlan, { replacePictures }: { replacePictures: boolean }): Promise<UpdateResult> {
   await db.transaction('rw', [db.exercises, db.photos], async () => {
-    const addPhotos = async (exerciseId: number, photos: PackPicture[] | undefined, first: number) => {
-      if (photos?.length) await db.photos.bulkAdd(photos.map((p, i) => ({ exerciseId, position: first + i, blob: base64ToBlob(p.data, p.type) })) as Photo[]);
+    const addPhotos = async (exerciseId: number, photos: ExerciseChange['photos'], first: number) => {
+      if (photos?.length) await db.photos.bulkAdd(photos.map((p, i) => ({ exerciseId, position: first + i, ...setOf(p), blob: base64ToBlob(p.data, p.type) })) as Photo[]);
     };
     for (const { id, change } of plan.update) {
       await db.exercises.update(id, change.set);

@@ -142,7 +142,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         id: 'look',
         question: `Can I change how the app looks?`,
         answer: `<p>Yes, in <b>Settings › Appearance</b>:</p><ul>
-<li>Light or dark theme, or matching your phone</li><li>A male or female muscle diagram</li><li>The color of each set on history charts</li><li>The views above each history chart</li>
+<li>Light or dark theme, or matching your phone</li><li>Male or female muscle diagrams and exercise pictures</li><li>The color of each set on history charts</li><li>The views above each history chart</li>
 <li>Pounds or kilograms, and how much − and + change the weight</li><li>Whether the screen stays on during workouts</li><li>Whether you can zoom in with two fingers</li>
 <li>End-of-workout pictures: one is shown at random when you finish a routine. Tap <b>Add pictures</b> to use your own.</li></ul>`,
       },
@@ -181,6 +181,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
 <li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>View Details</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
+<p>Some exercises have both a male and a female picture. <b>Settings › Appearance › Male or female</b> chooses which one you see. Photos you add yourself always show.</p>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
 <p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>

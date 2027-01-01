@@ -6,6 +6,8 @@
   import { getPhotos } from '../lib/edit.ts';
   import { parseLinks, siteName, videoPreviews, youtubeVideo } from '../lib/links.ts';
   import { hasMuscles, musclesText } from '../lib/muscles.ts';
+  import { photosFor } from '../lib/photoSets.ts';
+  import { prefs } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import LinkList from './LinkList.svelte';
@@ -21,7 +23,7 @@
     let gone = false;
     getPhotos(exercise.id!).then((list) => {
       if (gone) return;
-      urls = list.map((p) => URL.createObjectURL(p.blob));
+      urls = photosFor(list, prefs.bodyType).map((p) => URL.createObjectURL(p.blob));
       photoUrls = urls;
       loaded = true;
     });

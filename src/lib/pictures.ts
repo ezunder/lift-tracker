@@ -4,6 +4,7 @@ import { base64ToBlob, blobToBase64, fileStamp, picturesChanged, picturesSaved }
 import { db } from './db.ts';
 import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
 import { shrinkImage } from './images.ts';
+import { setOf, type InSet } from './photoSets.ts';
 import type { VictoryPicture } from './types.ts';
 
 export interface PackPicture {
@@ -17,7 +18,7 @@ export interface PicturePack {
   version: 1;
   victory: PackPicture[];
   /** Exercise photos, matched to exercises by name. */
-  exercisePhotos: (PackPicture & { exercise: string })[];
+  exercisePhotos: (PackPicture & InSet & { exercise: string })[];
 }
 
 export interface PackResult {
@@ -68,7 +69,7 @@ export async function savePicturePack(): Promise<boolean> {
     version: 1,
     victory: await Promise.all(victory.map((v) => pic(v.blob))),
     exercisePhotos: await Promise.all(
-      [...photos].sort((a, b) => a.exerciseId - b.exerciseId || a.position - b.position).map(async (p) => ({ exercise: nameById.get(p.exerciseId) ?? '', ...(await pic(p.blob)) })),
+      [...photos].sort((a, b) => a.exerciseId - b.exerciseId || a.position - b.position).map(async (p) => ({ exercise: nameById.get(p.exerciseId) ?? '', ...setOf(p), ...(await pic(p.blob)) })),
     ),
   };
   const blob = new Blob([JSON.stringify(pack)], { type: DATA_FILE_TYPE });
@@ -135,7 +136,7 @@ export async function addPicturePack(pack: PicturePack): Promise<PackResult> {
     photoPrints.add(key);
     const position = nextPos.get(exerciseId) ?? 0;
     nextPos.set(exerciseId, position + 1);
-    await db.photos.add({ exerciseId, position, blob });
+    await db.photos.add({ exerciseId, position, ...setOf(p), blob });
     result.photosAdded++;
   }
   if (result.victoryAdded + result.photosAdded > 0) await (hadPictures ? picturesChanged() : picturesSaved());

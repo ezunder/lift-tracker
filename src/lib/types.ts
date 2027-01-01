@@ -1,3 +1,5 @@
+import type { InSet } from './photoSets.ts';
+
 export type Measure = 'reps' | 'seconds';
 
 export interface Exercise {
@@ -73,7 +75,7 @@ export interface WorkoutNote {
   at: number;
 }
 
-export interface Photo {
+export interface Photo extends InSet {
   id?: number;
   exerciseId: number;
   position: number;

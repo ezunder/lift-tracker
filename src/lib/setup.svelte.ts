@@ -3,9 +3,10 @@
 // after # to the website, so the code stays on the phone.
 import { autoBackup, base64ToBlob } from './backup.ts';
 import { db } from './db.ts';
-import { blankExercise, parseExerciseUpdate, type ExerciseUpdate } from './exerciseUpdate.ts';
+import { blankExercise, parseExerciseUpdate, type ExerciseChange, type ExerciseUpdate } from './exerciseUpdate.ts';
 import { phone, standalone } from './install.svelte.ts';
-import { addNewVictory, type PackPicture } from './pictures.ts';
+import { setOf } from './photoSets.ts';
+import { addNewVictory } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
 
 interface SetupFile extends ExerciseUpdate {
@@ -152,14 +153,14 @@ async function addMissing(file: SetupFile): Promise<SetupResult> {
   const result: SetupResult = { exercises: 0, pictures: 0, victory: 0, routines: 0 };
   await db.transaction('rw', [db.exercises, db.photos, db.routines], async () => {
     const ids = new Map((await db.exercises.toArray()).map((e) => [lower(e.name), e.id!]));
-    for (const { name, set, photos = [] } of file.exercises as { name: string; set: Partial<Exercise>; photos?: PackPicture[] }[]) {
+    for (const { name, set, photos = [] } of file.exercises as { name: string; set: Partial<Exercise>; photos?: ExerciseChange['photos'] }[]) {
       let id = ids.get(lower(name));
       if (id === undefined) {
         id = (await db.exercises.add({ ...blankExercise(), ...set, name: name.trim() })) as number;
         ids.set(lower(name), id);
         result.exercises++;
       } else if (await db.photos.where('exerciseId').equals(id).count()) continue;
-      await db.photos.bulkAdd(photos.map((p, position) => ({ exerciseId: id, position, blob: base64ToBlob(p.data, p.type) })) as Photo[]);
+      await db.photos.bulkAdd(photos.map((p, position) => ({ exerciseId: id, position, ...setOf(p), blob: base64ToBlob(p.data, p.type) })) as Photo[]);
       result.pictures += photos.length;
     }
     const mine = await db.routines.toArray();

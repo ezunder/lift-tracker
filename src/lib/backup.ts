@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { db, getKV, setKV } from './db.ts';
 import { DATA_FILE_EXT, DATA_FILE_TYPE, saveFile } from './files.ts';
+import { setOf, type InSet } from './photoSets.ts';
 import type { Exercise, KV, Photo, Routine, SetRow, VictoryPicture, Workout, WorkoutNote } from './types.ts';
 
 /** 2 added end-of-workout pictures. 3 made pictures optional (withPictures). 4 added workout notes. */
@@ -13,7 +14,7 @@ export interface BackupVictory {
   data: string;
 }
 
-export interface BackupPhoto {
+export interface BackupPhoto extends InSet {
   id: number;
   exerciseId: number;
   position: number;
@@ -111,6 +112,7 @@ export async function createBackup({ pictures = false } = {}): Promise<BackupFil
         id: p.id!,
         exerciseId: p.exerciseId,
         position: p.position,
+        ...setOf(p),
         type: p.blob.type || 'image/jpeg',
         data: await blobToBase64(p.blob),
       })),
@@ -163,7 +165,7 @@ export async function restoreBackup(b: BackupFile): Promise<void> {
   let photos: Photo[];
   let victory: VictoryPicture[];
   if (hasPictures(b)) {
-    photos = b.photos.map((p) => ({ id: p.id, exerciseId: p.exerciseId, position: p.position, blob: base64ToBlob(p.data, p.type) }));
+    photos = b.photos.map((p) => ({ id: p.id, exerciseId: p.exerciseId, position: p.position, ...setOf(p), blob: base64ToBlob(p.data, p.type) }));
     victory = (b.victory ?? []).map((v) => ({ id: v.id, addedAt: v.addedAt, blob: base64ToBlob(v.data, v.type) }));
   } else {
     const [current, nowExercises] = await Promise.all([db.photos.toArray(), db.exercises.toArray()]);
@@ -171,7 +173,7 @@ export async function restoreBackup(b: BackupFile): Promise<void> {
     const idByName = new Map(b.exercises.map((e) => [e.name.trim().toLowerCase(), e.id!]));
     photos = current.flatMap((p) => {
       const id = idByName.get(nameById.get(p.exerciseId) ?? '');
-      return id == null ? [] : [{ exerciseId: id, position: p.position, blob: p.blob }];
+      return id == null ? [] : [{ exerciseId: id, position: p.position, ...setOf(p), blob: p.blob }];
     });
     victory = await db.victory.toArray();
   }

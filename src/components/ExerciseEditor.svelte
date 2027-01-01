@@ -10,6 +10,7 @@
   import { shrinkImage } from '../lib/images.ts';
   import { linksText, parseLinks } from '../lib/links.ts';
   import type { Exercise, Measure } from '../lib/types.ts';
+  import type { BodyType } from '../lib/bodyShapes.ts';
   import BodyDiagram from './BodyDiagram.svelte';
   import { MUSCLES, suggestMuscles } from '../lib/muscles.ts';
 
@@ -24,6 +25,7 @@
     id?: number;
     blob: Blob;
     url: string;
+    set?: BodyType;
   }
 
   const start = (() => {
@@ -59,7 +61,7 @@
     if (exercise?.id != null) {
       const id = exercise.id;
       countHistory(id).then((n) => (history = n));
-      getPhotos(id).then((list) => (photos = list.map((p) => ({ id: p.id, blob: p.blob, url: URL.createObjectURL(p.blob) }))));
+      getPhotos(id).then((list) => (photos = list.map((p) => ({ id: p.id, blob: p.blob, url: URL.createObjectURL(p.blob), set: p.set }))));
     }
     return () => photos.forEach((p) => URL.revokeObjectURL(p.url));
   });
@@ -253,6 +255,7 @@
         {#each photos as p, i (p.url)}
           <div class="photo">
             <img use:drawing src={p.url} alt="Photo {i + 1} of {f.name || 'exercise'}" />
+            {#if p.set}<div class="photo-set">{p.set === 'female' ? 'Female' : 'Male'}</div>{/if}
             <div class="photo-actions">
               <button aria-label="Move photo left" onclick={() => movePhoto(i, -1)} disabled={i === 0}>‹</button>
               <button aria-label="Remove photo" onclick={() => removePhoto(i)}>✕</button>
@@ -266,7 +269,7 @@
       {addingPhotos ? 'Adding…' : '+ Add photos'}
       <input type="file" accept="image/*" multiple onchange={addPhotos} disabled={addingPhotos} />
     </label>
-    <div class="hint">Take a photo or choose from your library. Photos are shrunk to save space.</div>
+    <div class="hint">Take a photo or choose from your library. Photos are shrunk to save space.{#if photos.some((p) => p.set)}{' '}Ones marked Male or Female show with that choice in Settings › Appearance.{/if}</div>
   </div>
 
   <label class="field">
@@ -401,6 +404,13 @@
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
+  }
+  .photo-set {
+    padding: 4px 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--panel-2);
   }
   .photo-actions {
     display: flex;
