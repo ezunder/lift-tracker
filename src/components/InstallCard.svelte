@@ -26,7 +26,7 @@
   {:else}
     <h2>Install the app</h2>
     {#if link}
-      <p class="muted">Your friend’s exercises, pictures and routines will be waiting when you open it. It’s free, with no account or app store.</p>
+      <p class="muted">Your friend’s exercises, pictures and routines {phone === 'iphone' ? 'come with it' : 'will be waiting when you open it'}. It’s free, with no account or app store.</p>
     {:else}
       <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
     {/if}
@@ -48,22 +48,23 @@
         <p>Then open <b>Lift Tracker</b> from your home screen.</p>
       {/if}
     {:else if phone === 'iphone'}
-      {#if setup.code}
-        {@const code = showCode(setup.code)}
-        <div class="code">
-          <p><b>Copy this code first</b>, in case the app asks for it. If it doesn’t show “Get everything”, tap <b>Setup code from a friend</b> there and paste it. Already have the app? It’s in <b>Settings › Data</b>.</p>
-          <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
-        </div>
-      {/if}
+      {@const code = setup.code ? showCode(setup.code) : null}
       <ol>
+        {#if code}
+          <li>
+            Copy this code:
+            <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
+          </li>
+        {/if}
         <li>
           Tap the <b>Share</b> button
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" /></svg>. You may need to tap <b>⋯</b> first.
         </li>
         <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
         <li>Tap <b>Add</b>.</li>
+        <li>Open <b>Lift Tracker</b> from your home screen{#if code}&#32;and tap <b>Get everything</b>. It uses the code you copied{/if}.</li>
       </ol>
-      <p>Then open <b>Lift Tracker</b> from your home screen.</p>
+      {#if code}<p class="muted already">Already have the app? Paste the code there, in <b>Settings › Data</b>.</p>{/if}
     {:else}
       <p>This app is made for phones. Open this page on yours:</p>
       <p class="address big">{address}</p>
@@ -126,17 +127,11 @@
   .copy {
     margin-bottom: 16px;
   }
-  .code {
-    margin: 0 0 20px;
-    padding: 14px 0;
-    border: solid var(--line);
-    border-width: 1px 0;
+  .already {
     font-size: 0.92rem;
   }
-  .code p {
-    margin-bottom: 8px;
-  }
   .code-row {
+    margin-top: 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;

@@ -1,8 +1,12 @@
 <script lang="ts">
   // Gets a friend's exercises, pictures and routines with the code from their setup link. Asks for the code if there isn't one.
+  import { phone } from '../lib/install.svelte.ts';
   import { forgetCode, getEverything, readCode, type SetupResult } from '../lib/setup.svelte.ts';
 
   let { code = null, started = $bindable(false), onDone }: { code?: string | null; /** Downloading, or done: not the time for other choices. */ started?: boolean; /** After "Continue". */ onDone: () => void } = $props();
+
+  /** Shown with the box for the code. The phone may ask before it lets the app read what was copied. */
+  const PASTE_HINT = phone === 'iphone' ? 'If the iPhone asks, tap Paste. ' : '';
 
   let typed = $state('');
   let busy = $state(false);
@@ -27,6 +31,13 @@
   async function get() {
     if (busy) return;
     error = '';
+    if (ask && !typed.trim()) {
+      // Nothing typed: use what was copied, if that's a code.
+      const copied = await navigator.clipboard?.readText?.().catch(() => '');
+      if (busy) return;
+      if (copied && readCode(copied)) typed = copied.trim();
+      else return void (error = 'Copy the link or code your friend sent you, then paste it in the box above.');
+    }
     const use = ask ? readCode(typed) : code;
     if (!use) {
       error = 'That isn’t a full code. Paste the whole link, or the 16 letters and numbers.';
@@ -63,12 +74,12 @@
   {#if ask}
     <input class="input" bind:value={typed} aria-label="Link or code" placeholder="Paste the link or code" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled={busy} />
   {/if}
-  <button class="btn btn-primary btn-wide get" onclick={get} disabled={busy || (ask && !typed.trim())}>
+  <button class="btn btn-primary btn-wide get" onclick={get} disabled={busy}>
     {busy ? (part < 1 ? `Downloading… ${Math.round(part * 100)}%` : 'Adding…') : 'Get everything'}
   </button>
   {#if busy}<div class="bar" aria-hidden="true"><div style:width="{part * 100}%"></div></div>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : 'About 10 MB. It only adds what this phone doesn’t have yet.'}</p>
+  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : `${ask ? PASTE_HINT : ''}About 10 MB. It only adds what this phone doesn’t have yet.`}</p>
 {/if}
 
 <style>

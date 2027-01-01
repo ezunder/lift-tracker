@@ -80,8 +80,8 @@ addEventListener('hashchange', () => {
   if (location.hash.includes('setup=') && readCode(location.hash)) location.reload();
 });
 
-// An installed iPhone app gets nothing from Safari except the address it opens at. To make that this page's
-// address, code and all, index.html leaves out the app's manifest there: see setupLinkOnIphone in vite.config.ts.
+// An installed iPhone app gets nothing from Safari, and real iPhones drop the code from the address it opens at,
+// with or without a manifest. So there the code is copied on the install page and pasted on the Welcome screen.
 
 async function download(onProgress: (part: number) => void): Promise<Uint8Array<ArrayBuffer>> {
   const offline = () => new Error("The exercises couldn't be downloaded. Check your internet connection and try again.");

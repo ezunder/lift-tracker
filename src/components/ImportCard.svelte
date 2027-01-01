@@ -150,24 +150,29 @@
     <h2>Welcome!</h2>
     <p class="muted">Keep track of your workouts on this phone.</p>
     {#if phone === 'iphone'}
-      <!-- The iPhone may not have passed on the code from a setup link. -->
+      <!-- An iPhone doesn't pass on the code from a setup link, so it's pasted right here. -->
+      {#if !started}<DiagramChoice pictures />{/if}
       <div class="friend">
-        <p><b>Did a friend send you a link?</b> Paste it here to get their exercises, pictures and routines.</p>
-        <button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>
+        {#if !started}<p><b>Did a friend send you a link?</b> Paste the link or its code to get their exercises, pictures and routines.</p>{/if}
+        <FriendSetup bind:started onDone={gotEverything} />
+      </div>
+    {:else}
+      <DiagramChoice />
+    {/if}
+    {#if !started}
+      {#if phone === 'iphone'}<h3>No link?</h3>{/if}
+      <button class="btn btn-wide start" class:btn-primary={phone !== 'iphone'} onclick={start} disabled={busy}>Start with basic exercises</button>
+      <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
+      <div class="files">
+        <h3>Already have a {phone === 'iphone' ? '' : 'code or '}file?</h3>
+        {#if phone !== 'iphone'}<button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>{/if}
+        <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercise file from a friend</button>
+        <button class="btn btn-wide" onclick={restore} disabled={busy}>Backup from another phone</button>
+        <button class="btn btn-wide" onclick={openExcel} disabled={busy}>Excel spreadsheet</button>
       </div>
     {/if}
-    <DiagramChoice />
-    <button class="btn btn-primary btn-wide start" onclick={start} disabled={busy}>Start with basic exercises</button>
-    <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
-    <div class="files">
-      <h3>Already have a {phone === 'iphone' ? '' : 'code or '}file?</h3>
-      {#if phone !== 'iphone'}<button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>{/if}
-      <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercise file from a friend</button>
-      <button class="btn btn-wide" onclick={restore} disabled={busy}>Backup from another phone</button>
-      <button class="btn btn-wide" onclick={openExcel} disabled={busy}>Excel spreadsheet</button>
-    </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <p class="muted small">New here? Tap Help above.</p>
+    {#if !started}<p class="muted small">New here? Tap Help above.</p>{/if}
   {/if}
 </div>
 
