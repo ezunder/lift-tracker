@@ -6,6 +6,9 @@
   import type { BodyType } from '../lib/bodyShapes.ts';
   import BodyDiagram from './BodyDiagram.svelte';
 
+  /** With a setup link, whose exercises come with pictures of both. */
+  let { pictures = false }: { pictures?: boolean } = $props();
+
   /** Nothing is marked until they have picked one. */
   let picked = $state(false);
   onMount(async () => (picked = (await getKV('bodyType')) != null));
@@ -17,7 +20,7 @@
 </script>
 
 <fieldset>
-  <legend>Which muscle diagram do you prefer?</legend>
+  <legend>{pictures ? 'Which diagrams and pictures do you prefer?' : 'Which muscle diagram do you prefer?'}</legend>
   <div class="choices">
     {#each BODY_TYPES as t (t.id)}
       {@const on = picked && prefs.bodyType === t.id}

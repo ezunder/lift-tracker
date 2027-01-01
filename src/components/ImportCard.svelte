@@ -131,7 +131,7 @@
   {:else if setup.code}
     <h2>Welcome!</h2>
     {#if !started}<p class="muted">Your friend’s exercises, pictures and routines are ready for you.</p>
-      <DiagramChoice />{/if}
+      <DiagramChoice pictures />{/if}
     <FriendSetup code={setup.code} bind:started onDone={gotEverything} />
     {#if !started}<button class="other" onclick={otherWays}>Start another way</button>{/if}
   {:else if excel}
