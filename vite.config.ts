@@ -1,8 +1,33 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
+/**
+ * On an iPhone, the installed app opens at the address in the manifest, which would lose the code in a friend's
+ * setup link. Without a manifest it opens at the page's own address, so for a setup link this takes the manifest
+ * out as soon as it's read, before Safari can use it. The name and icon come from other tags in index.html.
+ */
+const setupLinkOnIphone = (): Plugin => ({
+  name: 'setup-link-on-iphone',
+  enforce: 'post',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      const link = /<link rel="manifest"[^>]*>/;
+      if (!link.test(html)) throw new Error('index.html has no manifest link');
+      const script = `<script>
+      if (location.hash.includes('setup=') && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) {
+        document.querySelector('link[rel="manifest"]').remove();
+        document.head.insertAdjacentHTML('beforeend', '<meta name="apple-mobile-web-app-capable" content="yes" />');
+      }
+    </script>`;
+      return html.replace(link, (tag) => tag + script);
+    },
+  },
+});
+
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the app from https://<user>.github.io/lift-tracker/
   base: command === 'build' || isPreview ? '/lift-tracker/' : '/',
@@ -43,5 +68,6 @@ export default defineConfig(({ command, isPreview }) => ({
         ],
       },
     }),
+    setupLinkOnIphone(),
   ],
 }));

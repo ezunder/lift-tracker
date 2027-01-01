@@ -80,35 +80,8 @@ addEventListener('hashchange', () => {
   if (location.hash.includes('setup=') && readCode(location.hash)) location.reload();
 });
 
-/**
- * An installed iPhone app gets nothing from Safari except the address it opens at. The app's manifest sets
- * that to the plain address, so for a setup link this puts in one that keeps the code.
- */
-async function keepCodeOnIphone(): Promise<void> {
-  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-  // If the new manifest can't be read, the iPhone uses the page's own address, code and all, and these.
-  for (const name of ['apple-mobile-web-app-capable', 'mobile-web-app-capable']) {
-    const meta = document.createElement('meta');
-    meta.name = name;
-    meta.content = 'yes';
-    document.head.append(meta);
-  }
-  if (!link) return;
-  const from = link.href;
-  link.remove();
-  try {
-    const m = await (await fetch(from)).json();
-    const full = (path: string) => new URL(path, from).href;
-    const own = { ...m, start_url: location.href, scope: full(m.scope ?? './'), id: full(m.id ?? './'), icons: m.icons.map((i: { src: string }) => ({ ...i, src: full(i.src) })) };
-    const mine = document.createElement('link');
-    mine.rel = 'manifest';
-    mine.href = `data:application/manifest+json,${encodeURIComponent(JSON.stringify(own))}`;
-    document.head.append(mine);
-  } catch {
-    // See above.
-  }
-}
-if (phone === 'iphone' && !standalone && location.hash.includes('setup=') && setup.code) void keepCodeOnIphone();
+// An installed iPhone app gets nothing from Safari except the address it opens at. To make that this page's
+// address, code and all, index.html leaves out the app's manifest there: see setupLinkOnIphone in vite.config.ts.
 
 async function download(onProgress: (part: number) => void): Promise<Uint8Array<ArrayBuffer>> {
   const offline = () => new Error("The exercises couldn't be downloaded. Check your internet connection and try again.");

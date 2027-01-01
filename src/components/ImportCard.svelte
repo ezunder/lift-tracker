@@ -6,6 +6,7 @@
   import { applyMerge, planMerge } from '../lib/importMerge.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { forgetCode, setup } from '../lib/setup.svelte.ts';
+  import { phone } from '../lib/install.svelte.ts';
   import DiagramChoice from './DiagramChoice.svelte';
   import FriendSetup from './FriendSetup.svelte';
 
@@ -148,12 +149,19 @@
   {:else}
     <h2>Welcome!</h2>
     <p class="muted">Keep track of your workouts on this phone.</p>
+    {#if phone === 'iphone'}
+      <!-- The iPhone may not have passed on the code from a setup link. -->
+      <div class="friend">
+        <p><b>Did a friend send you a link?</b> Paste it here to get their exercises, pictures and routines.</p>
+        <button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>
+      </div>
+    {/if}
     <DiagramChoice />
     <button class="btn btn-primary btn-wide start" onclick={start} disabled={busy}>Start with basic exercises</button>
     <p class="muted small">6 exercises and a Full Body routine. You can change or delete them later.</p>
     <div class="files">
-      <h3>Already have a code or file?</h3>
-      <button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>
+      <h3>Already have a {phone === 'iphone' ? '' : 'code or '}file?</h3>
+      {#if phone !== 'iphone'}<button class="btn btn-wide" onclick={openCode} disabled={busy}>Setup code from a friend</button>{/if}
       <button class="btn btn-wide" onclick={openShared} disabled={busy}>Exercise file from a friend</button>
       <button class="btn btn-wide" onclick={restore} disabled={busy}>Backup from another phone</button>
       <button class="btn btn-wide" onclick={openExcel} disabled={busy}>Excel spreadsheet</button>
@@ -164,6 +172,16 @@
 </div>
 
 <style>
+  .friend {
+    margin: 0 0 16px;
+    padding: 12px;
+    border: 1px solid var(--info-line);
+    border-radius: 10px;
+    background: var(--info-bg);
+  }
+  .friend p {
+    margin: 0 0 10px;
+  }
   .card {
     background: var(--panel);
     border: 1px solid var(--line);

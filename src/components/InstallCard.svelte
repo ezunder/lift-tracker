@@ -48,6 +48,13 @@
         <p>Then open <b>Lift Tracker</b> from your home screen.</p>
       {/if}
     {:else if phone === 'iphone'}
+      {#if setup.code}
+        {@const code = showCode(setup.code)}
+        <div class="code">
+          <p><b>Copy this code first</b>, in case the app asks for it. If it doesn’t show “Get everything”, tap <b>Setup code from a friend</b> there and paste it. Already have the app? It’s in <b>Settings › Data</b>.</p>
+          <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
+        </div>
+      {/if}
       <ol>
         <li>
           Tap the <b>Share</b> button
@@ -57,13 +64,6 @@
         <li>Tap <b>Add</b>.</li>
       </ol>
       <p>Then open <b>Lift Tracker</b> from your home screen.</p>
-      {#if setup.code}
-        {@const code = showCode(setup.code)}
-        <div class="code">
-          <p><b>Already have the app, or don’t see the exercises in it?</b> Copy this code. In the app, tap <b>Setup code from a friend</b>, or find it in <b>Settings › Data</b>.</p>
-          <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
-        </div>
-      {/if}
     {:else}
       <p>This app is made for phones. Open this page on yours:</p>
       <p class="address big">{address}</p>
@@ -127,9 +127,10 @@
     margin-bottom: 16px;
   }
   .code {
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
+    margin: 0 0 20px;
+    padding: 14px 0;
+    border: solid var(--line);
+    border-width: 1px 0;
     font-size: 0.92rem;
   }
   .code p {
