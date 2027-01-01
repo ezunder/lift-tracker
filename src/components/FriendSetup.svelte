@@ -79,7 +79,7 @@
   </button>
   {#if busy}<div class="bar" aria-hidden="true"><div style:width="{part * 100}%"></div></div>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : `${ask ? PASTE_HINT : ''}About 10 MB. It only adds what this phone doesn’t have yet.`}</p>
+  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : `${ask ? PASTE_HINT : ''}About 11 MB. It only adds what this phone doesn’t have yet.`}</p>
 {/if}
 
 <style>
