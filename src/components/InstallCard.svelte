@@ -28,7 +28,7 @@
     <p>Close this page, then open <b>Lift Tracker</b> from your home screen. It can take a minute to appear.</p>
   {:else}
     <h2>Install the app</h2>
-    <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
+    <p class="muted">Keep track of your workouts on this phone.</p>
 
     {#if openIn}
       <p class="first">First, open this page in <b>{openIn}</b>: <span class="address">{address}</span></p>

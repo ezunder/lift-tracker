@@ -1,10 +1,13 @@
 <script lang="ts">
   // Gets a friend's exercises, pictures and routines with the code from their setup link. Asks for the code if there isn't one.
   import { phone } from '../lib/install.svelte.ts';
+  import info from '../lib/setupInfo.json';
   import { forgetCode, getEverything, readCode, type SetupResult } from '../lib/setup.svelte.ts';
 
   let { code = null, started = $bindable(false), failed = $bindable(false), onDone }: { code?: string | null; /** Downloading, or done: not the time for other choices. */ started?: boolean; /** The code didn't work. */ failed?: boolean; /** After "Continue". */ onDone: () => void } = $props();
 
+  /** What the download holds: the numbers are written along with setup.bin. */
+  const CONTENTS = `${info.exercises} exercises, ${info.pictures} pictures and ${info.routines} routines (${info.mb} MB)`;
   /** Shown with the box for the code. The phone may ask before it lets the app read what was copied. */
   const PASTE_HINT = phone === 'iphone' ? 'If the iPhone asks, tap Paste. ' : '';
 
@@ -74,11 +77,11 @@
     <input class="input" bind:value={typed} aria-label="Link or code" placeholder="Paste the link or code" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled={busy} />
   {/if}
   <button class="btn btn-primary btn-wide get" onclick={get} disabled={busy}>
-    {busy ? (part < 1 ? `Downloading… ${Math.round(part * 100)}%` : 'Adding…') : 'Download everything, including copyrighted material'}
+    {busy ? (part < 1 ? `Downloading… ${Math.round(part * 100)}%` : 'Adding…') : 'Download Everything'}
   </button>
   {#if busy}<div class="bar" aria-hidden="true"><div style:width="{part * 100}%"></div></div>{/if}
   {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : `${ask ? PASTE_HINT : ''}About 11 MB. It only adds what this phone doesn’t have yet.`}</p>
+  <p class="muted small">{busy ? 'Keep the app open until it finishes.' : `${ask ? PASTE_HINT : ''}${CONTENTS}`}</p>
 {/if}
 
 <style>

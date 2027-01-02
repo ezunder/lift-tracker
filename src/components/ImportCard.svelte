@@ -118,8 +118,7 @@
     <button class="btn btn-primary btn-wide" onclick={onImported}>Continue</button>
   {:else if setup.code}
     <h2>Welcome!</h2>
-    {#if !started}<p class="muted">Your friend’s exercises, pictures and routines are ready for you.</p>
-      <DiagramChoice pictures />{/if}
+    {#if !started}<DiagramChoice />{/if}
     <FriendSetup code={setup.code} bind:started bind:failed onDone={gotEverything} />
     {#if failed}<button class="other" onclick={otherWays}>Start another way</button>{/if}
   {:else if excel}

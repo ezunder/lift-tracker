@@ -35,7 +35,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Then open <b>Lift Tracker</b> from your home screen.</p>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
-<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If you installed from a friend’s setup link, you’ll see <b>Download everything</b> instead, for their exercises, pictures and routines. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If you installed from a friend’s setup link, you’ll see <b>Download Everything</b> instead, for their exercises, pictures and routines. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
 <p><b>3. Make your own routines.</b> Tap <b>Browse Routines</b>, then <b>+ New</b>. Give it a name, such as Back and Biceps or Leg Day, add exercises in the order you want, and tap <b>Save</b>. To start it, tap it on the home screen.</p>
 <p>Prefer not to use routines? You can also do exercises one at a time. See <button type="button" data-question="log">How do I log a workout?</button></p>`,
       },
@@ -161,7 +161,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <p>In <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</p>
 <p><b>To delete one,</b> tap <b>Edit</b>, then <b>Delete exercise</b> at the bottom. If you’ve logged it before, you’ll see <b>Hide exercise</b> instead, so your history isn’t lost. To bring it back, tick <b>Show hidden</b> in <b>Browse Exercises</b> (it includes a number, such as “Show 3 hidden”), then edit it and tap <b>Unhide exercise</b>.</p>
 <h4>2. Get them from a friend</h4>
-<p><b>With a setup link:</b> if you don’t have the app yet, open the link and install from there. If you do, copy the link, and in <b>Settings › Data</b>, under <b>Setup code</b>, paste it and tap <b>Download everything</b>. This only adds what your phone doesn’t have yet.</p>
+<p><b>With a setup link:</b> if you don’t have the app yet, open the link and install from there. If you do, copy the link, and in <b>Settings › Data</b>, under <b>Setup code</b>, paste it and tap <b>Download Everything</b>. This only adds what your phone doesn’t have yet.</p>
 <p><b>With a file:</b> in <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
 <h4>3. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
@@ -178,13 +178,13 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
       {
         id: 'pictures',
         question: `Where do exercise pictures come from?`,
-        answer: `<p>Many good exercise pictures are copyrighted, and everything stored with this app on GitHub is public. So only the six basic exercises come with pictures, and you add the rest yourself.</p><ul>
+        answer: `<p>The six basic exercises come with pictures, and so do exercises from a friend’s setup link. You can add your own to any exercise.</p><ul>
 <li><b>One exercise:</b> choose it in <b>Browse Exercises</b>, tap <b>View Details</b>, then <b>Edit</b>, then <b>+ Add photos</b>.</li>
 <li><b>Many at once:</b> open a picture pack, a single file full of pictures, in <b>Settings › Appearance</b>.</li></ul>
 <p>Some exercises have both a male and a female picture. <b>Settings › Appearance › Male or female</b> chooses which one you see. Photos you add yourself always show.</p>
 <h4>Save your pictures to a file</h4>
 <p>In <b>Settings › Appearance</b>, under <b>Picture packs</b>, tap <b>Save a pack</b>. This puts all your exercise and end-of-workout pictures in one file, so you can keep a copy or open it on another phone. Do this after adding pictures, because the regular backup file doesn’t include them.</p>
-<p>Your pictures stay on your phone unless you save or share them. If you use copyrighted ones, keep them, and any packs you make from them, for your own use.</p>
+<p>Your pictures stay on your phone unless you save or share them.</p>
 <h4>Credits for the basic exercises</h4><ul>
 <li><a href="https://commons.wikimedia.org/wiki/File:Dumbbell-bench-press-1.png" target="_blank" rel="noopener noreferrer">Bench Press</a>, <a href="https://commons.wikimedia.org/wiki/File:Dumbbell-lateral-raises-2.png" target="_blank" rel="noopener noreferrer">Lateral Raise</a>, <a href="https://commons.wikimedia.org/wiki/File:Biceps_curl_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Standing Curl</a>, <a href="https://commons.wikimedia.org/wiki/File:Triceps_kickback_with_dumbbell_1.svg" target="_blank" rel="noopener noreferrer">Tricep Kickback</a> and <a href="https://commons.wikimedia.org/wiki/File:Squat_to_bench_with_dumbbells_1.svg" target="_blank" rel="noopener noreferrer">Squat</a>: drawings by Everkinetic, from Wikimedia Commons, trimmed and put side by side. In Standing Curl, the dumbbells and the lowered hands were also redrawn. License: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.</li>
 <li><a href="https://commons.wikimedia.org/wiki/File:Woman_performing_plank_exercise_at_home_gym.jpg" target="_blank" rel="noopener noreferrer">Plank</a>: photo by Shixart1985, from Wikimedia Commons, made smaller. License: <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>.</li></ul>`,
@@ -234,7 +234,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <h4>iPhone: there’s no Add to Home Screen</h4><ul>
 <li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
 <li>In the Share menu, tap <b>View More</b> if you see it, then scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
-<h4>iPhone: a friend’s setup link doesn’t offer Download everything</h4>
+<h4>iPhone: a friend’s setup link doesn’t offer Download Everything</h4>
 <p>Open the link in a normal Safari tab, not a Private one, and add it to your home screen from there. This needs iOS 17.2 or later. Or copy the link, and paste it in the app in <b>Settings › Data</b>, under <b>Setup code</b>.</p>
 <h4>Still stuck?</h4>
 <p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
@@ -378,7 +378,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>Ask what’s causing it.</b> Have the tool explain the problem and its plan before it changes anything.</li>
 <li><b>Try the fix on your computer.</b> If it’s still not right, describe what you see and go again.</li>
 <li><b>Save a backup</b> before you update your phone, in case something goes wrong.</li></ul>
-<p class="tip">Your version is a separate app with its own data. To bring your workouts over, save a backup in this one and restore it in yours. Never put backups, personal data or copyrighted pictures in your GitHub copy, because it’s public.</p>`,
+<p class="tip">Your version is a separate app with its own data. To bring your workouts over, save a backup in this one and restore it in yours. Never put backups, personal data or private pictures in your GitHub copy, because it’s public.</p>`,
       },
     ],
   },
