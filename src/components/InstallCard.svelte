@@ -3,6 +3,12 @@
   import { install, installNow, openIn, phone, shareMenu, useInBrowser } from '../lib/install.svelte.ts';
 
   import { setup, setupLink } from '../lib/setup.svelte.ts';
+  import { applyUpdate, update } from '../lib/update.svelte.ts';
+
+  // Nothing is in use yet, so a new version needn't wait to be tapped.
+  $effect(() => {
+    if (update.ready && !install.done) void applyUpdate();
+  });
 
   // The page is the same with a friend's setup link. Only the address keeps its code, for opening it somewhere else.
   const link = $derived(setup.code ? setupLink(setup.code) : location.origin + location.pathname);

@@ -72,9 +72,16 @@ function codeAtStart(): string | null {
   }
   // In a browser, the address alone decides which way to start, whatever was opened there before.
   cookie(linked);
-  const waiting = linked && stored(session, DONE_KEY) !== linked ? linked : null;
-  stored(local, WAITING_KEY, waiting);
-  return waiting;
+  if (linked) {
+    const waiting = stored(session, DONE_KEY) !== linked ? linked : null;
+    stored(local, WAITING_KEY, waiting);
+    return waiting;
+  }
+  // An installed Android app reads what's waiting here, and a browser may load the plain address by itself while
+  // installing. So it's dropped only once someone uses this page, or installs from it.
+  const drop = () => stored(local, WAITING_KEY, null);
+  for (const type of ['pointerdown', 'appinstalled']) addEventListener(type, drop, { once: true });
+  return null;
 }
 
 export const setup = $state<{ code: string | null }>({ code: codeAtStart() });
