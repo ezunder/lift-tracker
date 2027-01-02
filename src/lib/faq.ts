@@ -34,7 +34,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         question: `How do I get started?`,
         answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
 <li><b>iPhone:</b> open the app’s web page in Safari, tap <svg class="lines" viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M3.5 6.4h17M3.5 12h17M3.5 17.6h11.3"/></svg> at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>. Older iPhones have <b>⋯</b> or the Share button instead.</li>
-<li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
+<li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <svg class="lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.2H5a2 2 0 0 0-2 2V15a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.2M7.5 20h9M17.4 3.4v7.4M13.7 7.3l3.7 3.6 3.7-3.6"/></svg> <b>Install and create shortcut</b>, then <b>Install</b>. Some phones say <b>Add to Home screen</b> or <b>Install app</b> instead.</li></ul>
 <p>Then open <b>Lift Tracker</b> from your home screen.</p>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
 <p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If you installed from a friend’s setup link, you’ll see <b>Download Everything</b> instead, for their exercises, pictures and routines. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
@@ -233,6 +233,8 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>Update Chrome and restart your phone,</b> then try again.</li>
 <li><b>Last resort: clear Chrome’s storage.</b> In your phone’s settings, go to <b>Apps › Chrome › Storage</b> and clear its data. This has fixed Chrome when it wouldn’t install any web app.</li></ol>
 <p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
+<h4>Android: installing it again</h4>
+<p>Removing the app leaves your exercises and workouts in the browser you installed it from, so they come back when you install it again. To start over instead, go to <b>Settings › Site settings › All sites</b> in Chrome, tap the app’s address, and delete its data. That erases your workouts for good, so save a backup first.</p>
 <h4>iPhone: there’s no Add to Home Screen</h4><ul>
 <li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
 <li>In the Share menu, tap <b>View More</b> if you see it, then scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>

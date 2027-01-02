@@ -6,6 +6,7 @@ import { db } from './db.ts';
 import { blankExercise, parseExerciseUpdate, type ExerciseChange, type ExerciseUpdate } from './exerciseUpdate.ts';
 import { standalone } from './install.svelte.ts';
 import { setOf } from './photoSets.ts';
+import info from './setupInfo.json';
 import { addNewVictory } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
 
@@ -32,6 +33,8 @@ const COOKIE = 'setupCode';
 const DONE_KEY = 'setupDone';
 /** In a browser: the code this tab was opened with. */
 const SEEN_KEY = 'setupSeen';
+/** Which version of the file was added to this phone. */
+const GOT_KEY = 'setupGot';
 
 function stored(store: () => Storage, key: string, value?: string | null): string | null {
   try {
@@ -93,6 +96,9 @@ function codeAtStart(): string | null {
 }
 
 export const setup = $state<{ code: string | null }>({ code: codeAtStart() });
+
+/** This phone has what the file holds now. Once a new one is published, the link offers that. */
+export const hasEverything = () => stored(local, GOT_KEY) === info.id;
 
 /** Used, or turned down: don't offer it again. */
 export function forgetCode(): void {
@@ -180,5 +186,7 @@ export async function getEverything(code: string, onProgress: (part: number) => 
   const file = parseExerciseUpdate(text) as SetupFile;
   file.routines ??= [];
   await autoBackup('Before adding exercises from a friend');
-  return addMissing(file);
+  const result = await addMissing(file);
+  stored(local, GOT_KEY, info.id);
+  return result;
 }

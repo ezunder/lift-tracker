@@ -8,11 +8,31 @@ interface InstallPrompt extends Event {
 }
 
 const SKIP_KEY = 'useInBrowser';
+/** On Android, the app and its browser share this, and it stays when the app is removed, as the exercises do. */
+const INSTALLED_KEY = 'installed';
 const ua = navigator.userAgent;
 
 export const standalone =
   matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+function markInstalled(): void {
+  try {
+    localStorage.setItem(INSTALLED_KEY, 'yes');
+  } catch {
+    // Private browsing.
+  }
+}
+
+function installedBefore(): boolean {
+  try {
+    return localStorage.getItem(INSTALLED_KEY) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+if (standalone) markInstalled();
 
 function skipped(): boolean {
   try {
@@ -44,6 +64,8 @@ export const shareMenu: 'lines' | 'dots' | null = /CriOS|FxiOS|EdgiOS/.test(ua) 
 export const install = $state({
   /** Ask to install before anything else. */
   ask: !standalone && !skipped(),
+  /** It has been installed from this browser. It may still be, or it was removed and its exercises are still here. */
+  before: phone !== null && !standalone && installedBefore(),
   /** The browser can install it with one tap. */
   oneTap: false,
   done: false,
@@ -60,6 +82,7 @@ addEventListener('beforeinstallprompt', (e) => {
 
 addEventListener('appinstalled', () => {
   install.done = true;
+  markInstalled();
 });
 
 export async function installNow(): Promise<void> {

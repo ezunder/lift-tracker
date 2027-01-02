@@ -6,7 +6,7 @@
   import BackupReminder from './BackupReminder.svelte';
   import UpdateNote from './UpdateNote.svelte';
   import { install } from '../lib/install.svelte.ts';
-  import { forgetCode, setup } from '../lib/setup.svelte.ts';
+  import { forgetCode, hasEverything, setup } from '../lib/setup.svelte.ts';
   import FriendSetup from './FriendSetup.svelte';
   import ImportCard from './ImportCard.svelte';
   import InstallCard from './InstallCard.svelte';
@@ -47,8 +47,14 @@
 
   /** The friend's exercises are downloading, or added and waiting for "Continue". */
   let friendStarted = $state(false);
-  /** Only for a new user: anyone with exercises here already uses it in the browser. */
-  const askInstall = $derived(exercises.length === 0 && install.ask);
+  /** Anyone with exercises here already uses it in the browser, unless they're from an app that was installed before. */
+  const askInstall = $derived(install.ask && (exercises.length === 0 || install.before));
+  // Opening a friend's link again, to install the app a second time: there's nothing left to download.
+  $effect(() => {
+    if (!setup.code || askInstall || exercises.length === 0 || !hasEverything()) return;
+    forgetCode();
+    setup.code = null;
+  });
   /** The routine, the one exercise, or how many exercises there are. */
   const resumeTitle = $derived.by(() => {
     if (!draft) return '';
@@ -138,7 +144,7 @@
   </header>
 
   {#if askInstall}
-    <InstallCard />
+    <InstallCard again={exercises.length > 0} />
   {:else if exercises.length === 0}
     <ImportCard {onImported} />
   {:else}

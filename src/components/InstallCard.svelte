@@ -1,14 +1,16 @@
 <script lang="ts">
   // What a new user sees in a browser: how to install the app, before anything else.
-  import { install, installNow, openIn, phone, shareMenu, useInBrowser } from '../lib/install.svelte.ts';
-
+  import { install, installNow, openIn, phone, samsungInternet, shareMenu, useInBrowser } from '../lib/install.svelte.ts';
   import { setup, setupLink } from '../lib/setup.svelte.ts';
   import { applyUpdate, update } from '../lib/update.svelte.ts';
+
+  /** There are exercises here from an earlier install. */
+  let { again = false }: { again?: boolean } = $props();
 
   // Nothing is in use yet, so a new version needn't wait to be tapped. But a tab left open behind the
   // installed app must not change the app.
   $effect(() => {
-    if (update.ready && !install.done && document.visibilityState === 'visible') void applyUpdate();
+    if (update.ready && !again && !install.done && document.visibilityState === 'visible') void applyUpdate();
   });
 
   // The page is the same with a friend's setup link. Only the address keeps its code, for opening it somewhere else.
@@ -35,7 +37,12 @@
     <p>Close this page, then open <b>Lift Tracker</b> from your home screen. It can take a minute to appear.</p>
   {:else}
     <h2>Install the app</h2>
-    <p class="muted">Keep track of your workouts on this phone.</p>
+    {#if again}
+      <p>Your exercises and workouts are still on this phone. They’ll be in the app when you open it.</p>
+      <p class="muted">Already installed? Open <b>Lift Tracker</b> from your home screen instead.</p>
+    {:else}
+      <p class="muted">Keep track of your workouts on this phone.</p>
+    {/if}
 
     {#if openIn}
       <p class="first">First, open this page in <b>{openIn}</b>: <span class="address">{address}</span></p>
@@ -47,9 +54,18 @@
         <button class="btn btn-primary btn-wide now" onclick={installNow}>Install</button>
       {:else}
         <ol>
-          <li>Tap the <b>⋮</b> menu in your browser.</li>
-          <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
-          <li>Tap <b>Install</b>.</li>
+          {#if samsungInternet}
+            <li>Tap the menu in your browser.</li>
+            <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
+            <li>Tap <b>Install</b>.</li>
+          {:else}
+            <li>Tap the <b>⋮</b> menu in your browser.</li>
+            <li>
+              Tap <svg class="lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.2H5a2 2 0 0 0-2 2V15a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1.2M7.5 20h9M17.4 3.4v7.4M13.7 7.3l3.7 3.6 3.7-3.6" /></svg> <b>Install and create shortcut</b>.
+              <div class="muted note">Some phones say <b>Add to Home screen</b> or <b>Install app</b>.</div>
+            </li>
+            <li>Tap <b>Install</b>, not Create shortcut.</li>
+          {/if}
         </ol>
         <p>Then open <b>Lift Tracker</b> from your home screen.</p>
       {/if}
@@ -114,7 +130,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  /* In the text color, as the iPhone shows it. */
+  /* In the text color, as the phone shows it. */
   .lines {
     width: 1.4em;
     height: 1.4em;

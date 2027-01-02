@@ -13,8 +13,8 @@ Then add it to your home screen:
 **Android (Chrome)**
 
 1. Tap the **⋮** menu.
-2. Tap **Add to Home screen** or **Install app**. The wording varies a little between phones.
-3. Tap **Install**.
+2. Tap **Install and create shortcut**. Some phones say **Add to Home screen** or **Install app** instead.
+3. Tap **Install**, not Create shortcut.
 
 **iPhone (Safari)**
 
