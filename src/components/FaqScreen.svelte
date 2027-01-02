@@ -1,5 +1,6 @@
 <script lang="ts">
   import { FAQ } from '../lib/faq.ts';
+  import { samsungInternet } from '../lib/install.svelte.ts';
   import ScreenHeader from './ScreenHeader.svelte';
 
   /** A link inside an answer opens another question, or goes to the heading of a group of them. */
@@ -20,7 +21,7 @@
     <h2 id="faq-{group.id}" tabindex="-1">{group.title}</h2>
     {#if group.intro}<p class="muted intro">{group.intro}</p>{/if}
     <div class="group">
-      {#each group.questions as q (q.id)}
+      {#each group.questions.filter((q) => !q.samsungOnly || samsungInternet) as q (q.id)}
         <details id="faq-{q.id}">
           <summary><span class="grow">{q.question}</span><span class="arrow" aria-hidden="true">▾</span></summary>
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the buttons inside handle keys) -->

@@ -3,6 +3,8 @@ export interface Question {
   question: string;
   /** HTML written here, never user text. A button with data-question goes to another question, or a group of them. */
   answer: string;
+  /** Only for people using the Samsung Internet browser. */
+  samsungOnly?: boolean;
 }
 
 export const FAQ: { id: string; title: string; intro?: string; questions: Question[] }[] = [
@@ -256,6 +258,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
       },
       {
         id: 'samsung-colors',
+        samsungOnly: true,
         question: `Why are the colors wrong on my Samsung phone?`,
         answer: `<p>If you installed the app from <b>Samsung Internet</b>, that browser's own dark mode may be changing the colors. The light theme looks dark, or the dark theme looks gray instead of black.</p>
 <ol><li>Open the Samsung Internet browser.</li>
