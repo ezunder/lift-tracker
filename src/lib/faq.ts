@@ -35,7 +35,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Then open <b>Lift Tracker</b> from your home screen.</p>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
-<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If a friend sent you a setup link, tap <b>Download everything</b> for their exercises, pictures and routines. On an iPhone, copy the link first, and the app pastes it for you. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
+<p><b>2. Add your exercises.</b> Tap <b>Start with basic exercises</b> for six exercises and a Full Body routine, all ready to use. If you installed from a friend’s setup link, you’ll see <b>Download everything</b> instead, for their exercises, pictures and routines. Or open a file: exercises from a friend, a backup from another phone, or an Excel spreadsheet. Later, add your own in <b>Browse Exercises</b>. See <button type="button" data-question="exercises">How do I add or change exercises?</button></p>
 <p><b>3. Make your own routines.</b> Tap <b>Browse Routines</b>, then <b>+ New</b>. Give it a name, such as Back and Biceps or Leg Day, add exercises in the order you want, and tap <b>Save</b>. To start it, tap it on the home screen.</p>
 <p>Prefer not to use routines? You can also do exercises one at a time. See <button type="button" data-question="log">How do I log a workout?</button></p>`,
       },
@@ -161,7 +161,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <p>In <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</p>
 <p><b>To delete one,</b> tap <b>Edit</b>, then <b>Delete exercise</b> at the bottom. If you’ve logged it before, you’ll see <b>Hide exercise</b> instead, so your history isn’t lost. To bring it back, tick <b>Show hidden</b> in <b>Browse Exercises</b> (it includes a number, such as “Show 3 hidden”), then edit it and tap <b>Unhide exercise</b>.</p>
 <h4>2. Get them from a friend</h4>
-<p><b>With a setup link:</b> in <b>Settings › Data</b>, under <b>Setup code</b>, paste the link and tap <b>Download everything</b>. This only adds what your phone doesn’t have yet.</p>
+<p><b>With a setup link:</b> if you don’t have the app yet, open the link and install from there. If you do, copy the link, and in <b>Settings › Data</b>, under <b>Setup code</b>, paste it and tap <b>Download everything</b>. This only adds what your phone doesn’t have yet.</p>
 <p><b>With a file:</b> in <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
 <h4>3. Use a spreadsheet</h4>
 <ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
@@ -227,13 +227,15 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         question: `The app won’t install. What can I try?`,
         answer: `<h4>Android: you tap Install and nothing happens</h4>
 <p>Give it a minute, then look for Lift Tracker with your other apps, not just on the home screen. If it isn’t there, try these in order:</p>
-<ol><li><b>Use a different browser.</b> Open the app’s web page in Samsung Internet, for example, and install it from that browser’s menu. This is the easiest fix.</li>
+<ol><li><b>Use a different browser.</b> Open the link you were given in Samsung Internet, for example, and install it from that browser’s menu. This is the easiest fix.</li>
 <li><b>Update Chrome and restart your phone,</b> then try again.</li>
 <li><b>Last resort: clear Chrome’s storage.</b> In your phone’s settings, go to <b>Apps › Chrome › Storage</b> and clear its data. This has fixed Chrome when it wouldn’t install any web app.</li></ol>
 <p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
 <h4>iPhone: there’s no Add to Home Screen</h4><ul>
 <li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
 <li>In the Share menu, tap <b>View More</b> if you see it, then scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
+<h4>iPhone: a friend’s setup link doesn’t offer Download everything</h4>
+<p>Open the link in a normal Safari tab, not a Private one, and add it to your home screen from there. This needs iOS 17.2 or later. Or copy the link, and paste it in the app in <b>Settings › Data</b>, under <b>Setup code</b>.</p>
 <h4>Still stuck?</h4>
 <p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
       },

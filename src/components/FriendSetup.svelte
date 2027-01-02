@@ -3,7 +3,7 @@
   import { phone } from '../lib/install.svelte.ts';
   import { forgetCode, getEverything, readCode, type SetupResult } from '../lib/setup.svelte.ts';
 
-  let { code = null, started = $bindable(false), onDone }: { code?: string | null; /** Downloading, or done: not the time for other choices. */ started?: boolean; /** After "Continue". */ onDone: () => void } = $props();
+  let { code = null, started = $bindable(false), failed = $bindable(false), onDone }: { code?: string | null; /** Downloading, or done: not the time for other choices. */ started?: boolean; /** The code didn't work. */ failed?: boolean; /** After "Continue". */ onDone: () => void } = $props();
 
   /** Shown with the box for the code. The phone may ask before it lets the app read what was copied. */
   const PASTE_HINT = phone === 'iphone' ? 'If the iPhone asks, tap Paste. ' : '';
@@ -12,10 +12,9 @@
   let busy = $state(false);
   let part = $state(0);
   let error = $state('');
-  let failed = $state(false);
   let result = $state<SetupResult | null>(null);
 
-  const ask = $derived(!code || failed);
+  const ask = $derived(!code);
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const lines = $derived(
     result
@@ -51,8 +50,8 @@
     } catch (err) {
       started = false;
       error = err instanceof Error ? err.message : String(err);
-      // A code from a link that doesn't work has to be put in again; a lost connection only needs another try.
-      if (!ask && error.includes('code')) failed = true;
+      // A lost connection only needs another try.
+      if (error.includes('link didn')) failed = true;
     } finally {
       busy = false;
     }

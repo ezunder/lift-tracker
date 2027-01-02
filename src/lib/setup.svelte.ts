@@ -1,10 +1,10 @@
 // A friend's personal setup link: the app's address, then #setup= and a code. The code unlocks a file of
-// exercises, pictures and routines that is published with the app, encrypted. Browsers don't send the part
-// after # to the website, so the code stays on the phone.
+// exercises, pictures and routines that is published with the app, encrypted. Someone who starts with that link
+// sees only that, and someone who starts with the plain address sees only the other ways to begin.
 import { autoBackup, base64ToBlob } from './backup.ts';
 import { db } from './db.ts';
 import { blankExercise, parseExerciseUpdate, type ExerciseChange, type ExerciseUpdate } from './exerciseUpdate.ts';
-import { phone, standalone } from './install.svelte.ts';
+import { standalone } from './install.svelte.ts';
 import { setOf } from './photoSets.ts';
 import { addNewVictory } from './pictures.ts';
 import type { Exercise, Photo } from './types.ts';
@@ -23,6 +23,11 @@ export interface SetupResult {
 const FILE = `${import.meta.env.BASE_URL}setup.bin`;
 /** Waiting to be used. On Android, the installed app sees what the browser saved here. */
 const WAITING_KEY = 'setupCode';
+/**
+ * On an iPhone, the installed app gets nothing from Safari but a copy of its cookies, made when it's added to the
+ * home screen (iOS 17.2 or later). Real iPhones drop the code from the address, with or without a manifest.
+ */
+const COOKIE = 'setupCode';
 const DONE_KEY = 'setupDone';
 
 function stored(store: () => Storage, key: string, value?: string | null): string | null {
@@ -49,29 +54,34 @@ export function readCode(text: string): string | null {
 export const showCode = (code: string) => code.match(/.{4}/g)!.join('-');
 export const setupLink = (code: string) => `${location.origin}${location.pathname}#setup=${showCode(code)}`;
 
+function cookie(value?: string | null): string | null {
+  if (value !== undefined) document.cookie = `${COOKIE}=${value ?? ''}; path=${import.meta.env.BASE_URL}; max-age=${value ? 7 * 86400 : 0}; samesite=strict${location.protocol === 'https:' ? '; secure' : ''}`;
+  return new RegExp(`(?:^|; )${COOKIE}=([^;]+)`).exec(document.cookie)?.[1] ?? null;
+}
+
 function codeAtStart(): string | null {
   const linked = location.hash.includes('setup=') ? readCode(location.hash) : null;
-  if (linked) {
-    // An iPhone opens the installed app at the link every time, so it counts only until it has been used.
-    const used = standalone && phone === 'iphone' ? stored(local, DONE_KEY) : stored(session, DONE_KEY);
+  if (standalone) {
+    const copied = readCode(cookie() ?? '');
+    cookie(null);
     // In a browser the address keeps the code, so that installing, sharing or reloading the page does too.
-    if (standalone) history.replaceState(history.state, '', location.pathname + location.search);
-    if (used !== linked) {
-      stored(local, WAITING_KEY, linked);
-      return linked;
-    }
+    if (linked) history.replaceState(history.state, '', location.pathname + location.search);
+    const code = linked ?? copied;
+    if (code) stored(local, WAITING_KEY, code);
+    return code ?? stored(local, WAITING_KEY);
   }
-  return stored(local, WAITING_KEY);
+  // In a browser, the address alone decides which way to start, whatever was opened there before.
+  cookie(linked);
+  const waiting = linked && stored(session, DONE_KEY) !== linked ? linked : null;
+  stored(local, WAITING_KEY, waiting);
+  return waiting;
 }
 
 export const setup = $state<{ code: string | null }>({ code: codeAtStart() });
 
 /** Used, or turned down: don't offer it again. */
 export function forgetCode(): void {
-  if (setup.code) {
-    stored(local, DONE_KEY, setup.code);
-    stored(session, DONE_KEY, setup.code);
-  }
+  if (setup.code) stored(session, DONE_KEY, setup.code);
   stored(local, WAITING_KEY, null);
 }
 
@@ -79,9 +89,6 @@ export function forgetCode(): void {
 addEventListener('hashchange', () => {
   if (location.hash.includes('setup=') && readCode(location.hash)) location.reload();
 });
-
-// An installed iPhone app gets nothing from Safari, and real iPhones drop the code from the address it opens at,
-// with or without a manifest. So there the code is copied on the install page and pasted on the Welcome screen.
 
 async function download(onProgress: (part: number) => void): Promise<Uint8Array<ArrayBuffer>> {
   const offline = () => new Error("The exercises couldn't be downloaded. Check your internet connection and try again.");
@@ -114,7 +121,7 @@ async function unlock(file: Uint8Array<ArrayBuffer>, code: string): Promise<stri
   try {
     packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: file.slice(20, 32) }, key, file.slice(32));
   } catch {
-    throw new Error("That code didn't work. Check it, or ask your friend for a new link.");
+    throw new Error("That link didn't work. Ask your friend for a new one.");
   }
   return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 }

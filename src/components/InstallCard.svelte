@@ -2,17 +2,18 @@
   // What a new user sees in a browser: how to install the app, before anything else.
   import { install, installNow, openIn, phone, shareMenu, useInBrowser } from '../lib/install.svelte.ts';
 
-  import { setup, setupLink, showCode } from '../lib/setup.svelte.ts';
+  import { setup, setupLink } from '../lib/setup.svelte.ts';
 
-  const link = $derived(setup.code ? setupLink(setup.code) : null);
-  const address = $derived(link ? link.replace(/^https?:\/\//, '') : location.host + location.pathname.replace(/\/$/, ''));
-  let copied = $state('');
+  // The page is the same with a friend's setup link. Only the address keeps its code, for opening it somewhere else.
+  const link = $derived(setup.code ? setupLink(setup.code) : location.origin + location.pathname);
+  const address = $derived(link.replace(/^https?:\/\/|\/$/g, ''));
+  let copied = $state(false);
 
-  async function copy(text: string) {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(text);
-      copied = text;
-      setTimeout(() => (copied = ''), 4000);
+      await navigator.clipboard.writeText(link);
+      copied = true;
+      setTimeout(() => (copied = false), 4000);
     } catch {
       // It can still be selected by hand.
     }
@@ -27,15 +28,11 @@
     <p>Close this page, then open <b>Lift Tracker</b> from your home screen. It can take a minute to appear.</p>
   {:else}
     <h2>Install the app</h2>
-    {#if link}
-      <p class="muted">Your friend’s exercises, pictures and routines {phone === 'iphone' ? 'come with it' : 'will be waiting when you open it'}. It’s free, with no account or app store.</p>
-    {:else}
-      <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
-    {/if}
+    <p class="muted">Keep track of your workouts on this phone. It’s free, with no account or app store.</p>
 
     {#if openIn}
       <p class="first">First, open this page in <b>{openIn}</b>: <span class="address">{address}</span></p>
-      {#if link}<button class="btn btn-wide copy" onclick={() => copy(link)}>{copied === link ? 'Copied ✓' : 'Copy the link'}</button>{/if}
+      <button class="btn btn-wide copy" onclick={copy}>{copied ? 'Copied ✓' : 'Copy the link'}</button>
     {/if}
 
     {#if phone === 'android'}
@@ -50,14 +47,7 @@
         <p>Then open <b>Lift Tracker</b> from your home screen.</p>
       {/if}
     {:else if phone === 'iphone'}
-      {@const code = setup.code ? showCode(setup.code) : null}
       <ol>
-        {#if code}
-          <li>
-            Copy this code:
-            <div class="code-row"><span class="address">{code}</span><button class="btn" onclick={() => copy(code)}>{copied === code ? 'Copied ✓' : 'Copy'}</button></div>
-          </li>
-        {/if}
         <li>
           {#if shareMenu === 'lines'}
             Tap <svg class="lines" viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M3.5 6.4h17M3.5 12h17M3.5 17.6h11.3" /></svg> at the left of the address bar, then <b>Share</b>&nbsp;{@render shareIcon()}.
@@ -71,9 +61,8 @@
         </li>
         <li>Scroll down and tap <b>Add to Home Screen</b>.{#if shareMenu}&#32;You may need to tap <b>View More</b> first.{/if}</li>
         <li>{#if shareMenu}Leave <b>Open as Web App</b> on, then tap <b>Add</b>.{:else}Tap <b>Add</b>.{/if}</li>
-        <li>Open <b>Lift Tracker</b> from your home screen{#if code}&#32;and tap <b>Download everything</b>. It uses the code you copied{/if}.</li>
+        <li>Open <b>Lift Tracker</b> from your home screen.</li>
       </ol>
-      {#if code}<p class="muted already">Already have the app? Paste the code there, in <b>Settings › Data</b>.</p>{/if}
     {:else}
       <p>This app is made for phones. Open this page on yours:</p>
       <p class="address big">{address}</p>
@@ -146,16 +135,6 @@
   }
   .copy {
     margin-bottom: 16px;
-  }
-  .already {
-    font-size: 0.92rem;
-  }
-  .code-row {
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
   }
   .now {
     padding: 16px 12px;
