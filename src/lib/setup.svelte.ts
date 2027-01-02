@@ -28,7 +28,10 @@ const WAITING_KEY = 'setupCode';
  * home screen (iOS 17.2 or later). Real iPhones drop the code from the address, with or without a manifest.
  */
 const COOKIE = 'setupCode';
+/** The code that was used or turned down. */
 const DONE_KEY = 'setupDone';
+/** In a browser: the code this tab was opened with. */
+const SEEN_KEY = 'setupSeen';
 
 function stored(store: () => Storage, key: string, value?: string | null): string | null {
   try {
@@ -73,7 +76,12 @@ function codeAtStart(): string | null {
   // In a browser, the address alone decides which way to start, whatever was opened there before.
   cookie(linked);
   if (linked) {
-    const waiting = stored(session, DONE_KEY) !== linked ? linked : null;
+    // Opening the link offers it, even a second time. A tab that was left open may load again by itself, which
+    // mustn't bring back an offer that the installed Android app has already dealt with.
+    const again = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate' || location.search === '?new';
+    if (!again || stored(session, SEEN_KEY) !== linked) stored(local, DONE_KEY, null);
+    stored(session, SEEN_KEY, linked);
+    const waiting = stored(local, DONE_KEY) !== linked ? linked : null;
     stored(local, WAITING_KEY, waiting);
     return waiting;
   }
@@ -88,13 +96,16 @@ export const setup = $state<{ code: string | null }>({ code: codeAtStart() });
 
 /** Used, or turned down: don't offer it again. */
 export function forgetCode(): void {
-  if (setup.code) stored(session, DONE_KEY, setup.code);
+  if (setup.code) stored(local, DONE_KEY, setup.code);
   stored(local, WAITING_KEY, null);
 }
 
 // The link was opened in a page that already shows the app.
 addEventListener('hashchange', () => {
-  if (location.hash.includes('setup=') && readCode(location.hash)) location.reload();
+  if (!location.hash.includes('setup=') || !readCode(location.hash)) return;
+  // A new visit, though loading again doesn't look like one.
+  stored(session, SEEN_KEY, null);
+  location.reload();
 });
 
 async function download(onProgress: (part: number) => void): Promise<Uint8Array<ArrayBuffer>> {

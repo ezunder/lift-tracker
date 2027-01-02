@@ -5,9 +5,10 @@
   import { setup, setupLink } from '../lib/setup.svelte.ts';
   import { applyUpdate, update } from '../lib/update.svelte.ts';
 
-  // Nothing is in use yet, so a new version needn't wait to be tapped.
+  // Nothing is in use yet, so a new version needn't wait to be tapped. But a tab left open behind the
+  // installed app must not change the app.
   $effect(() => {
-    if (update.ready && !install.done) void applyUpdate();
+    if (update.ready && !install.done && document.visibilityState === 'visible') void applyUpdate();
   });
 
   // The page is the same with a friend's setup link. Only the address keeps its code, for opening it somewhere else.

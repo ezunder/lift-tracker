@@ -1,11 +1,22 @@
+import { execSync } from 'node:child_process';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/** When this version was made, shown in Settings > Data. */
+function versionDate(): string {
+  try {
+    return execSync('git log -1 --format=%cI').toString().trim();
+  } catch {
+    return new Date().toISOString();
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
   // GitHub Pages serves the app from https://<user>.github.io/lift-tracker/
   base: command === 'build' || isPreview ? '/lift-tracker/' : '/',
+  define: { __VERSION_DATE__: JSON.stringify(versionDate()) },
   plugins: [
     svelte(),
     VitePWA({

@@ -362,6 +362,7 @@
       {storage.persisted ? 'Protected from automatic clearing.' : 'The browser may clear this data if storage runs low, so keep backup files.'}
     </p>
   {/if}
+  <p class="hint center">App version: {fmtDateTime(Date.parse(__VERSION_DATE__))}</p>
 </div>
 
 <style>
