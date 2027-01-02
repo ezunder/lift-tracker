@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BODY_TYPES, prefs, saveBodyType, saveKeepScreenOn, saveTheme, saveWeightStep, saveWeightUnit, saveZoom, THEMES, WEIGHT_UNITS } from '../lib/prefs.svelte.ts';
+  import { samsungInternet } from '../lib/install.svelte.ts';
   import { WEIGHT_STEPS } from '../lib/settings.ts';
   import ChartViewsEditor from './ChartViewsEditor.svelte';
   import BodyDiagram from './BodyDiagram.svelte';
@@ -18,6 +19,12 @@
       {/each}
     </div>
     {#if prefs.theme === 'system'}<p class="hint">Follows the phone's dark or light setting; showing {prefs.shown} now.</p>{/if}
+    {#if samsungInternet}
+      <p class="muted samsung">
+        <b>Colors look wrong?</b> Samsung Internet's own dark mode may be changing them. Open the Samsung Internet browser, go to
+        <b>Settings › Webpage view and scrolling › Dark mode</b>, and turn off <b>Force dark mode for web content</b>. Then close Lift Tracker and open it again.
+      </p>
+    {/if}
   </section>
 
   <section class="settings-card">
@@ -82,6 +89,10 @@
 </div>
 
 <style>
+  .samsung {
+    margin: 12px 0 0;
+    line-height: 1.45;
+  }
   h3 {
     font-size: 0.95rem;
     color: var(--gold);

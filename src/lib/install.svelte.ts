@@ -31,6 +31,9 @@ export const phone: 'android' | 'iphone' | null = iphone ? 'iphone' : /Android/.
 export const openIn: 'Safari' | 'Chrome' | null =
   phone === 'iphone' && (!/Safari\//.test(ua) || /FBAN|FBAV|Instagram|GSA\//.test(ua)) ? 'Safari' : phone === 'android' && /; wv\)|FBAN|FBAV|Instagram/.test(ua) ? 'Chrome' : null;
 
+/** Its own dark mode recolors every page, and a page can neither stop it nor tell that it's on. */
+export const samsungInternet = /SamsungBrowser/.test(ua);
+
 /**
  * What to tap in the iPhone's browser to get to Share: the three lines in the address bar since iOS 27, ⋯ in iOS 26,
  * and Share itself before that or in another browser. Only Safari's own version tells: the iOS version in there stays at 18.

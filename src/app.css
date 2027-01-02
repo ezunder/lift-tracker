@@ -1,6 +1,6 @@
 :root,
 :root[data-theme='dark'] {
-  /* "only" keeps a browser with its own dark mode, such as Samsung Internet, from changing the colors. */
+  /* "only" keeps Chrome's own dark mode from changing the colors. Samsung Internet's ignores it. */
   color-scheme: only dark;
   --bg: #000;
   --panel: #111;

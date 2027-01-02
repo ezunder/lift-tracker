@@ -254,6 +254,16 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li><b>The app is acting oddly:</b> close it fully and open it again. If that doesn’t help, save a backup before trying anything else, and don’t delete the app without one.</li></ul>
 <p>Still not fixed? An AI coding tool may be able to find and fix the problem. See <button type="button" data-question="bigger">How can I make bigger changes to the app?</button></p>`,
       },
+      {
+        id: 'samsung-colors',
+        question: `Why are the colors wrong on my Samsung phone?`,
+        answer: `<p>If you installed the app from <b>Samsung Internet</b>, that browser's own dark mode may be changing the colors. The light theme looks dark, or the dark theme looks gray instead of black.</p>
+<ol><li>Open the Samsung Internet browser.</li>
+<li>Go to <b>Settings › Webpage view and scrolling › Dark mode</b>. The names can differ between versions.</li>
+<li>Turn off <b>Force dark mode for web content</b>.</li>
+<li>Close Lift Tracker fully, then open it again.</li></ol>
+<p class="tip">You don't need to clear the browser's data. That would erase your workouts.</p>`,
+      },
     ],
   },
   {
