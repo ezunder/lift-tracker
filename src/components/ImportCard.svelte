@@ -56,7 +56,7 @@
     run(async () => {
       const file = await pickFile(DATA_FILE_ACCEPT);
       if (!file) return;
-      await restoreBackup(parseBackup(await file.text()));
+      await restoreBackup(parseBackup(await file.text()), { fromFile: true });
       onImported();
     });
 

@@ -9,7 +9,12 @@
   import type { Exercise } from '../lib/types.ts';
   import SortControls from './SortControls.svelte';
 
-  let { exercises, onAdd, label = '+ Add exercise' }: { exercises: Exercise[]; onAdd: (id: number) => void; label?: string } = $props();
+  let {
+    exercises,
+    onAdd,
+    label = '+ Add exercise',
+    pickOne = false,
+  }: { exercises: Exercise[]; onAdd: (id: number) => void; label?: string; /** A small button, and a list that closes once one is chosen. */ pickOne?: boolean } = $props();
 
   let open = $state(false);
   let search = $state('');
@@ -28,19 +33,24 @@
     last = await lastDoneByExercise();
   }
 
-  function add(ex: Exercise) {
+  async function add(ex: Exercise) {
+    if (pickOne) {
+      await goBack();
+      onAdd(ex.id!);
+      return;
+    }
     onAdd(ex.id!);
     added[ex.id!] = (added[ex.id!] ?? 0) + 1;
   }
 </script>
 
-<button class="btn btn-wide add-btn" onclick={show}>{label}</button>
+<button class={pickOne ? 'btn btn-primary' : 'btn btn-wide add-btn'} onclick={show}>{label}</button>
 
 {#if open}
-  <div class="picker" role="dialog" aria-modal="true" aria-label="Add exercises">
+  <div class="picker" role="dialog" aria-modal="true" aria-label={pickOne ? 'Choose an exercise' : 'Add exercises'}>
     <div class="head">
-      <h2>Add exercises</h2>
-      <button class="btn btn-primary" onclick={goBack}>{addedCount ? `Done (${addedCount} added)` : 'Done'}</button>
+      <h2>{pickOne ? 'Choose an exercise' : 'Add exercises'}</h2>
+      <button class="btn btn-primary" onclick={goBack}>{pickOne ? 'Cancel' : addedCount ? `Done (${addedCount} added)` : 'Done'}</button>
     </div>
     <SortControls bind:search sort={prefs.singleSort} onSort={(s) => saveSort('singleSort', s)} />
     {#each sections as sec (sec.name)}
@@ -57,7 +67,7 @@
           {#if added[ex.id!]}
             <span class="check">✓ Added{added[ex.id!] > 1 ? ` ×${added[ex.id!]}` : ''}</span>
           {:else}
-            <span class="plus" aria-hidden="true">+</span>
+            <span class="plus" aria-hidden="true">{pickOne ? '›' : '+'}</span>
           {/if}
         </button>
       {/each}

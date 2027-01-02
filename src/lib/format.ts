@@ -19,6 +19,18 @@ export function fmtDateTime(ts: number): string {
   return `${date} · ${time}`;
 }
 
+const two = (n: number) => String(n).padStart(2, '0');
+/** A day and a time as date and time boxes hold them, and back. NaN if either is empty. */
+export function dateInput(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+export function timeInput(ts: number): string {
+  const d = new Date(ts);
+  return `${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+export const fromInputs = (date: string, time: string) => (date && time ? new Date(`${date}T${time}`).getTime() : NaN);
+
 /** Rounds to one decimal and drops a trailing ".0". */
 export function fmtNum(n: number): string {
   return String(Math.round(n * 10) / 10);

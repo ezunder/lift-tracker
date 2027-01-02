@@ -126,8 +126,10 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <h4>Fix a mistake</h4>
 <p>Tap the workout you want to change. You can correct the numbers, change its note, or delete the entry.</p>
 <p>Still in the workout? Tap <b>← Previous</b> to go back an exercise. If you’re doing just one exercise, that button isn’t there, so fix it in <b>History</b> afterward.</p>
+<h4>Add one you forgot</h4>
+<p>In <b>History</b>, choose the exercise and tap <b>+ Add past entry</b>, then set the date and time. If you’ve never logged that exercise, tap <b>+ Add</b> at the top of <b>History</b> instead.</p>
 <h4>Make your own charts</h4>
-<p>In <b>Settings › Data</b>, tap <b>Export workout log (CSV)</b>. It saves a file with one row per set, which you can open in Google Sheets or Excel.</p>`,
+<p>In <b>Settings › Data</b>, open <b>Spreadsheets</b> and tap <b>Export workout log (CSV)</b>. It saves a file with one row per set, which you can open in Google Sheets or Excel.</p>`,
       },
       {
         id: 'routines',
@@ -163,16 +165,16 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <p>In <b>View Details</b>, swipe left or right for the next exercise, or tap the name to pick from a list.</p>
 <p><b>To delete one,</b> tap <b>Edit</b>, then <b>Delete exercise</b> at the bottom. If you’ve logged it before, you’ll see <b>Hide exercise</b> instead, so your history isn’t lost. To bring it back, tick <b>Show hidden</b> in <b>Browse Exercises</b> (it includes a number, such as “Show 3 hidden”), then edit it and tap <b>Unhide exercise</b>.</p>
 <h4>2. Get them from a friend</h4>
-<p><b>With a setup link:</b> if you don’t have the app yet, open the link and install from there. If you do, copy the link, and in <b>Settings › Data</b>, under <b>Setup code</b>, paste it and tap <b>Download Everything</b>. This only adds what your phone doesn’t have yet.</p>
-<p><b>With a file:</b> in <b>Settings › Data</b>, under <b>Exercise update</b>, tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
+<p><b>With a setup link:</b> if you don’t have the app yet, open the link and install from there. If you do, copy the link, and in <b>Settings › Data</b>, open <b>Exercises from a friend</b>, paste it and tap <b>Download Everything</b>. This only adds what your phone doesn’t have yet.</p>
+<p><b>With a file:</b> in <b>Settings › Data</b>, open <b>Exercises from a friend</b> and tap <b>Open update file</b>. You’ll see what will change first. If you already have an exercise with the same name, the file’s details replace yours. Your history and routines stay as they are.</p>
 <h4>3. Use a spreadsheet</h4>
-<ol><li>In <b>Settings › Data</b>, export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
+<ol><li>In <b>Settings › Data</b>, open <b>Spreadsheets</b>. Export your exercises, or tap <b>Get a blank template</b>. The template explains each column.</li>
 <li>Edit the file in Excel or Google Sheets. Give each exercise its own row.</li>
 <li>Import it in the same place. You’ll see what will change before anything is saved.</li></ol>
 <p class="tip">Exercises are matched by name. An existing one takes all its details from the file, so an empty cell clears that detail. A changed name adds a new exercise.</p>
 <h4>4. Ask an AI tool to do it</h4>
 <p>Found an exercise you like on a web page? Claude, ChatGPT and similar tools can turn it into an exercise for this app.</p>
-<ol><li>In <b>Settings › Data</b>, tap <b>Copy instructions for AI</b>.</li>
+<ol><li>In <b>Settings › Data</b>, open <b>Add exercises with AI</b> and tap <b>Copy instructions for AI</b>.</li>
 <li>Paste them into your AI tool, followed by the page’s link or text.</li>
 <li>Copy its whole answer, paste it into the box in <b>Settings › Data</b> and tap <b>Check the answer</b>. You’ll see what will change before anything is saved.</li></ol>
 <p class="tip">Check the result before you use it. AI tools make mistakes, and some can’t open links. If yours can’t, paste the text.</p>`,
@@ -239,7 +241,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
 <li>In the Share menu, tap <b>View More</b> if you see it, then scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
 <h4>iPhone: a friend’s setup link doesn’t offer Download Everything</h4>
-<p>Open the link in a normal Safari tab, not a Private one, and add it to your home screen from there. This needs iOS 17.2 or later. Or copy the link, and paste it in the app in <b>Settings › Data</b>, under <b>Setup code</b>.</p>
+<p>Open the link in a normal Safari tab, not a Private one, and add it to your home screen from there. This needs iOS 17.2 or later. Or copy the link, and paste it in the app in <b>Settings › Data</b>, under <b>Exercises from a friend</b>.</p>
 <h4>Still stuck?</h4>
 <p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
       },

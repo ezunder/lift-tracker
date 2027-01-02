@@ -159,9 +159,10 @@ export function parseBackup(text: string): BackupFile {
 
 /**
  * Replaces everything in the app with the backup's contents. A backup without pictures keeps the
- * pictures already on the phone, reattaching exercise photos to exercises with the same name.
+ * pictures already on the phone, reattaching exercise photos to exercises with the same name. With fromFile, there's already a saved
+ * copy of it all: that file.
  */
-export async function restoreBackup(b: BackupFile): Promise<void> {
+export async function restoreBackup(b: BackupFile, { fromFile = false } = {}): Promise<void> {
   let photos: Photo[];
   let victory: VictoryPicture[];
   if (hasPictures(b)) {
@@ -190,6 +191,9 @@ export async function restoreBackup(b: BackupFile): Promise<void> {
     await db.kv.bulkAdd(b.settings.filter((k) => !LOCAL_ONLY_KEYS.has(k.key)));
     for (const k of keep) if (k.value != null) await db.kv.put(k);
   });
+  if (!fromFile) return;
+  await setKV('lastSavedCopy', Math.max((await lastSavedCopy()) ?? 0, Math.min(b.createdAt, Date.now())));
+  if (hasPictures(b)) await picturesSaved();
 }
 
 export function backupBlob(b: BackupFile): Blob {

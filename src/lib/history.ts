@@ -82,6 +82,25 @@ export async function lastDoneByExercise(): Promise<Map<number, number>> {
 }
 
 /**
+ * How these sets compare with the time before: the heaviest weight, then the total reps or seconds, as
+ * text such as "5 lb more, 3 fewer reps". null if either wasn't done.
+ */
+export function compareSets(measure: Exercise['measure'], sets: SetValues[], before: SetValues[]): { text: string; better: boolean } | null {
+  const [now, then] = [sets, before].map((list) => list.filter((s) => s.reps > 0));
+  if (!now.length || !then.length) return null;
+  const top = (list: SetValues[]) => Math.max(...list.map((s) => shownWeight(s.weight)));
+  const total = (list: SetValues[]) => list.reduce((n, s) => n + s.reps, 0);
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const weight = round(top(now) - top(then));
+  const count = round(total(now) - total(then));
+  const n = Math.abs(count);
+  const parts: string[] = [];
+  if (weight) parts.push(`${Math.abs(weight)} ${prefs.weightUnit} ${weight > 0 ? 'more' : 'less'}`);
+  if (count) parts.push(measure === 'seconds' ? `${n} s ${count > 0 ? 'longer' : 'shorter'}` : `${n} ${count > 0 ? 'more' : 'fewer'} ${n === 1 ? 'rep' : 'reps'}`);
+  return parts.length ? { text: `${parts.join(', ')} than last time`, better: weight > 0 || (weight === 0 && count > 0) } : { text: 'Same as last time', better: false };
+}
+
+/**
  * A new personal best in these sets, compared with earlier workouts, as text such as
  * "17.5 lb", "17.5 lb × 14" (more reps at the heaviest weight) or "45 s". null if none, or if
  * there's no earlier workout to beat.

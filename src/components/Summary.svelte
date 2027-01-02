@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { randomVictory } from '../lib/pictures.ts';
   import { describeSets } from '../lib/format.ts';
-  import { wasDone } from '../lib/history.ts';
+  import { compareSets, wasDone } from '../lib/history.ts';
   import type { LogEntry } from '../lib/workout.ts';
 
   let {
@@ -43,8 +43,10 @@
   {#if victoryUrl}<img class="victory" src={victoryUrl} alt="" />{/if}
   <div class="stats">
     {#each log as entry, i (i)}
+      {@const change = entry.before && compareSets(entry.measure, entry.sets, entry.before)}
       <div class="line">
         <b>{entry.name}</b>: {wasDone(entry) ? describeSets(entry.sets, entry.measure) : 'no sets recorded'}
+        {#if change}<span class="change" class:better={change.better}>{change.better ? '▲ ' : ''}{change.text}</span>{/if}
         {#if entry.record}<span class="pr">🏆 New best: {entry.record}</span>{/if}
       </div>
     {/each}
@@ -53,6 +55,16 @@
 </div>
 
 <style>
+  .change {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .change.better {
+    color: var(--green-text);
+    font-weight: 600;
+  }
   .done {
     text-align: center;
     color: var(--green-text);

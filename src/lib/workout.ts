@@ -15,6 +15,8 @@ export interface LogEntry {
   sets: SetValues[];
   /** A new personal best set in this workout, e.g. "17.5 lb". */
   record?: string | null;
+  /** What was done the time before, to compare with. Missing the first time. */
+  before?: SetValues[];
 }
 
 /** The workout in progress, saved after every change so nothing is lost. */

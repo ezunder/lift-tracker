@@ -1,27 +1,34 @@
 <script lang="ts">
   import ScreenHeader from './ScreenHeader.svelte';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { describeSets, fmtDateTime } from '../lib/format.ts';
   import { chartMetric, getSessions, wasDone, type Session } from '../lib/history.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
+  import { prefill } from '../lib/workout.ts';
   import type { Exercise } from '../lib/types.ts';
   import EntryEditor from './EntryEditor.svelte';
   import HistoryChart from './HistoryChart.svelte';
 
-  let { exercise, onBack, onChanged }: { exercise: Exercise; onBack: () => void; onChanged: () => void } = $props();
+  let { exercise, startAdding = false, onBack, onChanged }: { exercise: Exercise; /** Goes straight to adding a past entry. */ startAdding?: boolean; onBack: () => void; onChanged: () => void } = $props();
 
   let sessions = $state<Session[] | null>(null);
-  let editing = $state<Session | null>(null);
+  let editing = $state<Session | 'new' | null>(null);
   const newestFirst = $derived(sessions ? [...sessions].reverse() : []);
 
   async function load() {
     sessions = await getSessions(exercise.id!);
   }
 
-  onMount(load);
+  onMount(async () => {
+    await load();
+    if (untrack(() => startAdding)) edit('new');
+  });
 
-  function edit(s: Session) {
+  /** A new entry starts from the last one. */
+  const startSets = $derived(prefill(exercise, sessions?.findLast(wasDone)).map(({ weight, reps }) => ({ weight, reps })));
+
+  function edit(s: Session | 'new') {
     editing = s;
     window.scrollTo({ top: 0 });
     openLayer(() => (editing = null));
@@ -37,7 +44,7 @@
 </script>
 
 {#if editing}
-  <EntryEditor {exercise} session={editing} onClose={closeEditor} />
+  <EntryEditor {exercise} session={editing === 'new' ? null : editing} {startSets} onClose={closeEditor} />
 {:else}
   <div class="screen">
     <ScreenHeader title="" backLabel="History" {onBack} />
@@ -47,7 +54,8 @@
       {#if sessions.length}
         <HistoryChart {sessions} metric={chartMetric(exercise, sessions)} colors={prefs.setColors} />
       {/if}
-      <h2 class="sub">{sessions.length} {sessions.length === 1 ? 'entry' : 'entries'} · tap one to fix or delete it</h2>
+      <button class="btn btn-wide add" onclick={() => edit('new')}>+ Add past entry</button>
+      <h2 class="sub">{sessions.length ? `${sessions.length} ${sessions.length === 1 ? 'entry' : 'entries'} · tap one to fix or delete it` : 'No entries yet'}</h2>
       {#each newestFirst as s (s.workoutId)}
         <button class="row" onclick={() => edit(s)}>
           <span class="grow">
@@ -63,6 +71,12 @@
 {/if}
 
 <style>
+  .add {
+    margin-top: 14px;
+    border-style: dashed;
+    color: var(--blue);
+    font-weight: 700;
+  }
   .heading {
     font-size: 1.5rem;
     color: var(--green-text);

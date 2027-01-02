@@ -8,6 +8,7 @@
   import { prefs, saveSort } from '../lib/prefs.svelte.ts';
   import type { Exercise } from '../lib/types.ts';
   import ExerciseHistory from './ExerciseHistory.svelte';
+  import ExerciseSelect from './ExerciseSelect.svelte';
   import ScreenHeader from './ScreenHeader.svelte';
   import SortControls from './SortControls.svelte';
 
@@ -15,6 +16,8 @@
 
   let data = $state<WorkoutWithEntries[] | null>(null);
   let viewing = $state<Exercise | null>(null);
+  /** Viewing it to add a past entry, which also works for an exercise that isn't in the list yet. */
+  let adding = $state(false);
   let search = $state('');
 
   /** Per exercise: how many workouts it was done in, and the date of the latest entry. */
@@ -46,7 +49,8 @@
 
   onMount(load);
 
-  function openExercise(ex: Exercise) {
+  function openExercise(ex: Exercise, add = false) {
+    adding = add;
     viewing = ex;
     window.scrollTo({ top: 0 });
     openLayer(() => (viewing = null));
@@ -54,10 +58,22 @@
 </script>
 
 {#if viewing}
-  <ExerciseHistory exercise={viewing} onBack={goBack} onChanged={load} />
+  <ExerciseHistory exercise={viewing} startAdding={adding} onBack={goBack} onChanged={load} />
 {:else}
   <div class="screen">
-    <ScreenHeader title="HISTORY" />
+    <ScreenHeader title="HISTORY">
+      {#snippet action()}
+        <ExerciseSelect
+          {exercises}
+          pickOne
+          label="+ Add"
+          onAdd={(id) => {
+            const ex = exercises.find((e) => e.id === id);
+            if (ex) openExercise(ex, true);
+          }}
+        />
+      {/snippet}
+    </ScreenHeader>
 
     {#if data === null}
       <p class="muted center">Loading…</p>

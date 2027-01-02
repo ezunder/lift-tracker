@@ -152,6 +152,14 @@ export async function saveEntry(workoutId: number, exerciseId: number, at: numbe
   });
 }
 
+/** Adds sets or a note that weren't logged at the time, as a workout of their own. */
+export async function addEntry(exerciseId: number, at: number, sets: SetValues[], note: { text: string; remind: boolean }): Promise<void> {
+  await db.transaction('rw', db.workouts, db.sets, db.notes, async () => {
+    const workoutId = (await db.workouts.add({ routineId: null, startedAt: at, endedAt: at, finished: true })) as number;
+    await saveEntry(workoutId, exerciseId, at, sets, note);
+  });
+}
+
 /** Gives exercises without muscles a starting set: known by name, else guessed from the muscle group. */
 export async function fillMuscles(): Promise<void> {
   const unset = (await db.exercises.toArray()).filter((e) => e.primaryMuscles === undefined || e.secondaryMuscles === undefined);

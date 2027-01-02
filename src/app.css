@@ -15,7 +15,7 @@
   --text-2: #d4d4d4;
   --muted: #9a9a9a;
   --dim: #6e6e6e;
-  --overlay: rgba(0, 0, 0, 0.97);
+  --overlay: #000;
   --blue: #0d6efd;
   --blue-pressed: #0b5ed7;
   --cyan: #0dcaf0;
@@ -73,7 +73,7 @@
   --text-2: #33333a;
   --muted: #5e5e66;
   --dim: #6c6c74;
-  --overlay: rgba(242, 242, 247, 0.98);
+  --overlay: #f2f2f7;
   --blue: #0d6efd;
   --blue-pressed: #0b5ed7;
   --cyan: #0a6aa1;

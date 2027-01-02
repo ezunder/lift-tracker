@@ -11,7 +11,7 @@
   import { fmtWeight, savedWeight, stepWeight } from '../lib/weight.ts';
   import { goBack, openLayer } from '../lib/nav.svelte.ts';
   import { setRemind } from '../lib/notes.ts';
-  import type { Exercise, WorkoutNote } from '../lib/types.ts';
+  import type { Exercise, SetValues, WorkoutNote } from '../lib/types.ts';
   import { clearDraft, closeWorkout, logSets, prefill, saveDraft, saveTodayNote, unlogSets, type Draft, type LogEntry } from '../lib/workout.ts';
   import { DragList } from '../lib/dragList.svelte.ts';
   import DragHandle from './DragHandle.svelte';
@@ -203,7 +203,7 @@
     busy = true;
     try {
       const sets = onScreen(d.sets);
-      const entry: LogEntry = { exerciseId: current.id!, name: current.name, measure: current.measure, sets, record };
+      const entry: LogEntry = { exerciseId: current.id!, name: current.name, measure: current.measure, sets, record, before: last && ($state.snapshot(last.sets) as SetValues[]) };
       const next: Draft = { ...copy(), sets: null, index: d.index + 1, log: [...copy().log, entry] };
       const workoutId = await logSets(copy(), current.id!, sets, next);
       d = { ...next, workoutId };
@@ -757,11 +757,12 @@
   }
   .set-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
   }
   .set-actions .btn {
-    /* Widths follow the text, so all four fit on one line. */
+    /* Widths follow the text, so all four fit on one line, or two with the phone's larger text sizes. */
     flex: 1 1 auto;
     font-size: 0.9rem;
     padding: 9px 4px;

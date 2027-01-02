@@ -66,6 +66,8 @@
     } finally {
       busy = false;
       await refresh();
+      // What happened shows at the top.
+      if (message || error) scrollTo(0, 0);
     }
   }
 
@@ -75,10 +77,10 @@
     return hasPictures(b) ? `${data}, plus ${c.photos} exercise photos and ${c.victory} end-of-workout pictures` : `${data}, without pictures`;
   };
 
-  async function confirmAndRestore(b: BackupFile) {
+  async function confirmAndRestore(b: BackupFile, fromFile = false) {
     if (!(await ask({ title: 'Restore this backup?', message: `Everything in the app is replaced with the backup from ${fmtDateTime(b.createdAt)}.\n\nIt has ${counts(b)}. ${hasPictures(b) ? "The phone's pictures are replaced with the backup's." : 'Pictures already on this phone are kept.'} The app's current data is saved as an automatic backup first.`, ok: 'Restore', danger: true }))) return;
     await autoBackup('Before restoring a backup');
-    await restoreBackup(b);
+    await restoreBackup(b, { fromFile });
     await loadPrefs();
     await onChanged();
     return `Restored the backup from ${fmtDateTime(b.createdAt)}.`;
@@ -91,7 +93,7 @@
     run(async () => {
       const file = await pickFile(DATA_FILE_ACCEPT);
       if (!file) return;
-      return confirmAndRestore(parseBackup(await file.text()));
+      return confirmAndRestore(parseBackup(await file.text()), true);
     });
 
   const exportCsv = () =>
@@ -121,6 +123,7 @@
       if (!file) return;
       const { parseWorkbook } = await import('../lib/importSheet.ts');
       plan = await planMerge(parseWorkbook(await file.arrayBuffer()));
+      scrollTo(0, 0);
     });
 
   const applyImport = () =>
@@ -275,85 +278,103 @@
 
   <section class="settings-card">
     <h2>Backup file</h2>
-    <p class="muted">Your exercises, routines, workouts and settings in one small file, without pictures. Save it to Files, iCloud or Google Drive in case something happens to this phone.</p>
+    <p class="muted">Your exercises, routines, workouts and settings, without pictures. Keep it in Files, iCloud or Google Drive in case something happens to this phone.</p>
     <button class="btn btn-primary btn-wide" onclick={saveCopy} disabled={busy}>Save backup file</button>
     <p class="hint">{lastSaved ? `Last saved ${fmtDate(lastSaved, true)}.` : 'No backup file saved yet.'}</p>
     <button class="btn btn-wide" onclick={saveFull} disabled={busy}>Full backup (with pictures)</button>
-    <p class="hint">Also includes exercise photos and end-of-workout pictures, so it's much larger. Handy before moving to a new phone. Pictures are otherwise kept in picture packs (Settings › Appearance).</p>
+    <p class="hint">Much larger. Use this one to move to a new phone.</p>
     <button class="btn btn-wide restore" onclick={restoreFromFile} disabled={busy}>Restore from backup file</button>
     <p class="hint">Restoring a backup without pictures keeps the pictures already on this phone.</p>
   </section>
 
-  <section class="settings-card">
-    <h2>Spreadsheets</h2>
-    <p class="muted">Your workout log as a CSV file: one row per set, with the date, routine, exercise, muscle group, weight and reps. Open it in Google Sheets or any other tool for charts.</p>
-    <button class="btn btn-wide" onclick={exportCsv} disabled={busy}>Export workout log (CSV)</button>
-
-    <h3>Excel spreadsheet</h3>
-    <p class="muted">Exercises, routines and history, in a file you can edit and import back. On a phone it goes to Downloads.</p>
-    <div class="row">
-      <button class="btn" onclick={exportExcel} disabled={busy}>Export</button>
-      <button class="btn" onclick={importExcel} disabled={busy}>Import</button>
-    </div>
-    <button class="btn btn-wide template" onclick={getTemplate} disabled={busy}>Get a blank template</button>
-    <p class="hint">Importing adds new exercises, routines and history, and updates ones with the same name. History already in the app is skipped.</p>
-  </section>
-
-  <section class="settings-card">
-    <h2>Add exercises with AI</h2>
-    <p class="muted">Turn a web page into an exercise with Claude, ChatGPT or a similar tool.</p>
-    <ol class="steps">
-      <li>
-        Copy the instructions and paste them into your AI tool, followed by the page's link or text.
-        <button class="btn btn-wide" onclick={copyPrompt}>{copied ? 'Copied ✓' : 'Copy instructions for AI'}</button>
-        {#if showPrompt}
-          <p class="hint">Your browser didn't allow copying. Select this text and copy it yourself.</p>
-          <textarea class="input" readonly rows="5" aria-label="Instructions for AI" value={AI_PROMPT} onfocus={(e) => e.currentTarget.select()}></textarea>
-        {/if}
-      </li>
-      <li>
-        Copy its whole answer and paste it here.
-        <textarea class="input paste" rows="4" bind:value={pasted} aria-label="The AI tool's answer" placeholder="Paste the answer" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-        <button class="btn btn-wide" onclick={checkPasted} disabled={busy || !pasted.trim()}>Check the answer</button>
-      </li>
-    </ol>
-    <p class="hint">You'll see what changes before anything is saved. AI tools make mistakes, so read the exercise before you use it.</p>
-  </section>
-
-  <section class="settings-card">
-    <h2>Setup code</h2>
-    <p class="muted">Got a setup link from a friend? Paste it here to get their exercises, pictures and routines. Yours stay as they are.</p>
-    {#key setups}
-      <FriendSetup
-        onDone={async () => {
-          await onChanged();
-          setups++;
-        }}
-      />
-    {/key}
-  </section>
-
-  <section class="settings-card">
-    <h2>Exercise update</h2>
-    <p class="muted">Changes instructions, links and pictures for the exercises in an update file, and adds new ones. History and routines stay as they are.</p>
-    <button class="btn btn-wide" onclick={openUpdate} disabled={busy}>Open update file</button>
-  </section>
-
-  <section class="settings-card">
-    <h2>Automatic backups</h2>
-    <p class="muted">Made after each workout and before imports or restores, without pictures. The last 10 are kept on this phone.</p>
-    {#each autos as a (a.id)}
-      <div class="auto">
-        <div class="auto-info">
-          <div>{fmtDateTime(a.createdAt)}</div>
-          <div class="hint">{a.reason} · {a.counts.workouts} workouts, {a.counts.sets} sets</div>
+  <section class="folds">
+    <details>
+      <summary>
+        <span class="grow">Automatic backups<span class="what">Undo a mistake</span></span>
+        <span class="arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="inside">
+      <p class="muted">Made after each workout and before imports or restores, without pictures. The last 10 are kept on this phone.</p>
+      {#each autos as a (a.id)}
+        <div class="auto">
+          <div class="auto-info">
+            <div>{fmtDateTime(a.createdAt)}</div>
+            <div class="hint">{a.reason} · {a.counts.workouts} workouts, {a.counts.sets} sets</div>
+          </div>
+          <button class="btn small" onclick={() => saveAuto(a)} disabled={busy}>Save</button>
+          <button class="btn small" onclick={() => restoreAuto(a)} disabled={busy}>Restore</button>
         </div>
-        <button class="btn small" onclick={() => saveAuto(a)} disabled={busy}>Save</button>
-        <button class="btn small" onclick={() => restoreAuto(a)} disabled={busy}>Restore</button>
+      {:else}
+        <p class="hint">None yet. The first is made after your next workout.</p>
+      {/each}
       </div>
-    {:else}
-      <p class="hint">None yet. The first is made after your next workout.</p>
-    {/each}
+    </details>
+    <details>
+      <summary>
+        <span class="grow">Exercises from a friend<span class="what">Setup code or update file</span></span>
+        <span class="arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="inside">
+      <h3>Setup code</h3>
+      <p class="muted">Got a setup link from a friend? Paste it here to get their exercises, pictures and routines. Yours stay as they are.</p>
+      {#key setups}
+        <FriendSetup
+          onDone={async () => {
+            await onChanged();
+            setups++;
+          }}
+        />
+      {/key}
+      <h3>Exercise update</h3>
+      <p class="muted">Changes instructions, links and pictures for the exercises in an update file, and adds new ones. History and routines stay as they are.</p>
+      <button class="btn btn-wide" onclick={openUpdate} disabled={busy}>Open update file</button>
+      </div>
+    </details>
+    <details>
+      <summary>
+        <span class="grow">Spreadsheets<span class="what">Export or import, Excel and CSV</span></span>
+        <span class="arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="inside">
+      <h3>Workout log</h3>
+      <p class="muted">Your workout log as a CSV file: one row per set, with the date, routine, exercise, muscle group, weight and reps. Open it in Google Sheets or any other tool for charts.</p>
+      <button class="btn btn-wide" onclick={exportCsv} disabled={busy}>Export workout log (CSV)</button>
+
+      <h3>Excel spreadsheet</h3>
+      <p class="muted">Exercises, routines and history, in a file you can edit and import back. On a phone it goes to Downloads.</p>
+      <div class="row">
+        <button class="btn" onclick={exportExcel} disabled={busy}>Export</button>
+        <button class="btn" onclick={importExcel} disabled={busy}>Import</button>
+      </div>
+      <button class="btn btn-wide template" onclick={getTemplate} disabled={busy}>Get a blank template</button>
+      <p class="hint">Importing adds new exercises, routines and history, and updates ones with the same name. History already in the app is skipped.</p>
+      </div>
+    </details>
+    <details>
+      <summary>
+        <span class="grow">Add exercises with AI<span class="what">With Claude, ChatGPT or similar</span></span>
+        <span class="arrow" aria-hidden="true">▾</span>
+      </summary>
+      <div class="inside">
+      <p class="muted">Turn a web page into an exercise with Claude, ChatGPT or a similar tool.</p>
+      <ol class="steps">
+        <li>
+          Copy the instructions and paste them into your AI tool, followed by the page's link or text.
+          <button class="btn btn-wide" onclick={copyPrompt}>{copied ? 'Copied ✓' : 'Copy instructions for AI'}</button>
+          {#if showPrompt}
+            <p class="hint">Your browser didn't allow copying. Select this text and copy it yourself.</p>
+            <textarea class="input" readonly rows="5" aria-label="Instructions for AI" value={AI_PROMPT} onfocus={(e) => e.currentTarget.select()}></textarea>
+          {/if}
+        </li>
+        <li>
+          Copy its whole answer and paste it here.
+          <textarea class="input paste" rows="4" bind:value={pasted} aria-label="The AI tool's answer" placeholder="Paste the answer" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <button class="btn btn-wide" onclick={checkPasted} disabled={busy || !pasted.trim()}>Check the answer</button>
+        </li>
+      </ol>
+      <p class="hint">You'll see what changes before anything is saved. AI tools make mistakes, so read the exercise before you use it.</p>
+      </div>
+    </details>
   </section>
 
   {#if storage}
@@ -366,6 +387,60 @@
 </div>
 
 <style>
+  .folds {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  details + details {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 13px 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .grow {
+    flex: 1;
+  }
+  .what {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .arrow {
+    color: var(--blue);
+  }
+  details[open] .arrow {
+    transform: rotate(180deg);
+  }
+  .inside {
+    padding: 0 16px 16px;
+  }
+  .inside > p.muted {
+    font-size: 0.88rem;
+    margin: 0 0 12px;
+  }
+  .inside > h3:first-child {
+    margin-top: 0;
+  }
+  .inside > .btn + .hint {
+    margin: 6px 0 0;
+  }
+  .inside > .btn + h3 {
+    margin-top: 22px;
+  }
   .template {
     margin-top: 8px;
   }

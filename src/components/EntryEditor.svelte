@@ -4,34 +4,41 @@
   import { ask, askDiscard, dialog, tell } from '../lib/dialog.svelte.ts';
   import { onMount, untrack } from 'svelte';
   import { closeOnEnter } from '../lib/dom.ts';
-  import { saveEntry } from '../lib/edit.ts';
+  import { addEntry, saveEntry } from '../lib/edit.ts';
   import { fmtDateTime, fmtNum } from '../lib/format.ts';
   import { getSessions, type Session } from '../lib/history.ts';
+  import { dateInput, fromInputs, timeInput } from '../lib/format.ts';
   import { NOTE_MAX } from '../lib/notes.ts';
   import { setLeaveGuard } from '../lib/nav.svelte.ts';
   import { prefs } from '../lib/prefs.svelte.ts';
   import { fmtWeight, savedWeight } from '../lib/weight.ts';
   import type { Exercise, SetValues } from '../lib/types.ts';
 
-  let { exercise, session, onClose }: { exercise: Exercise; session: Session; onClose: (changed: boolean) => void } = $props();
+  let { exercise, session, startSets = [], onClose }: { exercise: Exercise; /** One from the past, or null to add one. */ session: Session | null; /** To start a new entry from. */ startSets?: SetValues[]; onClose: (changed: boolean) => void } = $props();
 
   // The editor works on a copy taken when it opens.
-  const original = untrack(() => JSON.stringify(session.sets));
+  const original = untrack(() => JSON.stringify(session?.sets ?? startSets));
   let sets = $state<SetValues[]>(JSON.parse(original));
-  const hadSets = untrack(() => session.sets.length > 0);
-  const oldNote = untrack(() => ({ text: session.note?.text ?? '', remind: session.note?.remind ?? true }));
+  const hadSets = untrack(() => !!session?.sets.length);
+  const oldNote = untrack(() => ({ text: session?.note?.text ?? '', remind: session?.note?.remind ?? true }));
   let text = $state(oldNote.text);
   let remind = $state(oldNote.remind);
   let busy = $state(false);
 
-  const dirty = $derived(JSON.stringify(sets) !== original || text.trim() !== oldNote.text || (!!text.trim() && remind !== oldNote.remind));
+  /** When a new entry was done. */
+  const opened = Date.now();
+  let date = $state(dateInput(opened));
+  let time = $state(timeInput(opened));
+  const at = $derived(session ? session.at : fromInputs(date, time));
+
+  const dirty = $derived(JSON.stringify(sets) !== original || text.trim() !== oldNote.text || (!!text.trim() && remind !== oldNote.remind) || (!session && (date !== dateInput(opened) || time !== timeInput(opened))));
   const weighted = $derived(exercise.usesWeight !== false);
   const unit = $derived(exercise.measure === 'seconds' ? 'Seconds' : 'Reps');
 
   /** Sets from other days, to notice an unusually big number. */
   let otherSets: SetValues[] = [];
   onMount(() => {
-    getSessions(exercise.id!).then((all) => (otherSets = all.filter((s) => s.at !== session.at).flatMap((s) => s.sets)));
+    getSessions(exercise.id!).then((all) => (otherSets = all.filter((s) => s.at !== session?.at).flatMap((s) => s.sets)));
   });
 
   onMount(() => setLeaveGuard(() => !dirty || askDiscard()));
@@ -41,7 +48,7 @@
     const typed = parseFloat(input.value);
     if (Number.isFinite(typed) && typed >= 0) {
       const v = key === 'reps' ? Math.round(typed) : savedWeight(typed);
-      if (await confirmBig(v, key, exercise, [...otherSets, ...session.sets], sets)) sets[i][key] = v;
+      if (await confirmBig(v, key, exercise, [...otherSets, ...(session?.sets ?? [])], sets)) sets[i][key] = v;
     }
     // Show what will be saved, which may be rounded, or unchanged if the number wasn't used.
     input.value = key === 'weight' ? fmtWeight(sets[i].weight) : fmtNum(sets[i].reps);
@@ -56,10 +63,16 @@
     // Not while a number is being asked about: it isn't in the sets yet.
     if (dialog.open) return;
     // Nothing left of a day that only had a note.
-    if (sets.length === 0 && !text.trim()) return remove();
+    if (session && sets.length === 0 && !text.trim()) return remove();
+    if (!Number.isFinite(at)) return void tell('Choose a date', 'Pick the day and time you did this exercise.');
+    // The time on the page is from when it was opened, so the clock is always past it unless it was changed.
+    if (!session && at > Date.now()) return void tell('That’s in the future', 'Pick a day and time that have already passed.');
+    if (!session && !sets.some((s) => s.reps > 0) && !text.trim()) return void tell('Nothing to save', `Enter the ${unit.toLowerCase()} you did, or a note.`);
     busy = true;
     try {
-      await saveEntry(session.workoutId, exercise.id!, session.at, $state.snapshot(sets) as SetValues[], { text, remind });
+      const done = $state.snapshot(sets).map((s) => ({ weight: weighted ? s.weight : 0, reps: s.reps })) as SetValues[];
+      if (session) await saveEntry(session.workoutId, exercise.id!, session.at, $state.snapshot(sets) as SetValues[], { text, remind });
+      else await addEntry(exercise.id!, at, done, { text, remind });
       onClose(true);
     } catch (err) {
       tell("Couldn't save", String(err instanceof Error ? err.message : err));
@@ -73,6 +86,7 @@
   }
 
   async function remove() {
+    if (!session) return;
     if (!(await ask({ title: 'Delete this entry?', message: `${exercise.name} from ${fmtDateTime(session.at)}${session.note ? ', with its note' : ''}. This can't be undone.`, ok: 'Delete', danger: true }))) return;
     busy = true;
     await saveEntry(session.workoutId, exercise.id!, session.at, [], { text: '', remind: false });
@@ -81,9 +95,16 @@
 </script>
 
 <div class="screen">
-  <ScreenHeader title="EDIT ENTRY" backLabel="Back" onBack={cancel} />
+  <ScreenHeader title={session ? 'EDIT ENTRY' : 'PAST ENTRY'} backLabel="Back" onBack={cancel} />
   <h1 class="heading">{exercise.name}</h1>
-  <div class="when">{fmtDateTime(session.at)}</div>
+  {#if session}
+    <div class="when">{fmtDateTime(session.at)}</div>
+  {:else}
+    <div class="date-time">
+      <label class="field"><span>Date</span><input class="input" type="date" bind:value={date} max={dateInput(opened)} /></label>
+      <label class="field"><span>Time</span><input class="input" type="time" bind:value={time} /></label>
+    </div>
+  {/if}
 
   <section class="entry">
     {#if sets.length === 0}<p class="none">No sets recorded</p>{:else}
@@ -135,12 +156,14 @@
 
   <div class="actions">
     <button class="btn" onclick={cancel}>Cancel</button>
-    <button class="btn btn-primary" onclick={save} disabled={busy || !dirty}>Save</button>
+    <button class="btn btn-primary" onclick={save} disabled={busy || (!!session && !dirty)}>Save</button>
   </div>
 
-  <div class="danger-zone">
-    <button class="btn btn-wide btn-danger" onclick={remove} disabled={busy}>Delete this entry</button>
-  </div>
+  {#if session}
+    <div class="danger-zone">
+      <button class="btn btn-wide btn-danger" onclick={remove} disabled={busy}>Delete this entry</button>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -155,6 +178,18 @@
     font-size: 0.85rem;
     text-align: center;
     margin-bottom: 14px;
+  }
+  .date-time {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .date-time .input {
+    /* iPhones otherwise make these wider than their column. */
+    min-width: 0;
+    min-height: 46px;
+    appearance: none;
   }
   .entry {
     background: var(--panel);
