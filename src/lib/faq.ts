@@ -31,7 +31,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
         id: 'start',
         question: `How do I get started?`,
         answer: `<p><b>1. Install the app.</b> Do this before adding anything, because on an iPhone the installed app keeps its data separate from Safari.</p><ul>
-<li><b>iPhone:</b> open the app’s web page in Safari, tap Share (you may need to tap <b>⋯</b> first), then <b>Add to Home Screen</b>.</li>
+<li><b>iPhone:</b> open the app’s web page in Safari, tap <svg class="lines" viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M3.5 6.4h17M3.5 12h17M3.5 17.6h11.3"/></svg> at the left of the address bar, then <b>Share</b>, then <b>Add to Home Screen</b>. Older iPhones have <b>⋯</b> or the Share button instead.</li>
 <li><b>Android:</b> open it in Chrome and tap <b>Install</b>. If you don’t see that button, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</li></ul>
 <p>Then open <b>Lift Tracker</b> from your home screen.</p>
 <p>Having trouble? See <button type="button" data-question="install-trouble">The app won’t install. What can I try?</button></p>
@@ -233,7 +233,7 @@ export const FAQ: { id: string; title: string; intro?: string; questions: Questi
 <p class="tip"><b>Before you clear Chrome’s storage:</b> it signs you out of websites and erases anything saved only on your phone. Check that your passwords are saved to your Google account. If you’ve been using Lift Tracker in Chrome, save a backup first.</p>
 <h4>iPhone: there’s no Add to Home Screen</h4><ul>
 <li>Make sure you’re in <b>Safari</b>. A page opened inside another app, such as Instagram or Facebook, may not offer it.</li>
-<li>In the Share menu, scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
+<li>In the Share menu, tap <b>View More</b> if you see it, then scroll down past the row of apps. If it’s still missing, tap <b>Edit Actions</b> at the bottom and add it.</li></ul>
 <h4>Still stuck?</h4>
 <p>You can use the app without installing it. On the install screen, tap <b>Use it in this browser instead</b>, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.</p>`,
       },

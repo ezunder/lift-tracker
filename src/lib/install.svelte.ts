@@ -31,6 +31,13 @@ export const phone: 'android' | 'iphone' | null = iphone ? 'iphone' : /Android/.
 export const openIn: 'Safari' | 'Chrome' | null =
   phone === 'iphone' && (!/Safari\//.test(ua) || /FBAN|FBAV|Instagram|GSA\//.test(ua)) ? 'Safari' : phone === 'android' && /; wv\)|FBAN|FBAV|Instagram/.test(ua) ? 'Chrome' : null;
 
+/**
+ * What to tap in the iPhone's browser to get to Share: the three lines in the address bar since iOS 27, ⋯ in iOS 26,
+ * and Share itself before that or in another browser. Only Safari's own version tells: the iOS version in there stays at 18.
+ */
+const safari = Number(/Version\/(\d+)/.exec(ua)?.[1]);
+export const shareMenu: 'lines' | 'dots' | null = /CriOS|FxiOS|EdgiOS/.test(ua) || safari < 26 ? null : safari === 26 ? 'dots' : 'lines';
+
 export const install = $state({
   /** Ask to install before anything else. */
   ask: !standalone && !skipped(),

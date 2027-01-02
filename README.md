@@ -18,9 +18,9 @@ Then add it to your home screen:
 
 **iPhone (Safari)**
 
-1. Tap the **Share** button (a square with an arrow pointing up). You may need to tap **⋯** first.
-2. Scroll down and tap **Add to Home Screen**.
-3. Tap **Add**.
+1. Tap the **three lines** at the left of the address bar, then **Share**. Older iPhones have **⋯** or the Share button (a square with an arrow pointing up) instead.
+2. Scroll down and tap **Add to Home Screen**. You may need to tap **View More** first.
+3. Leave **Open as Web App** on, then tap **Add**.
 
 Now open **Lift Tracker** from your home screen and tap **Start with basic exercises**. After that it works without an internet connection, apart from videos and web links.
 
@@ -42,7 +42,7 @@ Give it a minute, then look for Lift Tracker with your other apps, not just on t
 **iPhone: there's no Add to Home Screen**
 
 - Make sure you're in **Safari**. A page opened inside another app, such as Instagram or Facebook, may not offer it.
-- In the Share menu, scroll down past the row of apps. If it's still missing, tap **Edit Actions** at the bottom and add it.
+- In the Share menu, tap **View More** if you see it, then scroll down past the row of apps. If it's still missing, tap **Edit Actions** at the bottom and add it.
 
 **Still stuck?** You can use the app without installing it: tap **Use it in this browser instead**, and bookmark the page. Always use the same browser, because each one keeps its own data, and save backups often.
 

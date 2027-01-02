@@ -1,6 +1,6 @@
 <script lang="ts">
   // What a new user sees in a browser: how to install the app, before anything else.
-  import { install, installNow, openIn, phone, useInBrowser } from '../lib/install.svelte.ts';
+  import { install, installNow, openIn, phone, shareMenu, useInBrowser } from '../lib/install.svelte.ts';
 
   import { setup, setupLink, showCode } from '../lib/setup.svelte.ts';
 
@@ -18,6 +18,8 @@
     }
   }
 </script>
+
+{#snippet shareIcon()}<svg viewBox="0 0 24 24" role="img" aria-label="Share"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" /></svg>{/snippet}
 
 <div class="card">
   {#if install.done}
@@ -57,11 +59,18 @@
           </li>
         {/if}
         <li>
-          Tap the <b>Share</b> button
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" /></svg>. You may need to tap <b>⋯</b> first.
+          {#if shareMenu === 'lines'}
+            Tap <svg class="lines" viewBox="0 0 24 24" role="img" aria-label="the three lines"><path d="M3.5 6.4h17M3.5 12h17M3.5 17.6h11.3" /></svg> at the left of the address bar, then <b>Share</b>&nbsp;{@render shareIcon()}.
+            <div class="muted note">Don’t see the lines? Tap {@render shareIcon()} in the toolbar.</div>
+          {:else if shareMenu === 'dots'}
+            Tap <b>⋯</b> next to the address bar, then <b>Share</b>&nbsp;{@render shareIcon()}.
+            <div class="muted note">Don’t see <b>⋯</b>? Tap {@render shareIcon()} in the toolbar.</div>
+          {:else}
+            Tap the <b>Share</b> button&nbsp;{@render shareIcon()}.
+          {/if}
         </li>
-        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
-        <li>Tap <b>Add</b>.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.{#if shareMenu}&#32;You may need to tap <b>View More</b> first.{/if}</li>
+        <li>{#if shareMenu}Leave <b>Open as Web App</b> on, then tap <b>Add</b>.{:else}Tap <b>Add</b>.{/if}</li>
         <li>Open <b>Lift Tracker</b> from your home screen{#if code}&#32;and tap <b>Download everything</b>. It uses the code you copied{/if}.</li>
       </ol>
       {#if code}<p class="muted already">Already have the app? Paste the code there, in <b>Settings › Data</b>.</p>{/if}
@@ -108,6 +117,17 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  /* In the text color, as the iPhone shows it. */
+  .lines {
+    width: 1.4em;
+    height: 1.4em;
+    vertical-align: -0.32em;
+    stroke: currentColor;
+  }
+  .note {
+    margin-top: 2px;
+    font-size: 0.88rem;
   }
   .first {
     background: var(--warn-bg);

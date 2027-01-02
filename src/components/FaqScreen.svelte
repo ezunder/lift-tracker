@@ -116,6 +116,15 @@
     text-align: left;
     text-decoration: underline;
   }
+  .answer :global(.lines) {
+    width: 1.4em;
+    height: 1.4em;
+    vertical-align: -0.32em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
   .answer :global(.tip) {
     border-left: 3px solid var(--blue);
     padding-left: 10px;
